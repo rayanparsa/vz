@@ -33,17 +33,19 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Install Rosetta
-        # CodeQL's build tracer is x86_64: without Rosetta, SwiftPM's manifest step fails
-        # under it with "Bad CPU type in executable".
-        run: softwareupdate --install-rosetta --agree-to-license
+      - name: Resolve the package before tracing
+        # Under CodeQL's tracer, SwiftPM cannot start its sandboxed manifest helper
+        # ("Bad CPU type in executable"). Evaluate Package.swift and fetch the
+        # dependencies first, untraced.
+        run: swift package resolve
       - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           languages: swift
           build-mode: manual
           queries: security-and-quality
       - name: Build
-        run: swift build
+        # No sandbox: the tracer cannot launch sandbox-exec (see above).
+        run: swift build --disable-sandbox
       - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
         with:
           category: /language:swift
