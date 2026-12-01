@@ -15,7 +15,7 @@ flowchart LR
     mac(["Mac"])
     sw_mgmt{{"switch mgmt<br/>10.107.0.0/24<br/>NAT to the internet"}}
     mac --- sw_mgmt
-    n_store["store<br/>Root 16GiB, /data 8GiB, /fast 4GiB"]
+    n_store["store<br/>Root 32GiB, /data 8GiB, /fast 4GiB"]
     sw_mgmt ---|"mgmt 10.107.0.11"| n_store
     d_store_1[("data.asif<br/>virtio 8GiB")]
     n_store --- d_store_1
@@ -25,7 +25,7 @@ flowchart LR
 
 | Node | Image | CPUs / memory | Addresses | Role |
 |---|---|---|---|---|
-| `store` | `debian-13` | 1 / 1GiB | mgmt 10.107.0.11 | Root 16GiB, /data 8GiB, /fast 4GiB |
+| `store` | `debian-13` | 1 / 1GiB | mgmt 10.107.0.11 | Root 32GiB, /data 8GiB, /fast 4GiB |
 
 ## Before you start
 

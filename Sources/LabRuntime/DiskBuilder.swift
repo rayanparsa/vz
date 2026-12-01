@@ -114,23 +114,41 @@ enum DiskBuilder {
         let fm = FileManager.default
         var stack: DiskImage = try DiskImage(opening: .open(url: base, mode: .readOnly))
 
-        // `size` on an overlay disk is the size the guest sees. The overlay
-        // layer can be larger than the base; the extra space reads as zeros
-        // and costs nothing on the Mac until the guest writes to it.
+        // `size` on an overlay disk is the size the guest sees, 10GiB when the lab
+        // file has none (Disk.overlaySize). The overlay layer can be larger than the
+        // base; the extra space reads as zeros and costs nothing on the Mac until
+        // the guest writes to it.
         let bytesPerBlock = stack.blockSize == .bytes4096 ? 4096 : 512
-        let baseBlocks = stack.blockCount
-        var wantedBlocks: Int?
-        if let size {
-            let blocks = Int((size.bytes + UInt64(bytesPerBlock) - 1) / UInt64(bytesPerBlock))
-            guard blocks >= baseBlocks else {
-                let baseSize = ByteSize(bytes: UInt64(baseBlocks * bytesPerBlock))
-                throw RuntimeError.configuration(
-                    node: node,
-                    message:
-                        "disks[\(index)]: size \(size) is smaller than the base image (\(baseSize)); an overlay can only be larger"
-                )
-            }
-            wantedBlocks = blocks
+        func blocks(_ size: ByteSize) -> Int {
+            Int((size.bytes + UInt64(bytesPerBlock) - 1) / UInt64(bytesPerBlock))
+        }
+        func bytes(_ blocks: Int) -> ByteSize { ByteSize(bytes: UInt64(blocks * bytesPerBlock)) }
+
+        let existing: DiskImage? =
+            fm.fileExists(atPath: overlay.path)
+            ? try DiskImage(opening: .open(url: overlay, mode: readOnly ? .readOnly : .readWrite)) : nil
+        let wantedBlocks: Int
+        switch Disk.overlaySize(
+            requested: size.map(blocks),
+            base: stack.blockCount,
+            current: existing?.blockCount,
+            defaultBlocks: blocks(Disk.defaultOverlaySize),
+            canGrow: !readOnly
+        ) {
+        case .blocks(let count):
+            wantedBlocks = count
+        case .smallerThanBase:
+            throw RuntimeError.configuration(
+                node: node,
+                message:
+                    "disks[\(index)]: size \(size.map(\.description) ?? "") is smaller than the base image (\(bytes(stack.blockCount))); an overlay can only be larger"
+            )
+        case .wouldShrink(let current):
+            throw RuntimeError.configuration(
+                node: node,
+                message:
+                    "disks[\(index)]: the disk is already \(bytes(current)); it cannot shrink. Use \(Product.name) node reset \(node) to start over"
+            )
         }
 
         if let cache {
@@ -141,18 +159,8 @@ enum DiskBuilder {
             }
         }
 
-        if fm.fileExists(atPath: overlay.path) {
-            let mode: OpenConfiguration.Mode = readOnly ? .readOnly : .readWrite
-            let layer = try DiskImage(opening: .open(url: overlay, mode: mode))
-            if let wantedBlocks, layer.blockCount != wantedBlocks {
-                guard wantedBlocks > layer.blockCount else {
-                    let current = ByteSize(bytes: UInt64(layer.blockCount * bytesPerBlock))
-                    throw RuntimeError.configuration(
-                        node: node,
-                        message:
-                            "disks[\(index)]: the disk is already \(current); it cannot shrink. Use \(Product.name) node reset \(node) to start over"
-                    )
-                }
+        if let layer = existing {
+            if layer.blockCount != wantedBlocks {
                 guard !readOnly else {
                     throw RuntimeError.configuration(
                         node: node,
@@ -162,12 +170,10 @@ enum DiskBuilder {
                 try layer.truncate(blockCount: wantedBlocks)
             }
             stack = try stack.appending(layer)
-        } else if let wantedBlocks {
+        } else {
             stack = try stack.appending(
                 ASIFCreationConfiguration.layer(url: overlay, type: .overlay(blockCount: wantedBlocks))
             )
-        } else {
-            stack = try stack.appending(ASIFCreationConfiguration.layer(url: overlay, type: .overlay))
         }
         return stack
     }

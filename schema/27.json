@@ -391,7 +391,7 @@
           "$ref": "#/$defs/name"
         },
         "size": {
-          "description": "With path: size of a new file when the file is missing. With overlay: the size the guest sees (at least the base image; can grow later, never shrink). The guest grows its partition itself, e.g. cloud-init growpart on boot.",
+          "description": "With path: size of a new file when the file is missing. With overlay: the size the guest sees, 10GiB when not set (or the base image size, if larger). At least the base image; can grow later, never shrink. The guest grows its partition itself, e.g. cloud-init growpart on boot.",
           "$ref": "#/$defs/size"
         },
         "readOnly": {

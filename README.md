@@ -100,7 +100,7 @@ Every command ends with the ones worth running next, and every command speaks `-
 - [Plug and unplug](docs/guides/networking.md#change-the-wiring-at-runtime) cables and single NICs while the lab runs.
 
 **💽 Disks and images**
-- [Pull](docs/guides/images.md#pull-an-image) an official cloud image once; every node boots from a private copy-on-write [overlay](docs/guides/storage.md#overlays).
+- [Pull](docs/guides/images.md#pull-an-image) an official cloud image once; every node boots from a private copy-on-write [overlay](docs/guides/storage.md#overlays), 10 GiB by default, that costs only the blocks it writes.
 - [`vz node reset`](docs/guides/managing-labs.md#reset-and-destroy) puts a node back to a clean disk.
 - [VirtioFS shared folders](docs/guides/storage.md#shared-folders-virtiofs), NVMe, and [USB disks](docs/guides/storage.md#usb-disks-at-runtime) you can eject and insert.
 - [Install from an ISO](docs/guides/storage.md#isos-and-installers) in a graphics window.

@@ -4,6 +4,7 @@
 // and calls validate() on them without starting VMs.
 
 import Foundation
+import LabCore
 import Testing
 
 @testable import LabRuntime
@@ -25,14 +26,28 @@ import Testing
         try handle.truncate(atOffset: 8 << 20)
         try handle.close()
 
+        // Without a size, the guest sees the default size, not the 8MiB base.
         let stacked = try DiskBuilder.openStack(base: base, overlay: overlay, cache: cache, readOnly: false)
         #expect(FileManager.default.fileExists(atPath: overlay.path))
         #expect(FileManager.default.fileExists(atPath: cache.path))
         #expect(stacked.format == .stack)
-        #expect(stacked.size == 8 << 20)
+        #expect(stacked.size == Disk.defaultOverlaySize.bytes)
 
         let again = try DiskBuilder.openStack(base: base, overlay: overlay, cache: cache, readOnly: false)
         #expect(again.format == .stack)
-        #expect(again.size == 8 << 20)
+        #expect(again.size == Disk.defaultOverlaySize.bytes)
+
+        // An explicit size grows the overlay; a smaller one is refused.
+        let grown = try DiskBuilder.openStack(
+            base: base,
+            overlay: overlay,
+            cache: cache,
+            readOnly: false,
+            size: .gibibytes(32)
+        )
+        #expect(grown.size == ByteSize.gibibytes(32).bytes)
+        #expect(throws: RuntimeError.self) {
+            try DiskBuilder.openStack(base: base, overlay: overlay, cache: cache, readOnly: false, size: .gibibytes(24))
+        }
     }
 }
