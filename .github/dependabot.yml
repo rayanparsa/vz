@@ -1,5 +1,6 @@
 # Weekly pull requests for new versions of the GitHub Actions (pinned by commit SHA,
 # with the version in a comment) and of the Swift packages in Package.resolved.
+# A version must be a week old first: a compromised release is usually caught by then.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -7,6 +8,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       actions:
         patterns: ["*"]
@@ -18,5 +21,7 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: "Update"
