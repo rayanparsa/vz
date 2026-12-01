@@ -670,7 +670,7 @@
           "default": true
         },
         "dhcpReservations": {
-          "description": "vmnet_network_configuration_add_dhcp_reservation (IPv4 only). MAC should match an interface attached to this switch (checked by vz).",
+          "description": "Optional fixed IPv4 addresses by MAC (vmnet_network_configuration_add_dhcp_reservation, IPv4 only). Without them, guests get addresses from the DHCP pool. MAC should match an interface attached to this switch (checked by vz).",
           "type": "array",
           "items": {
             "type": "object",

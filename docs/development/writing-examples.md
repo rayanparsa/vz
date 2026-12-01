@@ -30,7 +30,7 @@ These are the rules from [`examples/README.md`](../../examples/README.md). They 
 | NAT switch subnet | Lab `NN` uses `10.(100+NN).0.0/24`, for example lab 14 uses `10.114.0.0/24`. Extra switches use `10.(100+NN).1.0/24`, `.2.0/24`, ... |
 | Addresses | The Mac is `.1` (vmnet takes the first host). Nodes start at `.11` |
 | MAC addresses | `52:54:00:NN:<node>:<nic>`: node numbers from `01`, NIC numbers from `00` |
-| DHCP | A reservation for every switch NIC, so addresses never change |
+| DHCP | A reservation for every switch NIC, so the README can name its address before `vz up` |
 | `mgmt` NIC | Every node's first NIC, on the NAT switch: SSH and package downloads. Exercise traffic uses the other NICs |
 | Login | `lab` / `lab` on the console and over SSH, with passwordless `sudo` |
 | Disk | `~/.vz/images/debian-13-genericcloud-arm64.raw` with `overlay: true`, unless the lab is about something else. `debian-13-generic-arm64.raw` when it needs a display or VirtioFS |

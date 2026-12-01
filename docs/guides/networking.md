@@ -72,7 +72,7 @@ switches:
 | `ipv6Prefix` | chosen by vmnet | IPv6 prefix, for example `fd00:120::/64` |
 | `mtu` | `1500` | 1280 to 65535 |
 | `dhcp` | `true` | Built-in DHCP server |
-| `dhcpReservations` | `[]` | Fixed IPv4 addresses by MAC |
+| `dhcpReservations` | `[]` | Optional fixed IPv4 addresses by MAC |
 | `dnsProxy` | `true` | Built-in DNS proxy on the Mac's address |
 | `routerAdvertisement` | `true` | IPv6 router advertisements |
 | `portForwarding` | `[]` | Mac ports forwarded to guests, NAT switches only |
@@ -100,6 +100,15 @@ without IPv4 NAT.
   addresses predictable.
 
 ### DHCP reservations
+
+Reservations are optional. Without them, every NIC on a switch with `dhcp: true` still gets an
+address: the next free one in the switch's DHCP pool. You only learn it after the guest has
+booted, from `vz node ls` (source `lease` or `hostname`, see
+[Find a node's address](#find-a-nodes-address)).
+
+Reserve an address when you want to know it before `vz up`: to SSH to a fixed address, for a
+port forward, an Ansible inventory or a route in another node. That is why the examples reserve
+one for every switch NIC.
 
 ```yaml
 nodes:

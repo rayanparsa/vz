@@ -5,7 +5,7 @@
 **Declarative VM and network labs on macOS.**
 
 Describe virtual machines, switches and cables in one YAML file.<br>
-`vz up` builds them under a second.
+`vz up` builds them in under a second.
 
 [![ci](https://github.com/ryanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/ci.yml)
 [![security](https://github.com/ryanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/security.yml)
@@ -99,7 +99,7 @@ vz down                  # shut everything down
   with [DHCP reservations](docs/guides/networking.md#dhcp-reservations), a DNS proxy, IPv6
   and [port forwarding](docs/guides/networking.md#port-forwarding).
 - [Cables](docs/guides/networking.md#links) between two VMs that carry every frame unchanged, with any MTU from 1280 to
-    65535.
+  65535.
 - [Plug and unplug](docs/guides/networking.md#change-the-wiring-at-runtime) cables and single NICs while the lab runs.
 
 **Disks and images**
@@ -129,15 +129,15 @@ vz down                  # shut everything down
 **Hardware you can toggle**
 
 - A [memory balloon](docs/guides/managing-labs.md#memory-balloon), [Rosetta](docs/guides/storage.md#rosetta), [nested virtualization](docs/guides/managing-labs.md#nested-virtualization)
-(M3 and newer) and [Secure Boot](docs/guides/managing-labs.md#secure-boot).
-
+  (M3 and newer) and [Secure Boot](docs/guides/managing-labs.md#secure-boot).
 - [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`, experimental).
 
 **Automation**
 
 - Every command speaks [`--json`](docs/guides/automation.md#json-output),
   and [exit codes](docs/guides/automation.md#exit-codes) are reliable.
-- Works well with [Ansible, Terraform and kubectl](docs/guides/automation.md#examples-with-tools).
+- Works well with [Ansible](examples/28-ansible-control/), [Terraform](examples/25-dns-server/)
+  and [kubectl](examples/29-k3s-cluster/): each has a [ready-made example](docs/guides/automation.md#examples-with-tools).
 - Lab files are checked against a [JSON Schema](docs/reference/schema.md) and dozens
   of [semantic rules](docs/reference/validation.md) before anything starts.
 
@@ -149,10 +149,10 @@ vz down                  # shut everything down
 <img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux, a Debian installer ISO and the macOS restore image, each with the site it is downloaded from" width="866">
 </div>
 
-`vz image pull` downloads from each distribution's own servers, not from a vz:
+`vz image pull` downloads from each distribution's own servers, not from a vz mirror:
 
 <div align="center">
-<img src="docs/assets/vz-image-pull.svg" alt="vz image pull debian-12 downloads from cloud.debian.org, verifies the SHA512 against Debian's SHA512SUMS, unpacks it to a raw disk and prints the line to paste into lab.yaml" width="866">
+<img src="docs/assets/vz-image-pull.svg" alt="vz image pull debian-13 downloads from cloud.debian.org, verifies the SHA512 against Debian's SHA512SUMS, unpacks it to a raw disk and prints the line to paste into lab.yaml" width="866">
 </div>
 
 Any other arm64 UEFI disk or
@@ -203,7 +203,7 @@ curl -fsSL https://github.com/ryanparsa/vz/releases/latest/download/vz-darwin-ar
 vz --version
 ```
 
-Run it again to upgrade. see [Installation](docs/getting-started/installation.md).
+Run it again to upgrade. See [Installation](docs/getting-started/installation.md).
 </details>
 
 <details>
@@ -235,9 +235,12 @@ vz down                          # stop it
 
 `vz <command> --help` for any command.
 
+<details>
 <summary><b>The command menu</b></summary>
 <br>
 <img src="docs/assets/vz-help.svg" alt="vz on its own shows the commands grouped as lab, runtime and tool, the options every lab command takes, and four commands to get started" width="760">
+
+</details>
 
 ## Documentation
 

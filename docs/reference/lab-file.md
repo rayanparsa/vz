@@ -361,7 +361,7 @@ switches:
 | `ipv6Prefix` | IPv6 prefix | chosen by vmnet | For example `fd00:10:1::/64`. |
 | `mtu` | integer | `1500` | 1280 to 65535. |
 | `dhcp` | boolean | `true` | The built-in DHCP server (IPv4). |
-| `dhcpReservations` | list | `[]` | Fixed IPv4 addresses by MAC. Needs `dhcp: true`. |
+| `dhcpReservations` | list | `[]` | Optional fixed IPv4 addresses by MAC. Without them, guests get addresses from the DHCP pool. Needs `dhcp: true`. |
 | `dnsProxy` | boolean | `true` | The built-in DNS proxy. |
 | `routerAdvertisement` | boolean | `true` | IPv6 router advertisements (SLAAC). |
 | `portForwarding` | list | `[]` | Mac ports forwarded to guests. Needs `nat4` or `nat6`. |
@@ -370,6 +370,8 @@ switches:
 > Without `ipv4Subnet`, vmnet picks a subnet, so addresses can change between runs and two labs can collide. Set a subnet and DHCP reservations when you want stable addresses.
 
 ### `dhcpReservations`
+
+Optional. A NIC without a reservation still gets an address from the switch's DHCP pool; reserve one when commands or other nodes need to know the address in advance.
 
 | Key | Type | Notes |
 |---|---|---|

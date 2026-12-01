@@ -293,7 +293,7 @@ A vmnet network. The Mac is always a member and gets the first address of the su
 | `ipv6Prefix` | [ipv6Prefix](#ipv6prefix) |  |  | vmnet_network_configuration_set_ipv6_prefix |
 | `mtu` | [mtu](#mtu) |  | `1500` | vmnet_network_configuration_set_mtu |
 | `dhcp` | boolean |  | `true` | Built-in DHCP server. false -&gt; vmnet_network_configuration_disable_dhcp. |
-| `dhcpReservations` | list of [dhcp reservation](#dhcp-reservation) |  | `[]` | vmnet_network_configuration_add_dhcp_reservation (IPv4 only). MAC should match an interface attached to this switch (checked by vz). |
+| `dhcpReservations` | list of [dhcp reservation](#dhcp-reservation) |  | `[]` | Optional fixed IPv4 addresses by MAC (vmnet_network_configuration_add_dhcp_reservation, IPv4 only). Without them, guests get addresses from the DHCP pool. MAC should match an interface attached to this switch (checked by vz). |
 | `dnsProxy` | boolean |  | `true` | Built-in DNS proxy. false -&gt; vmnet_network_configuration_disable_dns_proxy. |
 | `routerAdvertisement` | boolean |  | `true` | IPv6 router advertisement. false -&gt; vmnet_network_configuration_disable_router_advertisement. |
 | `portForwarding` | list of [port forwarding rule](#port-forwarding-rule) |  | `[]` | vmnet_network_configuration_add_port_forwarding_rule. Only valid when NAT is enabled. |
@@ -322,7 +322,7 @@ switches:
 
 Where: `switches.<name>.dhcpReservations[]`
 
-vmnet_network_configuration_add_dhcp_reservation (IPv4 only). MAC should match an interface attached to this switch (checked by vz).
+Optional fixed IPv4 addresses by MAC (vmnet_network_configuration_add_dhcp_reservation, IPv4 only). Without them, guests get addresses from the DHCP pool. MAC should match an interface attached to this switch (checked by vz).
 
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
