@@ -1,0 +1,39 @@
+name: OS image
+description: Ask for an OS image in vz image pull, or report how one boots.
+labels: [image]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `vz image pull` downloads straight from the distribution's own servers and checks the file against the checksum list it publishes. An image can be added when the distribution publishes an arm64 UEFI disk or ISO with such a list.
+        Any arm64 UEFI disk already boots without being in the catalog: list it under `disks` in your lab file.
+  - type: input
+    id: name
+    attributes:
+      label: Distribution and release
+      placeholder: openSUSE Leap 16
+    validations:
+      required: true
+  - type: input
+    id: url
+    attributes:
+      label: Download page
+      description: Where the distribution publishes the arm64 image and its checksum list.
+      placeholder: https://download.opensuse.org/...
+    validations:
+      required: true
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind
+      options:
+        - Cloud disk (boots straight away, cloud-init)
+        - Installer ISO
+        - Not sure
+    validations:
+      required: true
+  - type: textarea
+    id: tested
+    attributes:
+      label: What you tried
+      description: Did it boot as a plain disk in a lab file? Did cloud-init run? Anything that did not work (console, display, network)?

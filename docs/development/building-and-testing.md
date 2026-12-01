@@ -103,7 +103,8 @@ Tests use [swift-testing](https://github.com/swiftlang/swift-testing) (`@Suite`,
 | [`LabRuntimeTests`](../../Tests/LabRuntimeTests) | Engine code that needs the real frameworks, such as the DiskImageKit overlay stack | macOS 27 and a signed test binary |
 
 ```bash
-make test-core   # what CI runs: fast, no VMs, no entitlements
+make test-core   # the tests CI runs: fast, no VMs, no entitlements
+make check       # test-core plus lint, schema-check and the repository rules: CI without VMs
 make test        # everything, including the runtime tests
 swift test --filter ValidatorTests   # one suite (then run make sign)
 ```

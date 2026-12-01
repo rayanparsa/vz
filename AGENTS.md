@@ -45,6 +45,7 @@ make lint           # swift format lint
 make format         # swift format --in-place
 make schema-check   # validate examples and fixtures against the schema (needs check-jsonschema), check docs/reference/schema.md
 make schema-doc     # regenerate docs/reference/schema.md from the schema (never edit that file by hand)
+make check          # lint, test-core, schema-check and the repository rules: what CI checks, without VMs
 ```
 
 Run the built binary as `.build/debug/vz`.
@@ -169,8 +170,13 @@ login `lab`/`lab`) so any of them can run at the same time. See
 - A new validation rule gets a test in `ValidatorTests.swift`. A new loader behavior gets one in
   `LoaderTests.swift`, with a fixture in `Fixtures/valid` or `Fixtures/invalid` when useful.
 
-CI (`.github/workflows/ci.yml`) runs on macOS 27: `swift build`, the three fast test targets and
-`scripts/check-examples.sh`.
+CI runs on every pull request. [`ci.yml`](.github/workflows/ci.yml): strict format lint, a build
+with warnings as errors (`CI` is set, see `Package.swift`), the three fast test targets, a smoke
+test of the CLI, a release build, the schema and example checks, `scripts/check-repo.sh` (em
+dashes, AI attribution) and internal links. [`security.yml`](.github/workflows/security.yml):
+CodeQL, zizmor and gitleaks. Run `make check` before pushing to catch most of it locally.
+
+Workflows pin every action to a commit SHA with the version in a comment; Dependabot updates them.
 
 ## Style
 

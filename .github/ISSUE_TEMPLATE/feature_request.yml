@@ -1,0 +1,25 @@
+name: Feature or lab file key
+description: Something vz should do, or a key the lab file should have.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The lab file is a versioned format, so new keys are agreed on in an issue before any code is written. See [Adding a lab file key](https://github.com/ryanparsa/vz/blob/main/docs/development/adding-a-lab-file-key.md).
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to build or do, and what stops you today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you would like
+      description: The command, flag or lab file key you have in mind. A short `lab.yaml` or command line helps.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds
+      description: What you do today instead, if anything.
