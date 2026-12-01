@@ -66,19 +66,12 @@ switches:
 
 **2. Get this topology:**
 
-```text
-                Your Mac
-                    │
-       ┌────────────┴────────────┐
-       │       switch mgmt       │
-       │    10.30.0.0/24, NAT    │
-       └─────┬─────────────┬─────┘
-        mgmt │             │ mgmt
-          ┌──┴──┐  p2p  ┌──┴──┐
-          │ r1  ├═══════┤ r2  │
-          └─────┘       └─────┘
-          link r1-r2, MTU 9000
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/two-routers-dark.svg">
+    <img src="docs/assets/two-routers-light.svg" width="640" alt="Your Mac is on switch mgmt (10.30.0.0/24, NAT). Routers r1 and r2 each plug their mgmt NIC into the switch, and a cable, link r1-r2 with MTU 9000, joins their p2p NICs.">
+  </picture>
+</p>
 
 **3. Run it:**
 
