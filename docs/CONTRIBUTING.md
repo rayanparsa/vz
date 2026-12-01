@@ -71,7 +71,8 @@ Every pull request runs these workflows. All of them must pass before a merge.
 
 | Workflow | Job | What it checks |
 |---|---|---|
-| [`ci`](../.github/workflows/ci.yml) | build and test (macOS 27) | `swift format lint --strict`, a build with warnings as errors, the fast test targets, a smoke test of the `vz` binary (help, schema, `image ls --json`, `validate` on every example, exit codes), and a release build, so a release never fails at tag time |
+| [`ci`](../.github/workflows/ci.yml) | format (Linux) | `swift format lint --strict`, in the Swift 6.4 Linux image |
+| | build and test (macOS 27) | A build with warnings as errors, the fast test targets, a smoke test of the `vz` binary (help, schema, `image ls --json`, `validate` on every example, exit codes), and a release build, so a release never fails at tag time |
 | | schema, examples, docs and rules (Linux) | `docs/reference/schema.md` is current, every example and fixture matches the JSON Schema, [`scripts/check-repo.sh`](../scripts/check-repo.sh) (no em dashes, no AI attribution in commits), links between docs |
 | [`security`](../.github/workflows/security.yml) | codeql (swift) | CodeQL static analysis of the Swift code. Weekly and on demand (Run workflow), not on pull requests: its traced build takes 10 to 15 minutes |
 | | workflow audit | [zizmor](https://docs.zizmor.sh) on the GitHub Actions workflows |

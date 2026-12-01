@@ -44,8 +44,6 @@ jobs:
           key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-
-      - name: Format
-        run: swift format lint --strict --recursive Sources Tests Package.swift
       - name: Build
         # CI is set, so Package.swift turns warnings into errors in vz's own targets.
         run: swift build
@@ -74,6 +72,21 @@ jobs:
         # Catches what only the optimizer trips on, before a tag does. In this job, not
         # a job of its own: macOS 27 runners are scarce, so one wait in the queue, not two.
         run: swift build -c release --arch arm64
+
+  format:
+    name: format (Linux)
+    # swift format needs no macOS SDK. On Linux it starts at once, so a format
+    # mistake shows up even while the macOS 27 job waits for a runner.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # The Swift release closest to Xcode 27's Swift 6.4, pinned by digest.
+    container: swift:6.4.3-bookworm@sha256:92d8f5e313f768e936e0944ceca3c31bd93ff5be9d7453b4838098b49db8b38b
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Format
+        run: swift format lint --strict --recursive Sources Tests Package.swift
 
   checks:
     name: schema, examples, docs and rules

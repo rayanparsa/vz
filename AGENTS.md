@@ -170,7 +170,7 @@ login `lab`/`lab`) so any of them can run at the same time. See
 - A new validation rule gets a test in `ValidatorTests.swift`. A new loader behavior gets one in
   `LoaderTests.swift`, with a fixture in `Fixtures/valid` or `Fixtures/invalid` when useful.
 
-CI runs on every pull request. [`ci.yml`](.github/workflows/ci.yml): strict format lint, a build
+CI runs on every pull request. [`ci.yml`](.github/workflows/ci.yml): strict format lint (on Linux), a build
 with warnings as errors (`CI` is set, see `Package.swift`), the three fast test targets, a smoke
 test of the CLI, a release build, the schema and example checks, `scripts/check-repo.sh` (em
 dashes, AI attribution) and internal links. [`security.yml`](.github/workflows/security.yml):
