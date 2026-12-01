@@ -93,7 +93,7 @@ ethernets:
 | `init: ./init/vm1` | Folder turned into a cloud-init seed disk (`user-data`, `network-config`) |
 | `interfaces` | One NIC, plugged into the switch `lan`, with a fixed MAC |
 | `switches.lan` | A vmnet network with NAT to the internet; the Mac is `10.30.0.1` on it |
-| `dhcpReservations` | The DHCP server always gives this MAC `10.30.0.11` |
+| `dhcpReservations` | Optional. The DHCP server always gives this MAC `10.30.0.11`, so you know the address before `vz up`. Without it the VM still gets one from the pool |
 
 Every key is in the [lab file reference](../reference/lab-file.md).
 
