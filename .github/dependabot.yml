@@ -1,0 +1,22 @@
+# Weekly pull requests for new versions of the GitHub Actions (pinned by commit SHA,
+# with the version in a comment) and of the Swift packages in Package.resolved.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "Update"
+
+  - package-ecosystem: swift
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    commit-message:
+      prefix: "Update"

@@ -1,60 +1,70 @@
+<div align="center">
+
 # vz
 
 **Declarative Linux VM and network labs on macOS.**
 
-Describe virtual machines, switches and cables in one YAML file. `vz up` builds them with
-Apple's own Virtualization framework and vmnet, on an Apple silicon Mac. No QEMU at runtime, no
-Docker, no kernel extensions.
+Describe virtual machines, switches and cables in one YAML file.<br>
+`vz up` builds them with Apple's own Virtualization framework, in under a second.
 
 [![ci](https://github.com/ryanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/ci.yml)
+[![security](https://github.com/ryanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ryanparsa/vz/badge)](https://scorecard.dev/viewer/?uri=github.com/ryanparsa/vz)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
+
+[Install](#install) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+
+<img src="docs/assets/vz-lab.svg" alt="vz up starts two routers in half a second, vz node ls shows their NICs and addresses as a tree, and vz link down unplugs the cable between them" width="646">
+
+</div>
 
 > [!NOTE]
 > vz is young. The lab file format is versioned by macOS release (`schemaVersion: 27`), but commands and output
 > can still change between releases. Bug reports and feedback are very welcome.
 
-## Small, native, fast
+## Why vz
 
-- **One tiny binary.** vz is a single 6 MB native arm64 program written in Swift (a 2 MB
-  download). Nothing to install next to it: no QEMU, no Docker, no Python, no kernel
-  extensions, no system daemon and no root. It only uses frameworks that ship with macOS:
-  Virtualization, vmnet and DiskImageKit.
-- **Fast.** A three-node lab is up in about 0.3 seconds (under a second the first time, while
-  disk overlays are created). `vz up` and `vz down` print how long they took. The guests then
-  boot at native speed: Apple silicon virtualization, not emulation.
-- **Light.** Each lab is one small background process that owns its VMs. Disks are
-  copy-on-write overlays, so a node costs only the blocks it writes.
+|                       |                                                                                                                                                                                                   |
+|-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| 🪶 **One tiny binary** | A single 6 MB native arm64 program written in Swift (a 2 MB download). No QEMU, no Docker, no Python, no kernel extensions, no daemon, no root. Only frameworks that ship with macOS.              |
+| ⚡ **Fast**             | A three-node lab is up in about 0.3 seconds. The guests boot at native speed: Apple silicon virtualization, not emulation.                                                                      |
+| 🧩 **Whole labs**      | Not one VM at a time: nodes, NAT and host-only switches, and VM-to-VM cables you can unplug while everything runs. All from one file you can commit, share and review.                           |
+| 🪵 **Light**           | Each lab is one small background process. Disks are copy-on-write overlays, so a node costs only the blocks it writes.                                                                         |
 
-## What it looks like
+## How it works
+
+**1. Describe the lab** in `lab.yaml`:
 
 ```yaml
 schemaVersion: 27
 name: two-routers
 
 nodes:
-    -   name: r1
-        disks: [ { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true } ]
-        init: ./init/r1
-        interfaces:
-            - { name: mgmt, attach: switch/mgmt }
-            - { name: p2p, attach: link/r1-r2 }
+  - name: r1
+    disks: [ { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true } ]
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: p2p, attach: link/r1-r2 }
 
-    -   name: r2
-        disks: [ { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true } ]
-        init: ./init/r2
-        interfaces:
-            - { name: mgmt, attach: switch/mgmt }
-            - { name: p2p, attach: link/r1-r2 }
+  - name: r2
+    disks: [ { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true } ]
+    init: ./init/r2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: p2p, attach: link/r1-r2 }
 
 links:
-    r1-r2: { mtu: 9000 }      # a cable between two NICs
+  r1-r2: { mtu: 9000 }      # a cable between two NICs
 
 switches:
-    mgmt: # a vmnet network; the Mac is on it too
-        nat4: true
-        ipv4Subnet: 10.30.0.0/24
+  mgmt:                     # a vmnet network; the Mac is on it too
+    nat4: true
+    ipv4Subnet: 10.30.0.0/24
 ```
+
+**2. Get this topology:**
 
 ```text
                 Your Mac
@@ -70,6 +80,8 @@ switches:
           link r1-r2, MTU 9000
 ```
 
+**3. Run it:**
+
 ```bash
 vz up                    # start everything in the background
 vz node ls               # state, MACs and IP addresses of every NIC
@@ -78,21 +90,63 @@ vz link down r1-r2       # pull the cable while the VMs run
 vz down                  # shut everything down
 ```
 
+Every command ends with the ones worth running next, and every command speaks `--json` for scripts.
+
 ## Features
 
-| Feature                                   | What you get                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-|-------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| **One file, whole lab**                   | Nodes, disks, switches and point-to-point links in a single [`lab.yaml`](docs/reference/lab-file.md), checked against a [JSON Schema](docs/reference/schema.md) and dozens of [semantic rules](docs/reference/validation.md) before anything starts.                                                                                                                                                                                                        |
-| **Real network topologies**               | NAT or host-only [switches](docs/guides/networking.md#switches) with [DHCP reservations](docs/guides/networking.md#dhcp-reservations), DNS proxy, IPv6 and [port forwarding](docs/guides/networking.md#port-forwarding). [Cables](docs/guides/networking.md#links) between two VMs that carry every frame unchanged, with any MTU from 1280 to 65535. [Plug and unplug](docs/guides/networking.md#change-the-wiring-at-runtime) cables and NICs at runtime. |
-| **Fast, disposable disks**                | [Pull](docs/guides/images.md#pull-an-image) an official cloud image once; every node boots from a private copy-on-write [overlay](docs/guides/storage.md#overlays). [`vz node reset`](docs/guides/managing-labs.md#reset-and-destroy) puts a node back to a clean disk.                                                                                                                                                                                     |
-| **cloud-init built in**                   | Point [`init:`](docs/guides/cloud-init.md) at a `user-data` file or a seed folder and vz builds the NoCloud seed disk for you.                                                                                                                                                                                                                                                                                                                              |
-| **Attach to a serial console**            | [`vz node console`](docs/guides/consoles-and-displays.md#serial-console) attaches a Terminal window to a node's serial console while the lab runs. Recent output is replayed, so the login prompt is already there. Open several windows on the same console, and close one to detach: the VM keeps running. Set [`VZ_TERMINAL`](docs/guides/consoles-and-displays.md#use-another-terminal-app) to use iTerm or another terminal app.                       |
-| **Attach to a graphical console**         | [`vz node display`](docs/guides/consoles-and-displays.md#displays) shows the VM's screen in a window, with keyboard and mouse, for desktops and installers. Close the window to detach: the VM keeps running, and the same command brings the window back.                                                                                                                                                                                                  |
-| **Logs, clipboard and sound**             | Saved [console logs](docs/guides/consoles-and-displays.md#console-logs), a shared [clipboard](docs/guides/consoles-and-displays.md#clipboard) and [sound](docs/guides/consoles-and-displays.md#sound).                                                                                                                                                                                                                                                      |
-| **Hardware you can toggle**               | [VirtioFS shared folders](docs/guides/storage.md#shared-folders-virtiofs), NVMe and [USB disks](docs/guides/storage.md#usb-disks-at-runtime) you can eject and insert, a [memory balloon](docs/guides/managing-labs.md#memory-balloon), [Rosetta](docs/guides/storage.md#rosetta), [nested virtualization](docs/guides/managing-labs.md#nested-virtualization) (M3 and newer), [Secure Boot](docs/guides/managing-labs.md#secure-boot).                     |
-| **macOS guests (experimental)**           | [`platform: apple`](docs/reference/lab-file.md#platform) runs [macOS](docs/guides/images.md#macos-guests) on Apple's Mac machine, installed from Apple's restore image, with the account created from the same `init:` file.                                                                                                                                                                                                                                |
-| **Scriptable**                            | Every command speaks [`--json`](docs/guides/automation.md#json-output), and [exit codes](docs/guides/automation.md#exit-codes) are reliable. Works well with [Ansible, Terraform and kubectl](docs/guides/automation.md#examples-with-tools).                                                                                                                                                                                                               |
-| **[32 example labs](examples/README.md)** | From a single VM to OSPF, BGP, VLANs, WireGuard, k3s and a leaf-spine fabric.                                                                                                                                                                                                                                                                                                                                                                               |
+**🌐 Networking**
+- NAT or host-only [switches](docs/guides/networking.md#switches) with [DHCP reservations](docs/guides/networking.md#dhcp-reservations), a DNS proxy, IPv6 and [port forwarding](docs/guides/networking.md#port-forwarding).
+- [Cables](docs/guides/networking.md#links) between two VMs that carry every frame unchanged, with any MTU from 1280 to 65535.
+- [Plug and unplug](docs/guides/networking.md#change-the-wiring-at-runtime) cables and single NICs while the lab runs.
+
+**💽 Disks and images**
+- [Pull](docs/guides/images.md#pull-an-image) an official cloud image once; every node boots from a private copy-on-write [overlay](docs/guides/storage.md#overlays).
+- [`vz node reset`](docs/guides/managing-labs.md#reset-and-destroy) puts a node back to a clean disk.
+- [VirtioFS shared folders](docs/guides/storage.md#shared-folders-virtiofs), NVMe, and [USB disks](docs/guides/storage.md#usb-disks-at-runtime) you can eject and insert.
+- [Install from an ISO](docs/guides/storage.md#isos-and-installers) in a graphics window.
+
+**⚙️ First boot**
+- Point [`init:`](docs/guides/cloud-init.md) at a `user-data` file or a seed folder and vz builds the cloud-init NoCloud seed disk for you.
+
+**🖥️ Access**
+- [`vz node console`](docs/guides/consoles-and-displays.md#serial-console) attaches a Terminal window to a serial console. Recent output is replayed, so the login prompt is already there. Close the window to detach.
+- [`vz node display`](docs/guides/consoles-and-displays.md#displays) shows the screen in a window, with keyboard and mouse.
+- Saved [console logs](docs/guides/consoles-and-displays.md#console-logs), a shared [clipboard](docs/guides/consoles-and-displays.md#clipboard) and [sound](docs/guides/consoles-and-displays.md#sound).
+
+**🧰 Hardware you can toggle**
+- A [memory balloon](docs/guides/managing-labs.md#memory-balloon), [Rosetta](docs/guides/storage.md#rosetta), [nested virtualization](docs/guides/managing-labs.md#nested-virtualization) (M3 and newer) and [Secure Boot](docs/guides/managing-labs.md#secure-boot).
+- [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`, experimental).
+
+**🤖 Automation**
+- Every command speaks [`--json`](docs/guides/automation.md#json-output), and [exit codes](docs/guides/automation.md#exit-codes) are reliable.
+- Works well with [Ansible, Terraform and kubectl](docs/guides/automation.md#examples-with-tools).
+- Lab files are checked against a [JSON Schema](docs/reference/schema.md) and dozens of [semantic rules](docs/reference/validation.md) before anything starts.
+
+### Mistakes are caught before anything starts
+
+`vz validate` (and `vz up`, which runs it first) reports every problem at once, each with its
+place in the file and what to fix:
+
+<img src="docs/assets/vz-validate.svg" alt="vz validate reports an unknown switch 'mgnt' at nodes[1].interfaces[0].attach and an MTU out of range at links.r1-r2.mtu, then lab.yaml has 2 errors" width="461">
+
+## Images straight from the source
+
+`vz image pull` downloads from each distribution's own servers, never from a vz server, and checks
+every file against the checksum list the distribution publishes. The pull shows exactly where the
+file comes from:
+
+<div align="center">
+<img src="docs/assets/vz-image-pull.svg" alt="vz image pull debian-12 downloads from cloud.debian.org, verifies the SHA512 against Debian's SHA512SUMS, unpacks it to a raw disk and prints the line to paste into lab.yaml" width="866">
+</div>
+
+Every image in the catalog, with its publisher:
+
+<div align="center">
+<img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux, a Debian installer ISO and the macOS restore image, each with the site it is downloaded from" width="866">
+</div>
+
+Any other arm64 UEFI disk or
+[installer ISO](docs/guides/storage.md#isos-and-installers) boots too: list it under `disks`.
 
 ## How vz compares
 
@@ -122,9 +176,7 @@ you unplug those cables while the VMs run.
 | [License](LICENSE)                                                              |      Apache 2.0      |         Apache 2.0         |               BUSL 1.1               |                                     Proprietary                                     |              Proprietary               |                 GPL 3.0                  |          Apache 2.0           |           GPL 2.0            |       Fair Source        |                   GPL 3.0                    |               BSD 3-Clause               |
 | Free                                                                            |          ✅          |             ✅             |                  ✅                  |                                         ✅                                          |                   ❌                   |                    ✅                    |              ✅               |              ✅              |            ➖            |                      ✅                      |                    ✅                    |
 
-✅ yes, ➖ partly, with a plugin or provider, or experimental, ❌ no. 
-
-Checked in November 2026;
+✅ yes, ➖ partly, with a plugin or provider, or experimental, ❌ no. Checked in November 2026;
 [open an issue](https://github.com/ryanparsa/vz/issues) if a cell is out of date.
 
 Another tool is the better fit when you need Windows guests or 3D graphics (VMware Fusion,
@@ -133,16 +185,11 @@ that ship as containers (containerlab).
 
 ## Requirements
 
-| Requirement         | Details                                                                                     |
-|---------------------|---------------------------------------------------------------------------------------------|
-| Mac                 | Apple silicon (M1 or newer) with macOS 27 or newer. Nested virtualization needs M3 or newer |
-| Guests OS           | arm64 systems that boot with UEFI                                                           |
-| `qemu-img` Optional | to convert qcow2 images                                                                     |
-
-Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux images are tested and ready to pull with
-[`vz image pull`](docs/guides/images.md#pull-an-image). Any other arm64 UEFI disk
-or [installer ISO](docs/guides/storage.md#isos-and-installers) boots on the default `generic`
-platform. [macOS guests](docs/guides/images.md#macos-guests) (`platform: apple`) are experimental.
+| Requirement | Details                                                                                            |
+|-------------|----------------------------------------------------------------------------------------------------|
+| Mac         | Apple silicon (M1 or newer) with macOS 27 or newer. Nested virtualization needs M3 or newer        |
+| Guests      | arm64 systems that boot with UEFI                                                                  |
+| Optional    | `qemu-img` (`brew install qemu`) converts qcow2 images faster                                      |
 
 ## Install
 
@@ -198,8 +245,14 @@ ssh lab@10.101.0.11              # password: lab
 vz down                          # stop it
 ```
 
-The [Quick start guide](docs/getting-started/quick-start.md) walks through this step by step and
-explains what happens at each one.
+Lost? Run `vz` on its own for the command menu, or `vz <command> --help` for any command. The
+[Quick start guide](docs/getting-started/quick-start.md) walks through each step.
+
+<details>
+<summary><b>The command menu</b></summary>
+<br>
+<img src="docs/assets/vz-help.svg" alt="vz on its own shows the commands grouped as lab, runtime and tool, the options every lab command takes, and four commands to get started" width="760">
+</details>
 
 ## Documentation
 
@@ -239,17 +292,18 @@ vz init --example ospf-triangle  # copy any example into an empty folder, by num
 ## Known limitations
 
 - Apple silicon and macOS 27 only. Guests must be arm64.
-- [USB passthrough](docs/guides/managing-labs.md#usb-passthrough) needs a Developer ID signed build with the Accessory
-  Access entitlement; the
-  ad-hoc signed release tarball and builds from source cannot claim USB devices.
+- [USB passthrough](docs/guides/managing-labs.md#usb-passthrough) needs a Developer ID signed build with the
+  Accessory Access entitlement; the ad-hoc signed release tarball and builds from source cannot claim USB devices.
 - Graphics are 2D only, without GPU acceleration.
-- vmnet documents a limit of 4 switch NICs per VM and 32 in total; vz warns above it.
-  Links are not limited.
+- vmnet documents a limit of 4 switch NICs per VM and 32 in total; vz warns above it. Links are not limited.
 
 ## Contributing
 
 Contributions of every size help: bug reports, testing an image, a new example lab, a docs fix or
-code. Start with [CONTRIBUTING.md](docs/CONTRIBUTING.md).
+code. Start with [CONTRIBUTING.md](docs/CONTRIBUTING.md); `make check` runs what CI runs, without VMs.
+
+- Found a security problem? Please report it privately: see [SECURITY.md](SECURITY.md).
+- Everyone in the project follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## License
 

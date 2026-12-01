@@ -12,7 +12,7 @@ ifneq ($(wildcard $(TESTING_PLUGINS)),)
 TEST_FLAGS := -Xswiftc -plugin-path -Xswiftc $(TESTING_PLUGINS)
 endif
 
-.PHONY: all build release sign test test-core install uninstall format lint schema-check schema-doc clean
+.PHONY: all build release sign test test-core install uninstall format lint schema-check schema-doc check clean
 
 all: build
 
@@ -60,14 +60,19 @@ uninstall:
 format:
 	swift format --in-place --recursive Sources Tests Package.swift
 
+# --strict: findings fail the target, as they fail CI.
 lint:
-	swift format lint --recursive Sources Tests Package.swift
+	swift format lint --strict --recursive Sources Tests Package.swift
 
 # Validates the examples against the schema, and checks that the generated
 # schema reference (docs/reference/schema.md) matches the schema.
 schema-check:
 	./scripts/check-examples.sh
 	python3 scripts/schema-doc.py --check
+
+# What CI checks that needs no VM: run before pushing.
+check: lint test-core schema-check
+	./scripts/check-repo.sh origin/main
 
 # Writes docs/reference/schema.md from schema/27.json. Run it after any schema change.
 schema-doc:

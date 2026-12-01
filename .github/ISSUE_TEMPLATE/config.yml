@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/ryanparsa/vz/security/advisories/new
+    about: Report it privately, not in a public issue.
+  - name: Troubleshooting and FAQ
+    url: https://github.com/ryanparsa/vz/blob/main/docs/troubleshooting.md
+    about: Fixes for the most common errors.

@@ -1,5 +1,11 @@
 // swift-tools-version: 6.2
+import Foundation
 import PackageDescription
+
+// CI builds treat warnings as errors in vz's own targets. Local builds only warn,
+// so work in progress still compiles.
+let strict: [SwiftSetting] =
+    ProcessInfo.processInfo.environment["CI"] == nil ? [] : [.treatAllWarnings(as: .error)]
 
 // The product name appears here twice (package and executable). Everything
 // else that shows it is built from Sources/LabCore/Product.swift; keep them in
@@ -37,7 +43,8 @@ let package = Package(
             resources: [
                 .copy("Resources/27.json"),
                 .copy("Resources/examples"),
-            ]
+            ],
+            swiftSettings: strict
         ),
 
         // Model, YAML loading, validation, state directory. No Apple VM APIs.
@@ -45,11 +52,12 @@ let package = Package(
             name: "LabCore",
             dependencies: [
                 .product(name: "Yams", package: "Yams")
-            ]
+            ],
+            swiftSettings: strict
         ),
 
         // Download, checksum and unpack services. No dependencies on the other layers.
-        .target(name: "LabImages"),
+        .target(name: "LabImages", swiftSettings: strict),
 
         // Platforms: what each machine type needs (generic UEFI, Apple).
         // Image makers: how each catalog image is fetched and prepared.
@@ -58,13 +66,15 @@ let package = Package(
             dependencies: [
                 "LabCore", "LabImages", "LabRuntime",
                 .product(name: "Yams", package: "Yams"),
-            ]
+            ],
+            swiftSettings: strict
         ),
 
         // The engine: Virtualization, vmnet and DiskImageKit. Knows no OS.
         .target(
             name: "LabRuntime",
             dependencies: ["LabCore"],
+            swiftSettings: strict,
             linkerSettings: [
                 .linkedFramework("Virtualization"),
                 .linkedFramework("vmnet"),

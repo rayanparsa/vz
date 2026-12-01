@@ -264,6 +264,7 @@ private final class PullSteps: Sendable {
         var step = ""
         var started = ContinuousClock.now
         var checksums = ""
+        var file = ""
     }
     private let rate = Mutex(Rate())
 
@@ -286,6 +287,7 @@ private final class PullSteps: Sendable {
             begin("download")
             live.finish("download", detail: "already in ~/\(Product.dataDirectory)/cache".dim, time: false)
         case .downloading(let file, let received, let total):
+            rate.withLock { $0.file = file }
             begin("download", detail: file)
             progress("download", UInt64(max(received, 0)), total.map { UInt64(max($0, 0)) })
         case .verifying(let digest):
@@ -293,7 +295,7 @@ private final class PullSteps: Sendable {
             let against = list.isEmpty ? "" : " against " + list
             begin("verify", detail: digest.rawValue.uppercased() + against.dim)
         case .unpacking(let verb, let done, let total):
-            begin("unpack", detail: verb)
+            begin("unpack", detail: Self.unpacking(verb, file: rate.withLock { $0.file }))
             progress("unpack", done, total)
         }
     }
@@ -302,11 +304,19 @@ private final class PullSteps: Sendable {
         let fresh = rate.withLock { rate in
             guard rate.step != id else { return false }
             let previous = rate.step
-            rate = Rate(step: id, started: .now, checksums: rate.checksums)
+            rate = Rate(step: id, started: .now, checksums: rate.checksums, file: rate.file)
             if !previous.isEmpty { live.finish(previous) }
             return true
         }
         if fresh || detail != nil { live.start(id, id, detail: detail) }
+    }
+
+    /// "tar.xz to raw disk": what the step turns into what. Copies keep the fetcher's word.
+    static func unpacking(_ verb: String, file: String) -> String {
+        guard verb != "Copying" else { return "copying" }
+        let formats = ["tar.xz", "tar.gz", "qcow2.xz", "qcow2", "img.xz", "raw.xz", "xz"]
+        guard let format = formats.first(where: { file.hasSuffix("." + $0) }) else { return verb.lowercased() }
+        return "\(format) to raw disk"
     }
 
     private func progress(_ id: String, _ done: UInt64, _ total: UInt64?) {

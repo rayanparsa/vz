@@ -87,10 +87,18 @@ enum Term {
         return (String(message[..<range.lowerBound]), commands)
     }
 
+    /// Long titles and details wrap at the terminal width, aligned under the text.
     private static func message(_ glyph: String, _ title: String, detail: [String], to stream: TermStream) {
         Screen.gap()
-        var lines = [indent + glyph + " " + title]
-        lines += detail.map { indent + "  " + $0.dim }
+        let hang = indent + "  "
+        let width = max(Screen.width - hang.count - 1, 40)
+        var lines: [String] = []
+        for (index, line) in Ansi.wrap(title, width: width).enumerated() {
+            lines.append((index == 0 ? indent + glyph + " " : hang) + line)
+        }
+        for line in detail {
+            lines += Ansi.wrap(line, width: width).map { hang + $0.dim }
+        }
         Screen.print(lines.joined(separator: "\n"), to: stream)
     }
 

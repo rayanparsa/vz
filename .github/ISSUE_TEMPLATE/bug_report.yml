@@ -1,0 +1,63 @@
+name: Bug report
+description: Something does not work as the docs say.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. [Troubleshooting](https://github.com/ryanparsa/vz/blob/main/docs/troubleshooting.md) covers the common errors; please check it first.
+        A security problem? Do not file it here: see [SECURITY.md](https://github.com/ryanparsa/vz/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: command
+    attributes:
+      label: Command and output
+      description: The exact command and its full output. Add `--json` if it helps.
+      render: text
+    validations:
+      required: true
+  - type: textarea
+    id: lab
+    attributes:
+      label: Lab file
+      description: The `lab.yaml`, or the smallest lab file that shows the problem.
+      render: yaml
+  - type: input
+    id: version
+    attributes:
+      label: vz version
+      description: Output of `vz version`.
+      placeholder: 1.2.0 (commit abc1234, release #12)
+    validations:
+      required: true
+  - type: input
+    id: mac
+    attributes:
+      label: Mac and macOS
+      description: Your chip and the output of `sw_vers -productVersion`.
+      placeholder: M3 Pro, macOS 27.1
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed vz
+      options:
+        - Release tarball
+        - Built from source
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: |
+        The lab process log: `~/.vz/state/<lab name>/lab.log` by default.
+        For boot problems, the console log: `vz node logs <node>` (needs `consoleLog: true`).
+      render: text

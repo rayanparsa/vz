@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="916" viewBox="0 0 840 916" role="img" aria-label="vz">
+<title>vz</title>
+<rect x="0.5" y="0.5" width="839" height="915" rx="10" fill="#0d1117" stroke="#30363d"/>
+<circle cx="26" cy="18" r="6" fill="#ff5f57"/>
+<circle cx="46" cy="18" r="6" fill="#febc2e"/>
+<circle cx="66" cy="18" r="6" fill="#28c840"/>
+<text x="420" y="23" text-anchor="middle" fill="#e6edf3" fill-opacity="0.5" font-family="-apple-system, BlinkMacSystemFont, Segoe UI, sans-serif" font-size="13">vz</text>
+<g font-family="SF Mono, Menlo, Monaco, Consolas, DejaVu Sans Mono, monospace" font-size="14" fill="#e6edf3">
+<text y="71" xml:space="preserve"><tspan x="20.0" fill="#3fb950">❯</tspan><tspan x="28.4"> </tspan><tspan x="36.9" font-weight="700">vz</tspan></text>
+<text y="91" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" fill="#39c5cf" font-weight="700">vz</tspan><tspan x="53.7">  Declarative Linux VM and network labs on macOS.  </tspan><tspan x="483.6" fill-opacity="0.55">dev</tspan></text>
+<text y="131" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" fill-opacity="0.55">usage</tspan><tspan x="79.0">  </tspan><tspan x="95.9" fill="#39c5cf">vz &lt;command&gt; [options]</tspan></text>
+<text y="171" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" font-weight="700">lab</tspan></text>
+<text y="191" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">init</tspan><tspan x="87.4">       Create a starter lab.yaml in this folder, or copy a bundled example lab.</tspan></text>
+<text y="211" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">validate</tspan><tspan x="121.2">   Check the lab file: schema and semantic rules.</tspan></text>
+<text y="231" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">up</tspan><tspan x="70.6">         Create switches, links and disks, then start nodes.</tspan></text>
+<text y="251" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">down</tspan><tspan x="87.4">       Shut down every node (ACPI) and end the lab process. --force powers off.</tspan></text>
+<text y="271" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">destroy</tspan><tspan x="112.7">    Stop the lab and delete its state directory.</tspan></text>
+<text y="291" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">ls</tspan><tspan x="70.6">         List every lab on this Mac, running or stopped, with its nodes.</tspan></text>
+<text y="311" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">topology</tspan><tspan x="121.2">   Show switches, links and what is plugged where.</tspan></text>
+<text y="331" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">shutdown</tspan><tspan x="121.2">   Stop every running lab on this Mac.</tspan></text>
+<text y="371" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" font-weight="700">runtime</tspan></text>
+<text y="391" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">node</tspan><tspan x="87.4"> </tspan><tspan x="95.9" fill-opacity="0.55">›</tspan><tspan x="104.3">    Inspect, control and open the nodes (VMs) of a lab.</tspan></text>
+<text y="411" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">link</tspan><tspan x="87.4"> </tspan><tspan x="95.9" fill-opacity="0.55">›</tspan><tspan x="104.3">    Plug or unplug both ends of a cable.</tspan></text>
+<text y="431" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">port</tspan><tspan x="87.4"> </tspan><tspan x="95.9" fill-opacity="0.55">›</tspan><tspan x="104.3">    Plug or unplug one NIC (switch or link).</tspan></text>
+<text y="451" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">media</tspan><tspan x="95.9"> </tspan><tspan x="104.3" fill-opacity="0.55">›</tspan><tspan x="112.7">   Eject or insert a USB disk.</tspan></text>
+<text y="471" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">usb</tspan><tspan x="79.0"> </tspan><tspan x="87.4" fill-opacity="0.55">›</tspan><tspan x="95.9">     Attach or detach a host USB device.</tspan></text>
+<text y="511" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" font-weight="700">tool</tspan></text>
+<text y="531" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">image</tspan><tspan x="95.9"> </tspan><tspan x="104.3" fill-opacity="0.55">›</tspan><tspan x="112.7">   Download OS cloud disks, installer ISOs and macOS restore images for lab files.</tspan></text>
+<text y="551" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">clean</tspan><tspan x="95.9">     Show, or delete, what vz keeps in ~/.vz.</tspan></text>
+<text y="571" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">schema</tspan><tspan x="104.3">    Print the lab file JSON Schema.</tspan></text>
+<text y="591" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">version</tspan><tspan x="112.7">   Print the vz version.</tspan></text>
+<text y="631" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" font-weight="700">options for lab commands</tspan></text>
+<text y="651" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">-f, --file &lt;path&gt;</tspan><tspan x="197.0">   Lab file. Default: lab.yaml</tspan></text>
+<text y="671" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">--state &lt;path&gt;</tspan><tspan x="171.7">      Use another state directory</tspan></text>
+<text y="691" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">--json</tspan><tspan x="104.3">              Machine-readable JSON output</tspan></text>
+<text y="711" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">-v, --verbose</tspan><tspan x="163.3">       More logs. Repeat for debug (-vv)</tspan></text>
+<text y="731" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">-h, --help</tspan><tspan x="138.0">          Show help, for any command</tspan></text>
+<text y="771" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" font-weight="700">get started</tspan></text>
+<text y="791" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">vz init --example 14</tspan><tspan x="222.3">     </tspan><tspan x="264.5" fill-opacity="0.55">copy an example lab into this folder</tspan></text>
+<text y="811" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">vz image pull debian-13</tspan><tspan x="247.6">  </tspan><tspan x="264.5" fill-opacity="0.55">download the cloud disk it needs</tspan></text>
+<text y="831" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">vz up</tspan><tspan x="95.9">                    </tspan><tspan x="264.5" fill-opacity="0.55">start it</tspan></text>
+<text y="851" xml:space="preserve"><tspan x="20.0">    </tspan><tspan x="53.7" fill="#39c5cf">vz node ls</tspan><tspan x="138.0">               </tspan><tspan x="264.5" fill-opacity="0.55">see the nodes and their addresses</tspan></text>
+<text y="891" xml:space="preserve"><tspan x="20.0">  </tspan><tspan x="36.9" fill="#39c5cf">vz &lt;command&gt; --help</tspan><tspan x="197.0">  </tspan><tspan x="213.9" fill-opacity="0.55">for the options of a command</tspan></text>
+</g></svg>

@@ -54,10 +54,10 @@ The details:
 3. Run the checks:
 
    ```bash
-   make lint
-   make test-core
-   make schema-check   # when you touched the schema, examples or fixtures
+   make check   # lint, fast tests, schema and examples, repository rules
    ```
+
+   `make schema-check` needs `check-jsonschema` (`pipx install check-jsonschema`).
 
 4. If you changed behavior, update the docs in the same pull request: [CLI reference](reference/cli.md), [Lab file reference](reference/lab-file.md), or the matching guide.
 5. Open the pull request against `main`. Say what changed, why, and how you tested it (for runtime changes, which labs you booted).
@@ -67,13 +67,20 @@ The details:
 
 ### What CI runs
 
-The [`ci`](../.github/workflows/ci.yml) workflow runs on every push to `main` and on every pull request, on a macOS 27 runner with Xcode 27:
+Every pull request runs these workflows. All of them must pass before a merge.
 
-1. `swift build`
-2. `swift test --filter 'LabCoreTests|LabImagesTests|LabOSTests'`
-3. `./scripts/check-examples.sh` (every example and valid fixture against the JSON Schema)
+| Workflow | Job | What it checks |
+|---|---|---|
+| [`ci`](../.github/workflows/ci.yml) | build and test (macOS 27) | `swift format lint --strict`, a build with warnings as errors, the fast test targets, and a smoke test of the `vz` binary: help, schema, `image ls --json`, `validate` on every example, exit codes |
+| | release build (macOS 27) | `swift build -c release`, so a release never fails at tag time |
+| | schema, examples, docs and rules (Linux) | `docs/reference/schema.md` is current, every example and fixture matches the JSON Schema, [`scripts/check-repo.sh`](../scripts/check-repo.sh) (no em dashes, no AI attribution in commits), links between docs |
+| [`security`](../.github/workflows/security.yml) | codeql (swift) | CodeQL static analysis of the Swift code |
+| | workflow audit | [zizmor](https://docs.zizmor.sh) on the GitHub Actions workflows |
+| | secrets | [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history |
 
-The runtime tests need a signed binary, so CI does not run them. Run `make test` locally when you change `LabRuntime`.
+[Scorecard](../.github/workflows/scorecard.yml) rates the repository's security practices weekly, and Dependabot opens pull requests for new action and package versions.
+
+The runtime tests need a signed binary and real VMs, so CI does not run them. Run `make test` locally when you change `LabRuntime`.
 
 ## Code style
 

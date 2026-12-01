@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# Every job reads only. A job that needs more asks for it.
+permissions:
+  contents: read
 
 concurrency:
   group: ci-${{ github.ref }}
@@ -11,12 +16,15 @@ concurrency:
 
 jobs:
   build-test:
+    name: build and test
     # vz needs the macOS 27 SDK (DiskImageKit, AccessoryAccess).
     # macos-latest is still macOS 26 with Xcode 26; xcode-27 is macOS 27.
     runs-on: xcode-27
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - name: Toolchain
         id: toolchain
         run: |
@@ -28,16 +36,75 @@ jobs:
       - name: Cache SwiftPM build
         # Dependencies (ArgumentParser, Yams) and their compiled modules. A new
         # Package.resolved starts from the newest cache of the same toolchain.
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .build
           key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-${{ hashFiles('Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-
-      - name: Schema reference is up to date
-        run: python3 scripts/schema-doc.py --check
+      - name: Format
+        run: swift format lint --strict --recursive Sources Tests Package.swift
       - name: Build
+        # CI is set, so Package.swift turns warnings into errors in vz's own targets.
         run: swift build
       - name: Core, image and recipe tests
         # Runtime tests need a signed binary and a VM; these do not.
         run: swift test --filter 'LabCoreTests|LabImagesTests|LabOSTests'
+      - name: Smoke test the CLI
+        # The CLI target has no unit tests: run the binary the way users do. None of
+        # these commands start a VM, so the binary needs no entitlement.
+        run: |
+          vz="$(swift build --show-bin-path)/vz"
+          "$vz" version
+          "$vz" --help > /dev/null
+          "$vz" node --help > /dev/null
+          "$vz" schema | python3 -m json.tool > /dev/null
+          "$vz" image ls --json | python3 -m json.tool > /dev/null
+          for lab in examples/*/lab.yaml; do
+            "$vz" validate -f "$lab" > /dev/null || { echo "::error file=$lab::vz validate failed"; exit 1; }
+          done
+          # A mistyped command fails with the usage error code.
+          code=0
+          "$vz" nosuchcommand 2> /dev/null || code=$?
+          [[ $code -eq 64 ]] || { echo "::error::vz nosuchcommand exited $code, expected 64"; exit 1; }
+          echo "smoke test passed"
+
+  release-build:
+    name: release build
+    # Catches what only the optimizer trips on, before a tag does.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build release
+        run: swift build -c release --arch arm64
+
+  checks:
+    name: schema, examples, docs and rules
+    # Nothing here needs macOS.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The rules check reads the commit messages of a pull request.
+          fetch-depth: 0
+      - name: Schema reference is up to date
+        run: python3 scripts/schema-doc.py --check
+      - name: Examples and fixtures match the schema
+        run: |
+          pipx install check-jsonschema==0.40.0
+          ./scripts/check-examples.sh
+      - name: Repository rules
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: ./scripts/check-repo.sh ${BASE:+"$BASE"}
+      - name: Links in the docs
+        # Offline: only links inside the repository, so a site being down never fails the build.
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
+        with:
+          args: --offline --no-progress --include-fragments './**/*.md'
+          fail: true
