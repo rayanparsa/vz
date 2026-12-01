@@ -324,6 +324,29 @@ vz node reset <node> --yes
 
 </details>
 
+<details>
+<summary><code>No space left on device</code> inside the guest</summary>
+
+An overlay disk is 10GiB by default (more if you set `size`). Check what the guest sees and uses:
+
+```bash
+df -h /        # in the guest
+```
+
+If `/` is still the size of the image (about 3GiB), the guest did not grow its file system:
+cloud-init's `growpart` runs on boot, so check `cloud-init status --long`. If the disk is simply
+full, raise `size` on that disk in `lab.yaml` and restart the node; disks only grow:
+
+```yaml
+  - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 64GiB }
+```
+
+```bash
+vz node restart <node>
+```
+
+</details>
+
 ## Commands
 
 <details>

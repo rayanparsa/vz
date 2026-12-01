@@ -135,7 +135,7 @@ A disk of a node: a file (path) or a named storage (storage).
 | `bus` | `virtio` \\| `nvme` \\| `usb` |  | `virtio` | virtio: VZVirtioBlockDeviceConfiguration (/dev/vdX). nvme: VZNVMExpressControllerDeviceConfiguration (/dev/nvmeXn1). usb: VZUSBMassStorageDeviceConfiguration (removable at runtime). |
 | `path` | string, not empty |  |  | Disk file. Format is inferred from the extension (.asif, .raw/.img, .iso, .ipsw). Created if missing and size is set (.asif and .raw/.img only). |
 | `storage` | [name](#name) |  |  | Name of an entry in storages. |
-| `size` | [size](#size) |  |  | With path: size of a new file when the file is missing. With overlay: the size the guest sees (at least the base image; can grow later, never shrink). The guest grows its partition itself, e.g. cloud-init growpart on boot. |
+| `size` | [size](#size) |  |  | With path: size of a new file when the file is missing. With overlay: the size the guest sees, 10GiB when not set (or the base image size, if larger). At least the base image; can grow later, never shrink. The guest grows its partition itself, e.g. cloud-init growpart on boot. |
 | `readOnly` | boolean |  | `false` | Attach the disk read-only: the guest cannot write to it. |
 | `overlay` | boolean |  | `false` | DiskImageKit stack: the file is a read-only base, writes go to a private ASIF overlay in the state directory. |
 | `cache` | boolean |  | `false` | Add an ASIF cache layer between base and overlay, for bases on slow storage (NAS). Requires overlay. |

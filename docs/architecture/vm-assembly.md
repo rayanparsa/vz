@@ -157,7 +157,7 @@ graph BT
     O --> G["what the guest sees"]
 ```
 
-Each layer only stores its own blocks, so the stack is always rebuilt from the base. Opening the overlay file on its own gives an empty disk. With `size`, the overlay can be larger than the base (the extra space reads as zeros) and can grow on a later start, but never shrink. `vz node reset` deletes the overlay and cache files.
+Each layer only stores its own blocks, so the stack is always rebuilt from the base. Opening the overlay file on its own gives an empty disk. The overlay is `size` large, or 10GiB without `size` (`Disk.defaultOverlaySize`; a larger base keeps its size). It can be larger than the base (the extra space reads as zeros) and can grow on a later start, but never shrink. The rule is `Disk.overlaySize` in `LabCore`, tested without a VM. `vz node reset` deletes the overlay and cache files.
 
 ## The image pipeline
 

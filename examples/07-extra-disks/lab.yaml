@@ -10,7 +10,7 @@ nodes:
     memory: 1GiB
     consoleLog: true
     disks:
-      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 16GiB }
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 32GiB }   # default 10GiB
       - { bus: virtio, path: data.asif, size: 8GiB }
       - { bus: nvme, path: fast.asif, size: 4GiB }
     init: ./init/store

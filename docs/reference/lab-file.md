@@ -216,7 +216,7 @@ disks:
 | `bus` | `virtio`, `nvme`, `usb` | `virtio` | `virtio`: a virtio block device, `/dev/vdX` in Linux. `nvme`: an NVMe controller, `/dev/nvmeXn1`. `usb`: a USB mass storage device that can be ejected and inserted at runtime. |
 | `path` | string | | Disk file. Set exactly one of `path` and `storage`. Format from the extension: `.asif`, `.raw`, `.img` (raw), `.iso`, or `.ipsw` (a macOS restore image for `platform: apple`, read by the installer and never attached). |
 | `storage` | string | | Name of an entry in `storages`. |
-| `size` | [size](#sizes) | none | See [disk sizes](#disk-sizes). Not allowed with `storage` (put it on the storage) or on an `.iso` or `.ipsw`. |
+| `size` | [size](#sizes) | `10GiB` with `overlay`, none otherwise | See [disk sizes](#disk-sizes). Not allowed with `storage` (put it on the storage) or on an `.iso` or `.ipsw`. |
 | `readOnly` | boolean | `false` | Attach read-only. ISO files are always read-only; add `readOnly: true` to say so. |
 | `overlay` | boolean | `false` | Copy on write (not on a `.ipsw`): the file stays an untouched read-only base and the node's writes go to `<state>/<node>/disk<N>.overlay.asif`. This is how cloud images are used. `vz node reset` throws the overlay away. |
 | `cache` | boolean | `false` | Add a cache layer (`disk<N>.cache.asif`) between the base and the overlay, for bases on slow storage such as a NAS. Needs `overlay: true`. |
@@ -232,7 +232,7 @@ disks:
 |---|---|
 | `path`, no overlay, file missing | Create the file at this size: a sparse raw file for `.raw`/`.img`, an empty ASIF image for `.asif`. An existing file is used as it is. |
 | `path`, no overlay, file missing, no `size` | Error at `vz up`: disk file not found. |
-| `overlay: true` | The size the guest sees. It must be at least the base image size. Raise it later to grow the disk; it can never shrink (use `vz node reset` to start over). The guest grows its partition itself, for example with cloud-init's growpart. The base file must exist. |
+| `overlay: true` | The size the guest sees. Default: 10GiB, or the base image size if that is larger, because a cloud image (3GiB for Debian) is full after the first package install. The extra space costs nothing on the Mac until the guest writes to it. An explicit `size` must be at least the base image size. Raise it later to grow the disk; it can never shrink (use `vz node reset` to start over). Without `size`, an overlay that is already larger keeps its size. The guest grows its partition itself, for example with cloud-init's growpart. The base file must exist. |
 | `readOnly: true` | Still creates a missing file, but vz warns, since `size` only creates missing files or grows overlays. |
 
 > [!WARNING]
@@ -443,7 +443,7 @@ nodes:
     disks:
       # Pulled with: vz image pull disk debian-13
       # Base file stays untouched; writes go to the overlay in the state directory.
-      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 8GiB }
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 32GiB }   # default 10GiB
       - { storage: reference, readOnly: true }        # shared, read-only
     init: ./init/r1             # user-data, network-config, ...
     interfaces:

@@ -24,7 +24,7 @@ Each disk sets `path` or `storage`, never both. Paths are relative to the lab fi
 | `bus` | `virtio` | `virtio`, `nvme` or `usb` |
 | `path` | | Disk file. The format comes from the extension. |
 | `storage` | | Name of an entry in `storages` |
-| `size` | | Size of a new file, or the size the guest sees with an overlay |
+| `size` | 10GiB with `overlay` | Size of a new file, or the size the guest sees with an overlay |
 | `readOnly` | `false` | Attach read-only |
 | `overlay` | `false` | Keep the file as a read-only base and write to a private overlay |
 | `cache` | `false` | Add a cache layer between base and overlay. Needs `overlay: true`. |
@@ -96,19 +96,26 @@ This is how pulled cloud images are meant to be used:
 
 The base file must exist: an overlay disk is never created from nothing.
 
-### Make an overlay disk bigger
+### Overlay disk size
 
-Cloud images are small. `size` on an overlay disk is the size the guest sees:
+Cloud images are small: the Debian disk is 3GiB, full after the first package install. So an
+overlay disk is **10GiB by default**, whatever the size of its base image (a larger base keeps its
+own size). The guest's file system grows into it on the first boot, with cloud-init's `growpart`.
+
+The extra space reads as zeros and costs nothing on the Mac until the guest writes to it: a node
+that wrote 1GiB takes 1GiB, whatever its disk size.
+
+Set `size` for a different size, the size the guest sees:
 
 ```yaml
 disks:
-  - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 16GiB }
+  - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 64GiB }
 ```
 
 - `size` must be at least the size of the base image.
 - You can raise it later; the overlay grows on the next `vz up`.
 - It never shrinks. Lowering `size` is an error until you run `vz node reset <node>`.
-- The extra space reads as zeros and costs nothing until the guest writes to it.
+- Removing `size` never shrinks a disk either: it keeps the larger size.
 
 vz only makes the disk bigger. The guest has to grow its partition and file system; cloud
 images usually do that on boot with cloud-init's `growpart` module.
