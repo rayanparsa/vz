@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 18 VLANs and a trunk: Router on a stick: a Linux bridge with access ports for VLANs 10 and 20, and one tagged trunk to the router.
+# See README.md in this folder.
+schemaVersion: 27
+name: vlan-trunk
+
+nodes:
+  - name: r1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:18:01:00" }
+      - { name: trunk, attach: link/r1-sw, mac: "52:54:00:18:01:01" }
+
+  - name: sw
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/sw
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:18:02:00" }
+      - { name: trunk, attach: link/r1-sw, mac: "52:54:00:18:02:01" }
+      - { name: p10, attach: link/sw-h10, mac: "52:54:00:18:02:02" }
+      - { name: p20, attach: link/sw-h20, mac: "52:54:00:18:02:03" }
+
+  - name: h10
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h10
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:18:03:00" }
+      - { name: lan, attach: link/sw-h10, mac: "52:54:00:18:03:01" }
+
+  - name: h20
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h20
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:18:04:00" }
+      - { name: lan, attach: link/sw-h20, mac: "52:54:00:18:04:01" }
+
+links:
+  r1-sw: {}
+  sw-h10: {}
+  sw-h20: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.118.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:18:01:00", ipv4: 10.118.0.11 }
+      - { mac: "52:54:00:18:02:00", ipv4: 10.118.0.12 }
+      - { mac: "52:54:00:18:03:00", ipv4: 10.118.0.13 }
+      - { mac: "52:54:00:18:04:00", ipv4: 10.118.0.14 }

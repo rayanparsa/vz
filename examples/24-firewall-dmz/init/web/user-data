@@ -1,0 +1,24 @@
+#cloud-config
+# 24 Firewall with a DMZ: node web.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+write_files:
+  - path: /usr/local/sbin/lab-install
+    permissions: "0755"
+    content: |
+      #!/bin/sh
+      # Waits until this node reaches the internet through its gateway, then installs packages.
+      until apt-get update; do sleep 5; done
+      DEBIAN_FRONTEND=noninteractive apt-get install -y "$@"
+runcmd:
+  - "/usr/local/sbin/lab-install nginx postgresql-client"
+  - "echo '<h1>DMZ web server</h1>' > /var/www/html/index.html"

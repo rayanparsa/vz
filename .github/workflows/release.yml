@@ -1,0 +1,71 @@
+name: release
+
+# Builds the release tarball for a tag and attaches it to the GitHub release.
+# Works both ways a release is started:
+#   - git push origin vX.Y.Z: the workflow creates the release.
+#   - publishing a release on github.com (which creates the tag): the release
+#     already exists, so the workflow uploads the files to it.
+# Run it by hand (Actions > release > Run workflow) to rebuild the files of an
+# existing tag; they replace the ones already attached.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Existing tag to build, e.g. v1.0.0"
+        required: true
+
+permissions:
+  contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  release:
+    # Needs the macOS 27 SDK; see ci.yml.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ env.TAG }}
+      - name: Tag matches Product.version
+        # vz --version reports Product.version, so a tag that
+        # says something else would ship a binary that disagrees with it.
+        run: |
+          version=$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/LabCore/Product.swift)
+          if [ "v$version" != "$TAG" ]; then
+            echo "::error file=Sources/LabCore/Product.swift::Tag $TAG does not match Product.version $version. Set version to ${TAG#v}, commit, and tag that commit."
+            exit 1
+          fi
+      - name: Build release
+        run: |
+          swift build -c release --arch arm64
+          echo "BIN_DIR=$(swift build -c release --arch arm64 --show-bin-path)" >> "$GITHUB_ENV"
+      - name: Sign
+        run: ./scripts/sign.sh "$BIN_DIR/vz" entitlements.plist
+      - name: Package
+        # The make install layout, so users unpack it straight into a prefix:
+        # curl ... | sudo tar -xz -C /usr/local. The binary looks for the
+        # schema and examples in ../share/vz.
+        run: |
+          mkdir -p dist/bin dist/share/vz
+          cp "$BIN_DIR/vz" dist/bin/
+          cp -R schema examples LICENSE README.md dist/share/vz/
+          # Files only, owned by root: no directory entries, so unpacking never
+          # changes the owner or mode of an existing /usr/local/bin.
+          # No version in the name: README links to releases/latest/download/<name>.
+          (cd dist && find bin share -type f | tar --uid 0 --gid 0 -czf ../vz-darwin-arm64.tar.gz -n -T -)
+          shasum -a 256 vz-darwin-arm64.tar.gz > checksums.txt
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" vz-darwin-arm64.tar.gz checksums.txt --clobber
+          else
+            gh release create "$TAG" vz-darwin-arm64.tar.gz checksums.txt --generate-notes
+          fi

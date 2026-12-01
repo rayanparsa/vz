@@ -1,0 +1,72 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# MEDIUM: two isolated sites, each with a private LAN and a router.
+# Routers are joined by a WAN cable; site A also has an internet uplink.
+#
+#   a1  a2              b1  b2
+#    \  /                \  /
+#   [lan-a]             [lan-b]
+#      |                   |
+#     ra ------ wan ------ rb
+#      |
+#   [uplink] -> internet
+schemaVersion: 27
+name: two-sites
+
+nodes:
+  - name: ra
+    init: ./cloud-init/debian-user.yaml
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    interfaces:
+      - { name: lan,    attach: switch/lan-a }
+      - { name: wan,    attach: link/wan }
+      - { name: uplink, attach: switch/uplink }
+
+  - name: rb
+    init: ./cloud-init/debian-user.yaml
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    interfaces:
+      - { name: lan, attach: switch/lan-b }
+      - { name: wan, attach: link/wan }
+
+  - name: a1
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces: [{ name: eth0, attach: switch/lan-a }]
+  - name: a2
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces: [{ name: eth0, attach: switch/lan-a }]
+  - name: b1
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces: [{ name: eth0, attach: switch/lan-b }]
+  - name: b2
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces: [{ name: eth0, attach: switch/lan-b }]
+
+links:
+  wan: { mtu: 1500 }
+
+switches:
+  lan-a:                        # private, no DHCP: routers/users assign IPs
+    ipv4Subnet: 10.1.0.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false
+  lan-b:
+    ipv4Subnet: 10.2.0.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false
+  uplink:                       # WAN side of ra, NAT to the real internet
+    nat4: true
+    ipv4Subnet: 192.168.200.0/24

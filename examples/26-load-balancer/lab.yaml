@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 26 Load balancer: HAProxy spreads requests over two nginx servers and stops sending to one that goes down.
+# See README.md in this folder.
+schemaVersion: 27
+name: load-balancer
+
+nodes:
+  - name: lb
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/lb
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:26:01:00" }
+
+  - name: web1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/web1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:26:02:00" }
+
+  - name: web2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/web2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:26:03:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.126.0.0/24
+    portForwarding:
+      - { protocol: tcp, hostPort: 8080, address: 10.126.0.11, guestPort: 80 }
+      - { protocol: tcp, hostPort: 8404, address: 10.126.0.11, guestPort: 8404 }
+    dhcpReservations:
+      - { mac: "52:54:00:26:01:00", ipv4: 10.126.0.11 }
+      - { mac: "52:54:00:26:02:00", ipv4: 10.126.0.12 }
+      - { mac: "52:54:00:26:03:00", ipv4: 10.126.0.13 }

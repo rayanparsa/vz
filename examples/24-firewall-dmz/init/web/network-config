@@ -1,0 +1,12 @@
+version: 2
+ethernets:
+  dmz:
+    match: { macaddress: "52:54:00:24:03:00" }
+    set-name: dmz
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.50.10/24"]
+    routes:
+      - { to: default, via: 192.168.50.1 }
+    nameservers: { addresses: [10.124.0.1] }

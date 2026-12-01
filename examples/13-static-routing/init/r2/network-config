@@ -1,0 +1,23 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:13:03:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+  wan:
+    match: { macaddress: "52:54:00:13:03:01" }
+    set-name: wan
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["172.16.13.2/30"]
+    routes:
+      - { to: 192.168.1.0/24, via: 172.16.13.1 }
+  lan:
+    match: { macaddress: "52:54:00:13:03:02" }
+    set-name: lan
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.2.1/24"]

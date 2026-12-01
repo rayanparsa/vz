@@ -1,0 +1,15 @@
+#cloud-config
+# 28 Ansible control node: node n1.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrxno+0fZQii+O3DTfa8oaufvB+1P5tcdSlx0w6fxWh vz-example-ansible
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true

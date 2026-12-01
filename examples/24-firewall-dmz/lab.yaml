@@ -1,0 +1,60 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 24 Firewall with a DMZ: A three-zone firewall: the outside reaches only the web server in the DMZ, and only the web server reaches the database.
+# See README.md in this folder.
+schemaVersion: 27
+name: firewall-dmz
+
+nodes:
+  - name: client
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/client
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:24:01:00" }
+
+  - name: fw
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/fw
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:24:02:00" }
+      - { name: dmz, attach: link/fw-web, mac: "52:54:00:24:02:01" }
+      - { name: inside, attach: link/fw-db, mac: "52:54:00:24:02:02" }
+
+  - name: web
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/web
+    interfaces:
+      - { name: dmz, attach: link/fw-web, mac: "52:54:00:24:03:00" }
+
+  - name: db
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/db
+    interfaces:
+      - { name: inside, attach: link/fw-db, mac: "52:54:00:24:04:00" }
+
+links:
+  fw-web: {}
+  fw-db: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.124.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:24:01:00", ipv4: 10.124.0.11 }
+      - { mac: "52:54:00:24:02:00", ipv4: 10.124.0.12 }

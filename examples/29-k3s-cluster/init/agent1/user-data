@@ -1,0 +1,16 @@
+#cloud-config
+# 29 Kubernetes with k3s: node agent1.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+runcmd:
+  - "until curl -sk https://10.129.0.11:6443/ping; do sleep 5; done"
+  - "curl -sfL https://get.k3s.io | K3S_URL=https://10.129.0.11:6443 K3S_TOKEN=vz-example-token INSTALL_K3S_EXEC='agent --node-ip 10.129.0.12' sh -"

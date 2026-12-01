@@ -1,0 +1,21 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:14:03:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+  to-r2:
+    match: { macaddress: "52:54:00:14:03:01" }
+    set-name: to-r2
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["172.16.14.6/30"]
+  to-r1:
+    match: { macaddress: "52:54:00:14:03:02" }
+    set-name: to-r1
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["172.16.14.9/30"]

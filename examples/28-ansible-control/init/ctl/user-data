@@ -1,0 +1,87 @@
+#cloud-config
+# 28 Ansible control node: node ctl.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - ansible
+write_files:
+  - path: /home/lab/.ssh/id_ed25519
+    permissions: "0600"
+    defer: true
+    owner: lab:lab
+    content: |
+      -----BEGIN OPENSSH PRIVATE KEY-----
+      b3BlbnNzaC1rZXktdjEAAAAABG5vbmUAAAAEbm9uZQAAAAAAAAABAAAAMwAAAAtzc2gtZW
+      QyNTUxOQAAACDq8Z6PtH2UIovjtw032vKGrn7wftT+bXHUpcdMOn8VoQAAAKA/vKwqP7ys
+      KgAAAAtzc2gtZWQyNTUxOQAAACDq8Z6PtH2UIovjtw032vKGrn7wftT+bXHUpcdMOn8VoQ
+      AAAEDEdWM7REm9WidKjMD1/T8WRrKjGq5T/dTWsBXpkWfbSerxno+0fZQii+O3DTfa8oau
+      fvB+1P5tcdSlx0w6fxWhAAAAFmxhYmN0bC1leGFtcGxlLWFuc2libGUBAgMEBQYH
+      -----END OPENSSH PRIVATE KEY-----
+  - path: /home/lab/.ssh/id_ed25519.pub
+    permissions: "0644"
+    defer: true
+    owner: lab:lab
+    content: |
+      ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOrxno+0fZQii+O3DTfa8oaufvB+1P5tcdSlx0w6fxWh vz-example-ansible
+  - path: /home/lab/ansible/ansible.cfg
+    permissions: "0644"
+    defer: true
+    owner: lab:lab
+    content: |
+      [defaults]
+      inventory = inventory.ini
+      host_key_checking = False
+      interpreter_python = auto_silent
+  - path: /home/lab/ansible/inventory.ini
+    permissions: "0644"
+    defer: true
+    owner: lab:lab
+    content: |
+      [web]
+      n1 ansible_host=10.128.0.12
+      n2 ansible_host=10.128.0.13
+
+      [db]
+      n3 ansible_host=10.128.0.14
+
+      [all:vars]
+      ansible_user=lab
+  - path: /home/lab/ansible/site.yml
+    permissions: "0644"
+    defer: true
+    owner: lab:lab
+    content: |
+      - name: Web servers
+        hosts: web
+        become: true
+        tasks:
+          - name: Install nginx
+            ansible.builtin.apt:
+              name: nginx
+              state: present
+              update_cache: true
+          - name: Home page
+            ansible.builtin.copy:
+              dest: /var/www/html/index.html
+              content: "<h1>{{ inventory_hostname }} was configured by Ansible</h1>\n"
+
+      - name: Every node
+        hosts: all
+        become: true
+        tasks:
+          - name: Message of the day
+            ansible.builtin.copy:
+              dest: /etc/motd
+              content: "Managed by Ansible from ctl.\n"
+runcmd:
+  - "chown -R lab:lab /home/lab/.ssh /home/lab/ansible"

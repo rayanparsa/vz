@@ -1,0 +1,21 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:24:02:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+  dmz:
+    match: { macaddress: "52:54:00:24:02:01" }
+    set-name: dmz
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.50.1/24"]
+  inside:
+    match: { macaddress: "52:54:00:24:02:02" }
+    set-name: inside
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.60.1/24"]

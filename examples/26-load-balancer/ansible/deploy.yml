@@ -1,0 +1,27 @@
+# A rolling deploy: one backend at a time, with a pause, so HAProxy always has one serving.
+# ansible-playbook deploy.yml -e version=v2
+- name: Deploy the site
+  hosts: web
+  become: true
+  serial: 1
+  vars:
+    version: v1
+  tasks:
+    - name: Take the backend out of service (HAProxy's health check notices)
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+    - name: Wait for HAProxy to mark it down
+      ansible.builtin.pause:
+        seconds: 5
+    - name: New page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: "<h1>{{ version }} served by {{ inventory_hostname }}</h1>\n"
+    - name: Back in service
+      ansible.builtin.service:
+        name: nginx
+        state: started
+    - name: Let HAProxy mark it up before the next one
+      ansible.builtin.pause:
+        seconds: 5

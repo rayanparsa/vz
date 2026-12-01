@@ -1,0 +1,22 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 10 Install Debian from the ISO: Boot the Debian netinst ISO and install onto an empty disk, the way you would on real hardware.
+# See README.md in this folder.
+schemaVersion: 27
+name: debian-installer
+
+nodes:
+  - name: deb
+    cpus: 2
+    memory: 2GiB
+    consoleLog: true
+    displays: [{ width: 1280, height: 800 }]
+    disks:
+      - { bus: usb, path: ~/.vz/images/debian-13-netinst-arm64.iso, readOnly: true }
+      - { bus: virtio, path: root.asif, size: 20GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:10:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.110.0.0/24

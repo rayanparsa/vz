@@ -1,0 +1,28 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 06 Shared folders: Mac folders inside a VM with VirtioFS: one read-only website served by nginx, one read-write drop box.
+# See README.md in this folder.
+schemaVersion: 27
+name: shared-folders
+
+nodes:
+  - name: web
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-generic-arm64.raw, overlay: true }
+    init: ./init/web
+    shares:
+      - { tag: site, path: ./site, readOnly: true }
+      - { tag: drop, path: ./drop }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:06:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.106.0.0/24
+    portForwarding:
+      - { protocol: tcp, hostPort: 8080, address: 10.106.0.11, guestPort: 80 }
+    dhcpReservations:
+      - { mac: "52:54:00:06:01:00", ipv4: 10.106.0.11 }

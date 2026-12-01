@@ -1,0 +1,105 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# MEDIUM: classic three-tier app behind an edge router and a firewall.
+# All L3 (routing, NAT, firewall rules, load balancing) is done inside the VMs.
+#
+#  internet <- [uplink] - edge ==outside== fw1 - [dmz]  - lb1, web1, web2
+#                                              - [app]  - app1
+#                                              - [db]   - db1
+#  [mgmt] reaches every node for SSH from the Mac.
+schemaVersion: 27
+name: three-tier-dmz
+
+storages:
+  db-data:
+    path: disks/db-data.asif
+    size: 50GiB
+
+nodes:
+  - name: edge
+    init: ./cloud-init/debian-user.yaml
+    memory: 1GiB
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: wan,     attach: switch/uplink }
+      - { name: outside, attach: link/outside }
+      - { name: mgmt,    attach: switch/mgmt }
+
+  - name: fw1
+    init: ./cloud-init/debian-user.yaml
+    cpus: 2
+    memory: 2GiB
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: outside, attach: link/outside }
+      - { name: dmz,     attach: switch/dmz }
+      - { name: app,     attach: switch/app }
+      - { name: db,      attach: switch/db }
+
+  - name: lb1
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces:
+      - { name: eth0, attach: switch/dmz }
+      - { name: mgmt, attach: switch/mgmt }
+
+  - name: web1
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces:
+      - { name: eth0, attach: switch/dmz }
+      - { name: mgmt, attach: switch/mgmt }
+
+  - name: web2
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces:
+      - { name: eth0, attach: switch/dmz }
+      - { name: mgmt, attach: switch/mgmt }
+
+  - name: app1
+    cpus: 2
+    memory: 2GiB
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    shares:
+      - { tag: release, path: ./build, readOnly: true }
+    interfaces:
+      - { name: eth0, attach: switch/app }
+      - { name: mgmt, attach: switch/mgmt }
+
+  - name: db1
+    cpus: 2
+    memory: 4GiB
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+      - { bus: nvme, storage: db-data, sync: full }
+    init: ./cloud-init/debian-user.yaml
+    interfaces:
+      - { name: eth0, attach: switch/db }
+      - { name: mgmt, attach: switch/mgmt }
+
+links:
+  outside: { mtu: 1500 }
+
+switches:
+  uplink:
+    nat4: true
+    ipv4Subnet: 192.168.210.0/24
+  mgmt:                         # out-of-band management, Mac is .1
+    ipv4Subnet: 10.250.0.0/24
+  dmz:
+    ipv4Subnet: 10.0.1.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false
+  app:
+    ipv4Subnet: 10.0.2.0/24
+    mtu: 9000
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false
+  db:
+    ipv4Subnet: 10.0.3.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false

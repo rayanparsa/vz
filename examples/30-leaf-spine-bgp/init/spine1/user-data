@@ -1,0 +1,59 @@
+#cloud-config
+# 30 Leaf-spine fabric with BGP: node spine1.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHlAsyisAeQmfk1W1d8CUpGWUX7YI5YmMdO2DoplWUrH vz-example-ansible
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - frr
+  - traceroute
+write_files:
+  - path: /etc/sysctl.d/90-lab-forwarding.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+  - path: /etc/frr/frr.conf
+    permissions: "0640"
+    defer: true
+    content: |
+      frr defaults datacenter
+      hostname spine1
+      log syslog informational
+      !
+      ip prefix-list FABRIC seq 10 permit 10.0.0.0/24 le 32
+      ip prefix-list FABRIC seq 20 permit 192.168.0.0/16 le 24
+      route-map CONNECTED permit 10
+       match ip address prefix-list FABRIC
+      !
+      interface lo
+       ip address 10.0.0.1/32
+      !
+      router bgp 65000
+       bgp router-id 10.0.0.1
+       no bgp ebgp-requires-policy
+       bgp bestpath as-path multipath-relax
+       neighbor fabric peer-group
+       neighbor fabric remote-as external
+       neighbor down1 interface peer-group fabric
+       neighbor down2 interface peer-group fabric
+       !
+       address-family ipv4 unicast
+        redistribute connected route-map CONNECTED
+       exit-address-family
+      !
+runcmd:
+  - "sysctl --system"
+  - "sed -i 's/^bgpd=no/bgpd=yes/' /etc/frr/daemons"
+  - "chown frr:frr /etc/frr/frr.conf"
+  - "systemctl restart frr"

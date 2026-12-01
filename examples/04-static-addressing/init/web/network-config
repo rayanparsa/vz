@@ -1,0 +1,12 @@
+version: 2
+ethernets:
+  lan:
+    match: { macaddress: "52:54:00:04:01:00" }
+    set-name: lan
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["10.104.0.11/24"]
+    routes:
+      - { to: default, via: 10.104.0.1 }
+    nameservers: { addresses: [10.104.0.1] }

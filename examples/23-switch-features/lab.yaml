@@ -1,0 +1,90 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 23 Switch feature tour: Seven switches, each showing one switch feature, explored from two probe VMs and a peer.
+# See README.md in this folder.
+schemaVersion: 27
+name: switch-features
+
+nodes:
+  - name: probe
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/probe
+    interfaces:
+      - { name: nat, attach: switch/nat, mac: "52:54:00:23:01:00" }
+      - { name: host, attach: switch/hostonly, mac: "52:54:00:23:01:01" }
+      - { name: static, attach: switch/nodhcp, mac: "52:54:00:23:01:02" }
+      - { name: nodns, attach: switch/nodns, mac: "52:54:00:23:01:03" }
+
+  - name: probe6
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/probe6
+    interfaces:
+      - { name: v6, attach: switch/v6, mac: "52:54:00:23:02:00" }
+      - { name: quiet, attach: switch/quiet, mac: "52:54:00:23:02:01" }
+      - { name: jumbo, attach: switch/jumbo, mac: "52:54:00:23:02:02" }
+
+  - name: peer
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/peer
+    interfaces:
+      - { name: jumbo, attach: switch/jumbo, mac: "52:54:00:23:03:00" }
+      - { name: v6, attach: switch/v6, mac: "52:54:00:23:03:01" }
+
+switches:
+  nat:
+    nat4: true
+    ipv4Subnet: 10.123.0.0/24
+    portForwarding:
+      - { protocol: tcp, hostPort: 2223, address: 10.123.0.11, guestPort: 22 }
+    dhcpReservations:
+      - { mac: "52:54:00:23:01:00", ipv4: 10.123.0.11 }
+  hostonly:
+    nat4: false
+    nat6: false
+    ipv4Subnet: 10.123.1.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:23:01:01", ipv4: 10.123.1.11 }
+  nodhcp:
+    nat4: true
+    ipv4Subnet: 10.123.2.0/24
+    dhcp: false
+  nodns:
+    nat4: true
+    ipv4Subnet: 10.123.3.0/24
+    dnsProxy: false
+    dhcpReservations:
+      - { mac: "52:54:00:23:01:03", ipv4: 10.123.3.11 }
+  v6:
+    nat4: true
+    nat6: true
+    ipv4Subnet: 10.123.4.0/24
+    ipv6Prefix: fd00:123:4::/64
+    dhcpReservations:
+      - { mac: "52:54:00:23:02:00", ipv4: 10.123.4.11 }
+      - { mac: "52:54:00:23:03:01", ipv4: 10.123.4.12 }
+  quiet:
+    nat4: true
+    nat6: true
+    ipv4Subnet: 10.123.5.0/24
+    ipv6Prefix: fd00:123:5::/64
+    routerAdvertisement: false
+    dhcpReservations:
+      - { mac: "52:54:00:23:02:01", ipv4: 10.123.5.11 }
+  jumbo:
+    nat4: true
+    ipv4Subnet: 10.123.6.0/24
+    mtu: 9000
+    dhcpReservations:
+      - { mac: "52:54:00:23:02:02", ipv4: 10.123.6.11 }
+      - { mac: "52:54:00:23:03:00", ipv4: 10.123.6.12 }

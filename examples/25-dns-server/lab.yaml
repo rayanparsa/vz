@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 25 DNS server: An authoritative and recursive BIND server for the zone lab.test, used by two clients.
+# See README.md in this folder.
+schemaVersion: 27
+name: dns-server
+
+nodes:
+  - name: ns
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/ns
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:25:01:00" }
+
+  - name: c1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/c1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:25:02:00" }
+
+  - name: c2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/c2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:25:03:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.125.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:25:01:00", ipv4: 10.125.0.11 }
+      - { mac: "52:54:00:25:02:00", ipv4: 10.125.0.12 }
+      - { mac: "52:54:00:25:03:00", ipv4: 10.125.0.13 }

@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 14 OSPF triangle: Three FRR routers in a ring learn each other's loopbacks with OSPF and route around a broken cable.
+# See README.md in this folder.
+schemaVersion: 27
+name: ospf-triangle
+
+nodes:
+  - name: r1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:14:01:00" }
+      - { name: to-r2, attach: link/r1-r2, mac: "52:54:00:14:01:01" }
+      - { name: to-r3, attach: link/r3-r1, mac: "52:54:00:14:01:02" }
+
+  - name: r2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:14:02:00" }
+      - { name: to-r1, attach: link/r1-r2, mac: "52:54:00:14:02:01" }
+      - { name: to-r3, attach: link/r2-r3, mac: "52:54:00:14:02:02" }
+
+  - name: r3
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r3
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:14:03:00" }
+      - { name: to-r2, attach: link/r2-r3, mac: "52:54:00:14:03:01" }
+      - { name: to-r1, attach: link/r3-r1, mac: "52:54:00:14:03:02" }
+
+links:
+  r1-r2: {}
+  r2-r3: {}
+  r3-r1: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.114.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:14:01:00", ipv4: 10.114.0.11 }
+      - { mac: "52:54:00:14:02:00", ipv4: 10.114.0.12 }
+      - { mac: "52:54:00:14:03:00", ipv4: 10.114.0.13 }

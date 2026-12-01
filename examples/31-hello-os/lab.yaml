@@ -1,0 +1,16 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 31 Hello OS: A tiny operating system written in Rust that prints "hi" on the console.
+# See README.md in this folder. Build the disk first: ./build.sh
+schemaVersion: 27
+name: hello-os
+
+nodes:
+  - name: hello
+    # No platform: key, so this is the default generic UEFI machine. It boots
+    # whatever its disks hold. Nothing is pulled: ./build.sh writes the disk.
+    cpus: 1
+    memory: 512MiB
+    consoleLog: true
+    disks:
+      # Written by ./build.sh: a FAT partition with EFI/BOOT/BOOTAA64.EFI.
+      - { path: hello.img, readOnly: true }

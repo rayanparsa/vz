@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# A macOS node (platform: apple) next to a Linux node (platform: generic, the default).
+schemaVersion: 27
+name: macos-and-linux
+
+nodes:
+  - name: mac
+    platform: apple
+    cpus: 4
+    memory: 8GiB
+    init: ./init/mac/user-data
+    disks:
+      - { path: ~/.vz/images/macos-arm64.ipsw }
+      - { path: macos.asif, size: 80GiB }
+    interfaces:
+      - { name: en0, attach: switch/lan }
+
+  - name: server
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    interfaces:
+      - { name: lan, attach: switch/lan }
+
+switches:
+  lan:
+    nat4: true
+    ipv4Subnet: 10.44.0.0/24

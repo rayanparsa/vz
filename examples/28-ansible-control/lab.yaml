@@ -1,0 +1,56 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 28 Ansible control node: A control node with Ansible, an inventory and a playbook, managing three nodes over SSH keys.
+# See README.md in this folder.
+schemaVersion: 27
+name: ansible-control
+
+nodes:
+  - name: ctl
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/ctl
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:28:01:00" }
+
+  - name: n1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/n1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:28:02:00" }
+
+  - name: n2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/n2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:28:03:00" }
+
+  - name: n3
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/n3
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:28:04:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.128.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:28:01:00", ipv4: 10.128.0.11 }
+      - { mac: "52:54:00:28:02:00", ipv4: 10.128.0.12 }
+      - { mac: "52:54:00:28:03:00", ipv4: 10.128.0.13 }
+      - { mac: "52:54:00:28:04:00", ipv4: 10.128.0.14 }

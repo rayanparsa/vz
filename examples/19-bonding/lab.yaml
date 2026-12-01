@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 19 Link bonding: Two cables bonded into one interface. Unplug the active one and the bond keeps going.
+# See README.md in this folder.
+schemaVersion: 27
+name: bonding
+
+nodes:
+  - name: a
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/a
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:19:01:00" }
+      - { name: l1, attach: link/l1, mac: "52:54:00:19:01:01" }
+      - { name: l2, attach: link/l2, mac: "52:54:00:19:01:02" }
+
+  - name: b
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/b
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:19:02:00" }
+      - { name: l1, attach: link/l1, mac: "52:54:00:19:02:01" }
+      - { name: l2, attach: link/l2, mac: "52:54:00:19:02:02" }
+
+links:
+  l1: {}
+  l2: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.119.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:19:01:00", ipv4: 10.119.0.11 }
+      - { mac: "52:54:00:19:02:00", ipv4: 10.119.0.12 }

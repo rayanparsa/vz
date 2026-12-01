@@ -1,0 +1,8 @@
+#cloud-config
+# 32 macOS: node mac (platform: apple).
+# vz reads this file on the Mac: macOS creates the first user on its first
+# boot after the install, and ssh_pwauth turns Remote Login on.
+# Login on the screen and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+ssh_pwauth: true

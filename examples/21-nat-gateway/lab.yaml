@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 21 NAT gateway: A Linux gateway gives a private LAN DHCP, DNS and NAT to the internet, like a home router.
+# See README.md in this folder.
+schemaVersion: 27
+name: nat-gateway
+
+nodes:
+  - name: gw
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/gw
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:21:01:00" }
+      - { name: lan, attach: switch/lan, mac: "52:54:00:21:01:01" }
+
+  - name: c1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/c1
+    interfaces:
+      - { name: lan, attach: switch/lan, mac: "52:54:00:21:02:00" }
+
+  - name: c2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/c2
+    interfaces:
+      - { name: lan, attach: switch/lan, mac: "52:54:00:21:03:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.121.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:21:01:00", ipv4: 10.121.0.11 }
+  lan:
+    nat4: false
+    nat6: false
+    ipv4Subnet: 10.121.1.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false

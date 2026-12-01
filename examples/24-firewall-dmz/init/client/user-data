@@ -1,0 +1,18 @@
+#cloud-config
+# 24 Firewall with a DMZ: node client.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - curl
+  - postgresql-client
+  - nmap

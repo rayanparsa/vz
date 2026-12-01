@@ -1,0 +1,9 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:25:02:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+    dhcp4-overrides: { use-dns: false }
+    nameservers: { addresses: [10.125.0.11], search: [lab.test] }

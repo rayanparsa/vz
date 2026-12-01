@@ -1,0 +1,10 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:24:01:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+    routes:
+      - { to: 192.168.50.0/24, via: 10.124.0.12 }
+      - { to: 192.168.60.0/24, via: 10.124.0.12 }

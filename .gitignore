@@ -1,0 +1,24 @@
+# SwiftPM / Xcode
+.build/
+.swiftpm/
+*.xcodeproj
+xcuserdata/
+DerivedData/
+
+# vz runtime state
+.vz/
+.vz-*/
+
+# local disks and images used while testing
+examples/disks/
+/images/
+*.asif
+
+# macOS
+.DS_Store
+
+# local test labs
+dev/
+
+.idea
+.code

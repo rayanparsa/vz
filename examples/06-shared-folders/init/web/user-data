@@ -1,0 +1,32 @@
+#cloud-config
+# 06 Shared folders: node web.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - nginx
+write_files:
+  - path: /etc/nginx/sites-available/default
+    permissions: "0644"
+    defer: true
+    content: |
+      server {
+          listen 80 default_server;
+          root /srv/site;
+          index index.html;
+      }
+runcmd:
+  - "mount -a"
+  - "systemctl reload nginx"
+mounts:
+  - [site, /srv/site, virtiofs, "ro,nofail", "0", "0"]
+  - [drop, /srv/drop, virtiofs, "rw,nofail", "0", "0"]

@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# SIMPLE: install Debian from the netinst ISO onto a new disk, plus three 50GiB data disks.
+# After installation remove the ISO line (or set connected: false) and boot from vda.
+schemaVersion: 27
+name: iso-install
+
+nodes:
+  - name: deb
+    cpus: 4
+    memory: 8GiB
+    consoleLog: true
+    disks:
+      - { bus: usb,    path: ../images/debian-13.2.0-arm64-netinst.iso, readOnly: true }
+      - { bus: virtio, path: disks/deb-root.asif,  size: 20GiB }
+      - { bus: virtio, path: disks/deb-data1.asif, size: 50GiB }
+      - { bus: virtio, path: disks/deb-data2.asif, size: 50GiB }
+      - { bus: nvme,   path: disks/deb-data3.asif, size: 50GiB }
+    displays:
+      - { width: 1920, height: 1080 }
+    interfaces:
+      - { name: eth0, attach: switch/internet }
+
+switches:
+  internet:
+    nat4: true
+    nat6: true

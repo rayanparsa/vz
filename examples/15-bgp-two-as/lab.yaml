@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 15 BGP between two networks: Two autonomous systems exchange their networks over eBGP, like two companies or an ISP and a customer.
+# See README.md in this folder.
+schemaVersion: 27
+name: bgp-two-as
+
+nodes:
+  - name: h1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:15:01:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:15:01:01" }
+
+  - name: r1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:15:02:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:15:02:01" }
+      - { name: peer, attach: link/r1-r2, mac: "52:54:00:15:02:02" }
+
+  - name: r2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:15:03:00" }
+      - { name: peer, attach: link/r1-r2, mac: "52:54:00:15:03:01" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:15:03:02" }
+
+  - name: h2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:15:04:00" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:15:04:01" }
+
+links:
+  h1-r1: {}
+  r1-r2: {}
+  r2-h2: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.115.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:15:01:00", ipv4: 10.115.0.11 }
+      - { mac: "52:54:00:15:02:00", ipv4: 10.115.0.12 }
+      - { mac: "52:54:00:15:03:00", ipv4: 10.115.0.13 }
+      - { mac: "52:54:00:15:04:00", ipv4: 10.115.0.14 }

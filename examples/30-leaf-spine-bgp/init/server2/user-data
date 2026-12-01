@@ -1,0 +1,19 @@
+#cloud-config
+# 30 Leaf-spine fabric with BGP: node server2.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIHlAsyisAeQmfk1W1d8CUpGWUX7YI5YmMdO2DoplWUrH vz-example-ansible
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - traceroute
+  - iperf3

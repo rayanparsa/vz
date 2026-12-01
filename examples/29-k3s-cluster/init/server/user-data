@@ -1,0 +1,15 @@
+#cloud-config
+# 29 Kubernetes with k3s: node server.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+runcmd:
+  - "curl -sfL https://get.k3s.io | K3S_TOKEN=vz-example-token INSTALL_K3S_EXEC='server --node-ip 10.129.0.11 --write-kubeconfig-mode 644' sh -"

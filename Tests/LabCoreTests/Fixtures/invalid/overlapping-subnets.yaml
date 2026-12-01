@@ -1,0 +1,8 @@
+# Two switches with overlapping subnets.
+schemaVersion: 27
+name: bad-subnets
+nodes:
+  - { name: a, disks: [{ path: a.raw }] }
+switches:
+  s1: { ipv4Subnet: 10.0.0.0/16 }
+  s2: { ipv4Subnet: 10.0.1.0/24 }

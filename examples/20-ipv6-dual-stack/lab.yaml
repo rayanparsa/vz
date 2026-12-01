@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 20 IPv6 dual stack: IPv4 and IPv6 on the same switch with SLAAC, plus an IPv6-only link with static addresses.
+# See README.md in this folder.
+schemaVersion: 27
+name: ipv6-dual-stack
+
+nodes:
+  - name: a
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/a
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:20:01:00" }
+      - { name: v6, attach: link/a-b, mac: "52:54:00:20:01:01" }
+
+  - name: b
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/b
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:20:02:00" }
+      - { name: v6, attach: link/a-b, mac: "52:54:00:20:02:01" }
+
+links:
+  a-b: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.120.0.0/24
+    nat6: true
+    ipv6Prefix: fd00:120::/64
+    dhcpReservations:
+      - { mac: "52:54:00:20:01:00", ipv4: 10.120.0.11 }
+      - { mac: "52:54:00:20:02:00", ipv4: 10.120.0.12 }

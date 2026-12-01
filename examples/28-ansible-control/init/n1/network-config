@@ -1,0 +1,7 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:28:02:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac

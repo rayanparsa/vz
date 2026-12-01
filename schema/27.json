@@ -1,0 +1,834 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json",
+  "title": "vz lab definition",
+  "description": "Declarative lab for vz: Linux and macOS VMs, vmnet switches and socketpair links on macOS 27 Virtualization.framework. Only infrastructure is described; nothing inside the guests is configured, except an optional cloud-init seed supplied by the user.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "name",
+    "nodes"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Version of the lab file format, named after the macOS release it is for: 27 is macOS 27, matching this file's name (27.json).",
+      "const": 27
+    },
+    "name": {
+      "description": "Lab name. Used for stable MAC addresses, cloud-init instance-id, the background process and 'vz ls'. Must be unique among running labs.",
+      "$ref": "#/$defs/name"
+    },
+    "state": {
+      "description": "Directory for per-node runtime state: UEFI variable store, machine identifier, disk overlays and cache layers, console logs, cloud-init seeds, control socket. Relative to the lab file. Default: ~/.vz/state/<name>. Two labs must never share a state directory.",
+      "type": "string",
+      "minLength": 1
+    },
+    "storages": {
+      "description": "Named, reusable disks. A writable storage can be used by only one running node at a time; read-only use can be shared (checked by vz).",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/storage"
+      },
+      "default": {}
+    },
+    "nodes": {
+      "description": "Virtual machines: generic UEFI machines that boot their disks, or macOS guests (platform: apple). Node names must be unique (checked by vz).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "links": {
+      "description": "Point-to-point cables (socketpair + VZFileHandleNetworkDeviceAttachment). Each link must be referenced by exactly two interfaces on two different nodes (checked by vz).",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/link"
+      },
+      "default": {}
+    },
+    "switches": {
+      "description": "Virtual switches backed by vmnet networks (vmnet_network_create + VZVmnetNetworkDeviceAttachment). The Mac host is always a member.",
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/name"
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/switch"
+      },
+      "default": {}
+    }
+  },
+  "$defs": {
+    "name": {
+      "description": "Name of a lab, node, storage, link or switch: a lowercase letter, then lowercase letters, digits and hyphens, 63 characters at most.",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,62}$",
+      "examples": [
+        "lab",
+        "web-1"
+      ]
+    },
+    "size": {
+      "description": "Byte size with binary unit, e.g. 512MiB, 2GiB.",
+      "type": "string",
+      "pattern": "^[0-9]+(B|KiB|MiB|GiB|TiB)$",
+      "examples": [
+        "512MiB",
+        "2GiB",
+        "20GiB"
+      ]
+    },
+    "mac": {
+      "description": "MAC address (VZMACAddress). If omitted, vz derives a stable one from lab, node and interface names.",
+      "type": "string",
+      "pattern": "^([0-9a-fA-F]{2}:){5}[0-9a-fA-F]{2}$",
+      "examples": [
+        "52:54:00:0a:00:01"
+      ]
+    },
+    "ipv4Cidr": {
+      "description": "IPv4 subnet in CIDR notation.",
+      "type": "string",
+      "pattern": "^((25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])\\.){3}(25[0-5]|2[0-4][0-9]|1?[0-9]?[0-9])/([0-9]|[12][0-9]|3[0-2])$",
+      "examples": [
+        "10.30.0.0/24"
+      ]
+    },
+    "ipv6Prefix": {
+      "description": "IPv6 prefix with its length.",
+      "type": "string",
+      "pattern": "^[0-9a-fA-F:]+/([0-9]|[1-9][0-9]|1[01][0-9]|12[0-8])$",
+      "examples": [
+        "fd00:30::/64"
+      ]
+    },
+    "port": {
+      "description": "TCP or UDP port number.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65535,
+      "examples": [
+        22,
+        8080
+      ]
+    },
+    "mtu": {
+      "description": "Maximum transmission unit in bytes, from 1280 (the IPv6 minimum) to 65535.",
+      "type": "integer",
+      "minimum": 1280,
+      "maximum": 65535,
+      "examples": [
+        1500,
+        9000
+      ]
+    },
+    "usbId": {
+      "description": "16-bit USB id, as a YAML integer (0x0403) or a hex string (\"0x0403\").",
+      "oneOf": [
+        {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535
+        },
+        {
+          "type": "string",
+          "pattern": "^0x[0-9a-fA-F]{4}$"
+        }
+      ],
+      "examples": [
+        "0x0403",
+        1027
+      ]
+    },
+    "storage": {
+      "description": "A named disk file. Nodes use it from disks with storage: <name>.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path"
+      ],
+      "properties": {
+        "path": {
+          "description": "Disk file. Format is inferred from the extension (.asif, .raw/.img, .iso, .ipsw). Created if missing and size is set (.asif and .raw/.img only).",
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "description": "Size used when creating the file.",
+          "$ref": "#/$defs/size"
+        }
+      },
+      "examples": [
+        {
+          "path": "disks/shared.asif",
+          "size": "20GiB"
+        }
+      ]
+    },
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "disks"
+      ],
+      "description": "A VM. platform picks the machine type (generic by default). Generic nodes boot with UEFI (VZEFIBootLoader) and a serial console (live via 'vz node console'). Apple nodes run macOS: Mac graphics (vz node display), no serial console, and an install from the listed IPSW on the first start. Always present, no keys: entropy (VZVirtioEntropyDeviceConfiguration), memory balloon (VZVirtioTraditionalMemoryBalloonDeviceConfiguration). Keyboard and pointer are added automatically with a display (one by default).",
+      "properties": {
+        "name": {
+          "description": "Node name. Also the guest hostname cloud-init sets, and the name vz node commands take.",
+          "$ref": "#/$defs/name"
+        },
+        "platform": {
+          "description": "Machine type. generic: Apple's generic Arm machine with UEFI firmware and the virtio serial console; it boots whatever the disks hold (Linux, an installer ISO, your own OS). apple: Apple's Mac machine for macOS; list a .ipsw restore image under disks and macOS installs onto the first other disk on the first start. Experimental.",
+          "enum": [
+            "generic",
+            "apple"
+          ],
+          "default": "generic"
+        },
+        "cpus": {
+          "description": "VZVirtualMachineConfiguration.cpuCount",
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        },
+        "memory": {
+          "description": "VZVirtualMachineConfiguration.memorySize",
+          "$ref": "#/$defs/size",
+          "default": "1GiB"
+        },
+        "nestedVirtualization": {
+          "description": "VZGenericPlatformConfiguration.isNestedVirtualizationEnabled. Requires M3 or newer. Generic platform only.",
+          "type": "boolean",
+          "default": false
+        },
+        "secureBoot": {
+          "description": "UEFI Secure Boot for Linux guests (macOS 27). Only signed bootloaders and kernels will boot. Generic platform only.",
+          "type": "boolean",
+          "default": false
+        },
+        "rosetta": {
+          "description": "Expose Rosetta to the guest (VZLinuxRosettaDirectoryShare) with tag 'rosetta'. Generic platform only.",
+          "type": "boolean",
+          "default": false
+        },
+        "consoleLog": {
+          "description": "Also write the serial console to <state>/<node>/console-<timestamp>.log, one file each time the lab starts the node (a reboot inside the guest keeps writing to the same file).",
+          "type": "boolean",
+          "default": false
+        },
+        "disks": {
+          "description": "Storage devices in boot order. UEFI boots from the first bootable one. A .ipsw (platform apple) is installer media: read by the installer, never attached, and it keeps its index.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/disk"
+          }
+        },
+        "init": {
+          "description": "First-boot data. generic: a cloud-init NoCloud seed, attached as a read-only 'cidata' disk after all other disks; a file is used as user-data (vz generates meta-data with instance-id and local-hostname), a directory is packed as-is (user-data, meta-data, network-config, vendor-data). apple: the same #cloud-config user-data, read by vz: the first user (name, plain_text_passwd or chpasswd, gecos) becomes the account macOS creates on its first boot, and ssh_pwauth turns Remote Login on (default) or off.",
+          "type": "string",
+          "minLength": 1
+        },
+        "shares": {
+          "description": "VirtioFS shares (VZVirtioFileSystemDeviceConfiguration + VZSingleDirectoryShare), one folder per item. Mount in guest with: mount -t virtiofs <tag> <dir>. Tags must be unique per node and 'rosetta' is reserved (checked by vz).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/share"
+          },
+          "default": []
+        },
+        "displays": {
+          "description": "VZVirtioGraphicsDeviceConfiguration scanouts. 2D only, no GPU acceleration. Shown in a vz window (VZVirtualMachineView) by 'vz node display'. Without this key a node gets one 1280x800 display; [] turns graphics off.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/display"
+          },
+          "default": [
+            {
+              "width": 1280,
+              "height": 800
+            }
+          ]
+        },
+        "clipboard": {
+          "description": "Clipboard sharing via SPICE agent port (VZSpiceAgentPortAttachment). Needs displays and spice-vdagent in the guest. Generic platform only.",
+          "type": "boolean",
+          "default": false
+        },
+        "sound": {
+          "description": "VZVirtioSoundDeviceConfiguration. Uses the macOS default output and input devices.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "output": {
+              "description": "Play guest audio on the Mac's default output device.",
+              "type": "boolean",
+              "default": false
+            },
+            "input": {
+              "description": "Give the guest the Mac's default input device (microphone).",
+              "type": "boolean",
+              "default": false
+            }
+          },
+          "examples": [
+            {
+              "output": true
+            }
+          ]
+        },
+        "usb": {
+          "description": "USB passthrough via Accessory Access (macOS 27). Needs a vz signed with a Developer ID and the com.apple.developer.accessory-access.usb entitlement; ad-hoc signed builds cannot claim USB devices. Isochronous devices (webcams, USB audio) are not expected to work.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "vendorId",
+              "productId"
+            ],
+            "properties": {
+              "vendorId": {
+                "description": "USB vendor id of the device, as lsusb or System Information shows it.",
+                "$ref": "#/$defs/usbId"
+              },
+              "productId": {
+                "description": "USB product id of the device.",
+                "$ref": "#/$defs/usbId"
+              }
+            },
+            "examples": [
+              {
+                "vendorId": "0x0403",
+                "productId": "0x6001"
+              }
+            ]
+          },
+          "default": []
+        },
+        "interfaces": {
+          "description": "NICs (VZVirtioNetworkDeviceConfiguration). List order is PCI order in the guest. Interface names must be unique within the node (checked by vz).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/interface"
+          },
+          "default": []
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "clipboard"
+            ],
+            "properties": {
+              "clipboard": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "displays": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "name": "vm1",
+          "cpus": 2,
+          "memory": "2GiB",
+          "disks": [
+            {
+              "path": "~/.vz/images/debian-13-genericcloud-arm64.raw",
+              "overlay": true,
+              "size": "20GiB"
+            }
+          ],
+          "init": "init/vm1",
+          "interfaces": [
+            {
+              "name": "mgmt",
+              "attach": "switch/mgmt",
+              "mac": "52:54:00:30:01:00"
+            }
+          ]
+        }
+      ]
+    },
+    "disk": {
+      "description": "A disk of a node: a file (path) or a named storage (storage).",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "bus": {
+          "description": "virtio: VZVirtioBlockDeviceConfiguration (/dev/vdX). nvme: VZNVMExpressControllerDeviceConfiguration (/dev/nvmeXn1). usb: VZUSBMassStorageDeviceConfiguration (removable at runtime).",
+          "enum": [
+            "virtio",
+            "nvme",
+            "usb"
+          ],
+          "default": "virtio"
+        },
+        "path": {
+          "description": "Disk file. Format is inferred from the extension (.asif, .raw/.img, .iso, .ipsw). Created if missing and size is set (.asif and .raw/.img only).",
+          "type": "string",
+          "minLength": 1
+        },
+        "storage": {
+          "description": "Name of an entry in storages.",
+          "$ref": "#/$defs/name"
+        },
+        "size": {
+          "description": "With path: size of a new file when the file is missing. With overlay: the size the guest sees (at least the base image; can grow later, never shrink). The guest grows its partition itself, e.g. cloud-init growpart on boot.",
+          "$ref": "#/$defs/size"
+        },
+        "readOnly": {
+          "description": "Attach the disk read-only: the guest cannot write to it.",
+          "type": "boolean",
+          "default": false
+        },
+        "overlay": {
+          "description": "DiskImageKit stack: the file is a read-only base, writes go to a private ASIF overlay in the state directory.",
+          "type": "boolean",
+          "default": false
+        },
+        "cache": {
+          "description": "Add an ASIF cache layer between base and overlay, for bases on slow storage (NAS). Requires overlay.",
+          "type": "boolean",
+          "default": false
+        },
+        "caching": {
+          "description": "VZDiskImageCachingMode",
+          "enum": [
+            "automatic",
+            "cached",
+            "uncached"
+          ],
+          "default": "automatic"
+        },
+        "sync": {
+          "description": "VZDiskImageSynchronizationMode",
+          "enum": [
+            "full",
+            "fsync",
+            "none"
+          ],
+          "default": "full"
+        },
+        "connected": {
+          "description": "USB disks only: plugged in at boot. Can be detached and attached at runtime.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "path"
+          ],
+          "not": {
+            "required": [
+              "storage"
+            ]
+          }
+        },
+        {
+          "required": [
+            "storage"
+          ],
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "path"
+                ]
+              },
+              {
+                "required": [
+                  "size"
+                ]
+              }
+            ]
+          }
+        }
+      ],
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "cache"
+            ],
+            "properties": {
+              "cache": {
+                "const": true
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "overlay"
+            ],
+            "properties": {
+              "overlay": {
+                "const": true
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "connected"
+            ]
+          },
+          "then": {
+            "required": [
+              "bus"
+            ],
+            "properties": {
+              "bus": {
+                "const": "usb"
+              }
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "path": "~/.vz/images/debian-13-genericcloud-arm64.raw",
+          "overlay": true,
+          "size": "20GiB"
+        }
+      ]
+    },
+    "share": {
+      "description": "A folder on the Mac shared with the guest over VirtioFS.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tag",
+        "path"
+      ],
+      "properties": {
+        "tag": {
+          "description": "VirtioFS tag used by the guest to mount the share.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,35}$"
+        },
+        "path": {
+          "description": "Folder on the Mac. Relative to the lab file; ~ allowed.",
+          "type": "string",
+          "minLength": 1
+        },
+        "readOnly": {
+          "description": "The guest can read the folder but not write to it.",
+          "type": "boolean",
+          "default": false
+        }
+      },
+      "examples": [
+        {
+          "tag": "code",
+          "path": "~/src",
+          "readOnly": true
+        }
+      ]
+    },
+    "display": {
+      "description": "A virtual display. Open its window with vz node display.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width",
+        "height"
+      ],
+      "properties": {
+        "width": {
+          "description": "Width in pixels.",
+          "type": "integer",
+          "minimum": 320,
+          "maximum": 8192
+        },
+        "height": {
+          "description": "Height in pixels.",
+          "type": "integer",
+          "minimum": 200,
+          "maximum": 8192
+        }
+      },
+      "examples": [
+        {
+          "width": 1920,
+          "height": 1080
+        }
+      ]
+    },
+    "interface": {
+      "description": "A network card (virtio). attach decides what it is plugged into.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "Label used by vz to reference this NIC. Not pushed into the guest.",
+          "type": "string",
+          "pattern": "^[a-zA-Z][a-zA-Z0-9._-]{0,14}$"
+        },
+        "attach": {
+          "description": "What this NIC is plugged into: switch/<name> or link/<name>. Omit for a free NIC.",
+          "type": "string",
+          "pattern": "^(switch|link)/[a-z][a-z0-9-]{0,62}$"
+        },
+        "mac": {
+          "$ref": "#/$defs/mac"
+        },
+        "connected": {
+          "description": "Whether the cable is plugged in at boot. Toggled at runtime by swapping the NIC attachment.",
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "dependentRequired": {
+        "connected": [
+          "attach"
+        ]
+      },
+      "examples": [
+        {
+          "name": "eth1",
+          "attach": "link/r1-r2",
+          "connected": true
+        }
+      ]
+    },
+    "link": {
+      "description": "A point-to-point cable between two NICs on two different nodes. The Mac is not a member.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mtu": {
+          "description": "VZFileHandleNetworkDeviceAttachment.maximumTransmissionUnit, applied to both ends.",
+          "$ref": "#/$defs/mtu",
+          "default": 1500
+        },
+        "buffer": {
+          "description": "Advanced: SO_SNDBUF/SO_RCVBUF of the socketpair. vz picks a default.",
+          "$ref": "#/$defs/size"
+        }
+      },
+      "examples": [
+        {
+          "mtu": 9000
+        }
+      ]
+    },
+    "switch": {
+      "description": "A vmnet network. The Mac is always a member and gets the first address of the subnet.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nat4": {
+          "description": "IPv4 NAT to the internet. false -> vmnet_network_configuration_disable_nat44. If nat4 and nat6 are both false the switch uses VMNET_HOST_MODE, otherwise VMNET_SHARED_MODE.",
+          "type": "boolean",
+          "default": false
+        },
+        "nat6": {
+          "description": "IPv6 NAT to the internet. false -> vmnet_network_configuration_disable_nat66.",
+          "type": "boolean",
+          "default": false
+        },
+        "ipv4Subnet": {
+          "description": "vmnet_network_configuration_set_ipv4_subnet. The Mac gets the first address. Must not overlap other switches (checked by vz).",
+          "$ref": "#/$defs/ipv4Cidr"
+        },
+        "ipv6Prefix": {
+          "description": "vmnet_network_configuration_set_ipv6_prefix",
+          "$ref": "#/$defs/ipv6Prefix"
+        },
+        "mtu": {
+          "description": "vmnet_network_configuration_set_mtu",
+          "$ref": "#/$defs/mtu",
+          "default": 1500
+        },
+        "dhcp": {
+          "description": "Built-in DHCP server. false -> vmnet_network_configuration_disable_dhcp.",
+          "type": "boolean",
+          "default": true
+        },
+        "dhcpReservations": {
+          "description": "vmnet_network_configuration_add_dhcp_reservation (IPv4 only). MAC should match an interface attached to this switch (checked by vz).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mac",
+              "ipv4"
+            ],
+            "properties": {
+              "mac": {
+                "description": "MAC of a NIC on this switch.",
+                "$ref": "#/$defs/mac"
+              },
+              "ipv4": {
+                "description": "Address the DHCP server always gives that MAC. Must be inside ipv4Subnet.",
+                "type": "string",
+                "format": "ipv4"
+              }
+            },
+            "examples": [
+              {
+                "mac": "52:54:00:30:01:00",
+                "ipv4": "10.30.0.11"
+              }
+            ]
+          },
+          "default": []
+        },
+        "dnsProxy": {
+          "description": "Built-in DNS proxy. false -> vmnet_network_configuration_disable_dns_proxy.",
+          "type": "boolean",
+          "default": true
+        },
+        "routerAdvertisement": {
+          "description": "IPv6 router advertisement. false -> vmnet_network_configuration_disable_router_advertisement.",
+          "type": "boolean",
+          "default": true
+        },
+        "portForwarding": {
+          "description": "vmnet_network_configuration_add_port_forwarding_rule. Only valid when NAT is enabled.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "protocol",
+              "hostPort",
+              "address",
+              "guestPort"
+            ],
+            "properties": {
+              "protocol": {
+                "description": "tcp or udp.",
+                "enum": [
+                  "tcp",
+                  "udp"
+                ]
+              },
+              "family": {
+                "description": "Address family. If omitted, inferred from address.",
+                "enum": [
+                  "ipv4",
+                  "ipv6"
+                ]
+              },
+              "hostPort": {
+                "description": "Port on the Mac.",
+                "$ref": "#/$defs/port"
+              },
+              "address": {
+                "description": "Guest address on this switch.",
+                "type": "string",
+                "anyOf": [
+                  {
+                    "format": "ipv4"
+                  },
+                  {
+                    "format": "ipv6"
+                  }
+                ]
+              },
+              "guestPort": {
+                "description": "Port on the guest.",
+                "$ref": "#/$defs/port"
+              }
+            },
+            "examples": [
+              {
+                "protocol": "tcp",
+                "hostPort": 2222,
+                "address": "10.30.0.11",
+                "guestPort": 22
+              }
+            ]
+          },
+          "default": []
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "nat4": {
+                "const": false
+              },
+              "nat6": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "portForwarding"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "dhcp"
+            ],
+            "properties": {
+              "dhcp": {
+                "const": false
+              }
+            }
+          },
+          "then": {
+            "not": {
+              "required": [
+                "dhcpReservations"
+              ]
+            }
+          }
+        }
+      ],
+      "examples": [
+        {
+          "nat4": true,
+          "ipv4Subnet": "10.30.0.0/24",
+          "dhcpReservations": [
+            {
+              "mac": "52:54:00:30:01:00",
+              "ipv4": "10.30.0.11"
+            }
+          ],
+          "portForwarding": [
+            {
+              "protocol": "tcp",
+              "hostPort": 2222,
+              "address": "10.30.0.11",
+              "guestPort": 22
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,27 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 32 macOS: A macOS VM on the apple platform, installed from Apple's restore image, with SSH from the Mac.
+# See README.md in this folder. Experimental: the full install is not tested end to end yet.
+schemaVersion: 27
+name: macos
+
+nodes:
+  - name: mac
+    platform: apple
+    cpus: 4
+    memory: 8GiB
+    displays: [{ width: 1920, height: 1080 }]
+    init: ./init/mac/user-data
+    disks:
+      # From vz image pull ipsw macos: installer media, never attached.
+      - { path: ~/.vz/images/macos-arm64.ipsw }
+      # macOS installs here on the first vz up.
+      - { path: macos.asif, size: 80GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:32:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.132.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:32:01:00", ipv4: 10.132.0.11 }

@@ -1,0 +1,67 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 13 Static routing: Two networks joined by two routers with hand-written routes. Follow a packet hop by hop.
+# See README.md in this folder.
+schemaVersion: 27
+name: static-routing
+
+nodes:
+  - name: h1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:13:01:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:13:01:01" }
+
+  - name: r1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:13:02:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:13:02:01" }
+      - { name: wan, attach: link/r1-r2, mac: "52:54:00:13:02:02" }
+
+  - name: r2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:13:03:00" }
+      - { name: wan, attach: link/r1-r2, mac: "52:54:00:13:03:01" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:13:03:02" }
+
+  - name: h2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:13:04:00" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:13:04:01" }
+
+links:
+  h1-r1: {}
+  r1-r2: {}
+  r2-h2: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.113.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:13:01:00", ipv4: 10.113.0.11 }
+      - { mac: "52:54:00:13:02:00", ipv4: 10.113.0.12 }
+      - { mac: "52:54:00:13:03:00", ipv4: 10.113.0.13 }
+      - { mac: "52:54:00:13:04:00", ipv4: 10.113.0.14 }

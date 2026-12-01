@@ -1,0 +1,48 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# Two routers, each on its own switch, joined by two parallel cables.
+schemaVersion: 27
+name: two-routers
+
+nodes:
+  - name: ra
+    init: ./cloud-init/debian-user.yaml
+    cpus: 1
+    memory: 1GiB
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    interfaces:
+      - { name: eth0, attach: switch/lan-a, mac: "52:54:00:0a:00:01" }
+      - { name: eth1, attach: link/wan1 }
+      - { name: eth2, attach: link/wan2, connected: false }
+
+  - name: rb
+    init: ./cloud-init/debian-user.yaml
+    cpus: 1
+    memory: 1GiB
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    interfaces:
+      - { name: eth0, attach: switch/lan-b }
+      - { name: eth1, attach: link/wan1 }
+      - { name: eth2, attach: link/wan2 }
+      - { name: eth3 }
+
+links:
+  wan1: { mtu: 9000 }
+  wan2: { mtu: 9000, buffer: 8MiB }
+
+switches:
+  lan-a:
+    nat4: true
+    ipv4Subnet: 10.10.1.0/24
+    ipv6Prefix: fd00:10:1::/64
+    dhcpReservations:
+      - { mac: "52:54:00:0a:00:01", ipv4: 10.10.1.10 }
+    routerAdvertisement: false
+    portForwarding:
+      - { protocol: tcp, family: ipv4, hostPort: 2201, address: 10.10.1.10, guestPort: 22 }
+  lan-b:
+    ipv4Subnet: 10.10.2.0/24
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false

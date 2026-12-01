@@ -1,0 +1,20 @@
+#cloud-config
+# 26 Load balancer: node web2.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKOHZXhAzilQpxzb9JlhdZbpHxInTnh5iOs7tZ6Wwf+J vz-example-ansible
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - nginx
+runcmd:
+  - "echo \"<h1>served by $(hostname)</h1>\" > /var/www/html/index.html"

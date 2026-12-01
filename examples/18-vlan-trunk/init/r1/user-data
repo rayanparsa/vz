@@ -1,0 +1,24 @@
+#cloud-config
+# 18 VLANs and a trunk: node r1.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - tcpdump
+write_files:
+  - path: /etc/sysctl.d/90-lab-forwarding.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+runcmd:
+  - "sysctl --system"

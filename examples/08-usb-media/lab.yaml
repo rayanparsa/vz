@@ -1,0 +1,24 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 08 USB media: A USB stick you plug and unplug while the VM runs, like a real removable disk.
+# See README.md in this folder.
+schemaVersion: 27
+name: usb-media
+
+nodes:
+  - name: box
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+      - { bus: usb, path: usb-stick.asif, size: 1GiB, connected: false }
+    init: ./init/box
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:08:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.108.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:08:01:00", ipv4: 10.108.0.11 }

@@ -1,0 +1,22 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:17:02:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+  jumbo:
+    match: { macaddress: "52:54:00:17:02:01" }
+    set-name: jumbo
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["172.16.17.2/30"]
+    mtu: 9000
+  std:
+    match: { macaddress: "52:54:00:17:02:02" }
+    set-name: std
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["172.16.17.6/30"]

@@ -1,0 +1,19 @@
+#cloud-config
+# 07 Extra disks: node store.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+fs_setup:
+  - { label: data, filesystem: ext4, device: /dev/vdb, partition: none }
+  - { label: fast, filesystem: ext4, device: /dev/nvme0n1, partition: none }
+mounts:
+  - [LABEL=data, /data, ext4, "defaults,nofail", "0", "2"]
+  - [LABEL=fast, /fast, ext4, "defaults,nofail", "0", "2"]

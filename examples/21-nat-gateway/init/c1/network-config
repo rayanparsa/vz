@@ -1,0 +1,7 @@
+version: 2
+ethernets:
+  lan:
+    match: { macaddress: "52:54:00:21:02:00" }
+    set-name: lan
+    dhcp4: true
+    dhcp-identifier: mac

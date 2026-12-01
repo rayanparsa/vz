@@ -1,0 +1,51 @@
+#cloud-config
+# 16 OSPF failover: node r3.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - frr
+  - traceroute
+write_files:
+  - path: /etc/sysctl.d/90-lab-forwarding.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+  - path: /etc/frr/frr.conf
+    permissions: "0640"
+    defer: true
+    content: |
+      frr defaults traditional
+      hostname r3
+      log syslog informational
+      !
+      interface to-r1
+       ip ospf network point-to-point
+       ip ospf hello-interval 1
+       ip ospf dead-interval 3
+      !
+      interface to-r2
+       ip ospf network point-to-point
+       ip ospf hello-interval 1
+       ip ospf dead-interval 3
+      !
+      router ospf
+       ospf router-id 10.0.0.3
+       network 172.16.16.4/30 area 0
+       network 172.16.16.8/30 area 0
+      !
+runcmd:
+  - "sysctl --system"
+  - "sed -i 's/^ospfd=no/ospfd=yes/' /etc/frr/daemons"
+  - "chown frr:frr /etc/frr/frr.conf"
+  - "systemctl restart frr"

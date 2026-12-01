@@ -1,0 +1,47 @@
+#cloud-config
+# 26 Load balancer: node lb.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+    ssh_authorized_keys:
+      - ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKOHZXhAzilQpxzb9JlhdZbpHxInTnh5iOs7tZ6Wwf+J vz-example-ansible
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - haproxy
+write_files:
+  - path: /etc/haproxy/haproxy.cfg
+    permissions: "0644"
+    defer: true
+    content: |
+      global
+          log /dev/log local0
+      defaults
+          mode http
+          log global
+          option httplog
+          timeout connect 5s
+          timeout client 30s
+          timeout server 30s
+      frontend web
+          bind :80
+          default_backend app
+      backend app
+          balance roundrobin
+          option httpchk GET /
+          server web1 10.126.0.12:80 check inter 2s fall 2 rise 2
+          server web2 10.126.0.13:80 check inter 2s fall 2 rise 2
+      listen stats
+          bind :8404
+          stats enable
+          stats uri /
+          stats refresh 2s
+runcmd:
+  - "systemctl restart haproxy"

@@ -1,0 +1,27 @@
+# Checks the fabric: every BGP session is up, and the servers reach each other.
+# ansible-playbook fabric-check.yml
+- name: BGP sessions
+  hosts: switches
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Read the BGP summary
+      ansible.builtin.command: vtysh -c 'show bgp summary json'
+      register: bgp
+      changed_when: false
+    - name: Every peer is Established
+      ansible.builtin.assert:
+        that: item.value.state == 'Established'
+        fail_msg: "{{ inventory_hostname }}: peer {{ item.key }} is {{ item.value.state }}"
+        quiet: true
+      loop: "{{ (bgp.stdout | from_json).ipv4Unicast.peers | dict2items }}"
+      loop_control:
+        label: "{{ item.key }}"
+
+- name: End to end
+  hosts: servers
+  gather_facts: false
+  tasks:
+    - name: Ping the other server through the fabric
+      ansible.builtin.command: ping -c 2 -W 2 {{ peer }}
+      changed_when: false

@@ -1,0 +1,76 @@
+#cloud-config
+# 25 DNS server: node ns.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - bind9
+  - dnsutils
+write_files:
+  - path: /etc/bind/named.conf.options
+    permissions: "0644"
+    defer: true
+    content: |
+      options {
+          directory "/var/cache/bind";
+          listen-on { any; };
+          listen-on-v6 { none; };
+          recursion yes;
+          allow-recursion { 10.125.0.0/24; 127.0.0.1; };
+          forwarders { 10.125.0.1; };
+          dnssec-validation no;
+      };
+  - path: /etc/bind/named.conf.local
+    permissions: "0644"
+    defer: true
+    content: |
+      // Terraform (and nsupdate) may change both zones with this TSIG key.
+      key "terraform" {
+          algorithm hmac-sha256;
+          secret "cynl/VL2dOiWp8a0rGm5M4EpIp4bfLZBtEFZw6HBomQ=";
+      };
+      zone "lab.test" {
+          type master;
+          file "/var/lib/bind/db.lab.test";
+          allow-update { key "terraform"; };
+      };
+      zone "0.125.10.in-addr.arpa" {
+          type master;
+          file "/var/lib/bind/db.10.125.0";
+          allow-update { key "terraform"; };
+      };
+  - path: /var/lib/bind/db.lab.test
+    permissions: "0644"
+    defer: true
+    content: |
+      $TTL 300
+      @    IN SOA ns.lab.test. admin.lab.test. ( 1 3600 600 86400 300 )
+           IN NS  ns.lab.test.
+      ns   IN A   10.125.0.11
+      c1   IN A   10.125.0.12
+      c2   IN A   10.125.0.13
+      www  IN CNAME c1
+  - path: /var/lib/bind/db.10.125.0
+    permissions: "0644"
+    defer: true
+    content: |
+      $TTL 300
+      @    IN SOA ns.lab.test. admin.lab.test. ( 1 3600 600 86400 300 )
+           IN NS  ns.lab.test.
+      11   IN PTR ns.lab.test.
+      12   IN PTR c1.lab.test.
+      13   IN PTR c2.lab.test.
+runcmd:
+  - "chown bind:bind /var/lib/bind/db.lab.test /var/lib/bind/db.10.125.0"
+  - "named-checkconf"
+  - "named-checkzone lab.test /var/lib/bind/db.lab.test"
+  - "systemctl restart named"

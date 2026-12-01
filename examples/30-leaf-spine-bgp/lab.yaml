@@ -1,0 +1,98 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 30 Leaf-spine fabric with BGP: A data center fabric: two spines, two leaves and two servers, with BGP unnumbered and equal-cost paths.
+# See README.md in this folder.
+schemaVersion: 27
+name: leaf-spine-bgp
+
+nodes:
+  - name: spine1
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/spine1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:01:00" }
+      - { name: down1, attach: link/s1-l1, mac: "52:54:00:30:01:01" }
+      - { name: down2, attach: link/s1-l2, mac: "52:54:00:30:01:02" }
+
+  - name: spine2
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/spine2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:02:00" }
+      - { name: down1, attach: link/s2-l1, mac: "52:54:00:30:02:01" }
+      - { name: down2, attach: link/s2-l2, mac: "52:54:00:30:02:02" }
+
+  - name: leaf1
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/leaf1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:03:00" }
+      - { name: up1, attach: link/s1-l1, mac: "52:54:00:30:03:01" }
+      - { name: up2, attach: link/s2-l1, mac: "52:54:00:30:03:02" }
+      - { name: host, attach: link/l1-h1, mac: "52:54:00:30:03:03" }
+
+  - name: leaf2
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/leaf2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:04:00" }
+      - { name: up1, attach: link/s1-l2, mac: "52:54:00:30:04:01" }
+      - { name: up2, attach: link/s2-l2, mac: "52:54:00:30:04:02" }
+      - { name: host, attach: link/l2-h2, mac: "52:54:00:30:04:03" }
+
+  - name: server1
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/server1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:05:00" }
+      - { name: lan, attach: link/l1-h1, mac: "52:54:00:30:05:01" }
+
+  - name: server2
+    cpus: 1
+    memory: 768MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/server2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:30:06:00" }
+      - { name: lan, attach: link/l2-h2, mac: "52:54:00:30:06:01" }
+
+links:
+  s1-l1: {}
+  s1-l2: {}
+  s2-l1: {}
+  s2-l2: {}
+  l1-h1: {}
+  l2-h2: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.130.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:30:01:00", ipv4: 10.130.0.11 }
+      - { mac: "52:54:00:30:02:00", ipv4: 10.130.0.12 }
+      - { mac: "52:54:00:30:03:00", ipv4: 10.130.0.13 }
+      - { mac: "52:54:00:30:04:00", ipv4: 10.130.0.14 }
+      - { mac: "52:54:00:30:05:00", ipv4: 10.130.0.15 }
+      - { mac: "52:54:00:30:06:00", ipv4: 10.130.0.16 }

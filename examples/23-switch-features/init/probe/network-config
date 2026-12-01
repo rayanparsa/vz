@@ -1,0 +1,26 @@
+version: 2
+ethernets:
+  nat:
+    match: { macaddress: "52:54:00:23:01:00" }
+    set-name: nat
+    dhcp4: true
+    dhcp-identifier: mac
+  host:
+    match: { macaddress: "52:54:00:23:01:01" }
+    set-name: host
+    dhcp4: true
+    dhcp-identifier: mac
+    dhcp4-overrides: { use-routes: false }
+  static:
+    match: { macaddress: "52:54:00:23:01:02" }
+    set-name: static
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["10.123.2.11/24"]
+  nodns:
+    match: { macaddress: "52:54:00:23:01:03" }
+    set-name: nodns
+    dhcp4: true
+    dhcp-identifier: mac
+    dhcp4-overrides: { use-routes: false }

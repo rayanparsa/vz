@@ -1,0 +1,5 @@
+# attach points to a switch that does not exist.
+schemaVersion: 27
+name: bad-ref
+nodes:
+  - { name: a, disks: [{ path: a.raw }], interfaces: [{ name: eth0, attach: switch/nope }] }

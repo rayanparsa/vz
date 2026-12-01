@@ -1,0 +1,12 @@
+version: 2
+ethernets:
+  inside:
+    match: { macaddress: "52:54:00:24:04:00" }
+    set-name: inside
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.60.10/24"]
+    routes:
+      - { to: default, via: 192.168.60.1 }
+    nameservers: { addresses: [10.124.0.1] }

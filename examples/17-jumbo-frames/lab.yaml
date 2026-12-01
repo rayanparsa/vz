@@ -1,0 +1,42 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 17 Jumbo frames: Two links side by side, one with a 9000-byte MTU, to see what MTU means for packets and throughput.
+# See README.md in this folder.
+schemaVersion: 27
+name: jumbo-frames
+
+nodes:
+  - name: a
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/a
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:17:01:00" }
+      - { name: jumbo, attach: link/jumbo, mac: "52:54:00:17:01:01" }
+      - { name: std, attach: link/std, mac: "52:54:00:17:01:02" }
+
+  - name: b
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/b
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:17:02:00" }
+      - { name: jumbo, attach: link/jumbo, mac: "52:54:00:17:02:01" }
+      - { name: std, attach: link/std, mac: "52:54:00:17:02:02" }
+
+links:
+  jumbo: { mtu: 9000 }
+  std: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.117.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:17:01:00", ipv4: 10.117.0.11 }
+      - { mac: "52:54:00:17:02:00", ipv4: 10.117.0.12 }

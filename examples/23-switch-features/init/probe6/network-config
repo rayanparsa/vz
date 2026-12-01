@@ -1,0 +1,24 @@
+version: 2
+ethernets:
+  v6:
+    match: { macaddress: "52:54:00:23:02:00" }
+    set-name: v6
+    dhcp4: true
+    dhcp-identifier: mac
+    accept-ra: true
+    dhcp6: true
+  quiet:
+    match: { macaddress: "52:54:00:23:02:01" }
+    set-name: quiet
+    dhcp4: true
+    dhcp-identifier: mac
+    dhcp4-overrides: { use-routes: false }
+    accept-ra: true
+    dhcp6: true
+  jumbo:
+    match: { macaddress: "52:54:00:23:02:02" }
+    set-name: jumbo
+    dhcp4: true
+    dhcp-identifier: mac
+    dhcp4-overrides: { use-routes: false }
+    mtu: 9000

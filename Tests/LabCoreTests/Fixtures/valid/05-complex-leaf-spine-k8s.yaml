@@ -1,0 +1,172 @@
+# yaml-language-server: $schema=../../../../schema/27.json
+# COMPLEX: leaf-spine fabric (FRR/VyOS in the VMs) with a 4-node Kubernetes
+# cluster, an external client, dual-homed servers and a KubeVirt worker.
+#
+#                ext1
+#                 |  (internet link, latency done inside VMs if needed)
+#        spine1       spine2
+#        /    \      /    \
+#     leaf1    leaf2 (full mesh to both spines)
+#     /   \    /   \
+#   cp1   w1  w2   w3      (w1, w2 dual-homed: one NIC to each leaf)
+#
+# Every node also has a mgmt NIC; spine1 has the only internet uplink.
+schemaVersion: 27
+name: leaf-spine-k8s
+
+storages:
+  etcd:
+    path: disks/etcd.asif
+    size: 20GiB
+  images-cache:
+    path: disks/kubevirt-images.asif
+    size: 100GiB
+
+nodes:
+  # ---------- fabric ----------
+  - name: spine1
+    init: ./cloud-init/debian-user.yaml
+    memory: 1GiB
+    consoleLog: true
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: mgmt,  attach: switch/mgmt }
+      - { name: l1,    attach: link/s1-l1 }
+      - { name: l2,    attach: link/s1-l2 }
+      - { name: ext,   attach: link/s1-ext }
+      - { name: inet,  attach: switch/uplink }
+
+  - name: spine2
+    init: ./cloud-init/debian-user.yaml
+    memory: 1GiB
+    consoleLog: true
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: l1,   attach: link/s2-l1 }
+      - { name: l2,   attach: link/s2-l2 }
+
+  - name: leaf1
+    init: ./cloud-init/debian-user.yaml
+    memory: 1GiB
+    consoleLog: true
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: s1,   attach: link/s1-l1 }
+      - { name: s2,   attach: link/s2-l1 }
+      - { name: rack, attach: switch/rack1 }
+
+  - name: leaf2
+    init: ./cloud-init/debian-user.yaml
+    memory: 1GiB
+    consoleLog: true
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: s1,   attach: link/s1-l2 }
+      - { name: s2,   attach: link/s2-l2 }
+      - { name: rack, attach: switch/rack2 }
+
+  - name: ext1
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/debian-user.yaml
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: eth1, attach: link/s1-ext }
+
+  # ---------- kubernetes ----------
+  - name: cp1
+    cpus: 4
+    memory: 4GiB
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+      - { bus: nvme, storage: etcd, sync: full }
+    init: ./cloud-init/k8s/
+    shares:
+      - { tag: manifests, path: ./k8s, readOnly: true }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:fa:00:50" }
+      - { name: eth1, attach: switch/rack1 }
+
+  - name: w1
+    cpus: 4
+    memory: 6GiB
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/k8s/
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: eth1, attach: switch/rack1 }
+      - { name: eth2, attach: switch/rack2 }
+
+  - name: w2
+    cpus: 4
+    memory: 6GiB
+    disks: [{ path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }]
+    init: ./cloud-init/k8s/
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: eth1, attach: switch/rack2 }
+      - { name: eth2, attach: switch/rack1, connected: false }   # failover test
+
+  - name: w3
+    cpus: 8
+    memory: 16GiB
+    nestedVirtualization: true          # KubeVirt guests, M3 or newer
+    rosetta: true                       # amd64 container images
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+      - { bus: nvme, storage: images-cache }
+    init: ./cloud-init/k8s/
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+      - { name: eth1, attach: switch/rack2 }
+
+  # ---------- operator desktop ----------
+  - name: ops
+    init: ./cloud-init/debian-user.yaml
+    cpus: 4
+    memory: 8GiB
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, cache: true, caching: cached }
+    shares:
+      - { tag: kubeconfig, path: ./out }
+    displays:
+      - { width: 2560, height: 1440 }
+    clipboard: true
+    sound: { output: true }
+    usb:
+      - { vendorId: 0x1050, productId: 0x0407 }   # YubiKey
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt }
+
+links:
+  s1-l1:  { mtu: 9000 }
+  s1-l2:  { mtu: 9000 }
+  s2-l1:  { mtu: 9000 }
+  s2-l2:  { mtu: 9000 }
+  s1-ext: { mtu: 1500 }
+
+switches:
+  mgmt:
+    nat4: true                          # nodes can pull packages
+    ipv4Subnet: 10.250.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:fa:00:50", ipv4: 10.250.0.50 }   # cp1 mgmt NIC
+    portForwarding:
+      - { protocol: tcp, hostPort: 6443, address: 10.250.0.50, guestPort: 6443 }
+  uplink:
+    nat4: true
+    ipv4Subnet: 192.168.220.0/24
+  rack1:
+    ipv4Subnet: 10.1.1.0/24
+    mtu: 9000
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false
+  rack2:
+    ipv4Subnet: 10.1.2.0/24
+    mtu: 9000
+    dhcp: false
+    dnsProxy: false
+    routerAdvertisement: false

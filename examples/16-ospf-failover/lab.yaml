@@ -1,0 +1,84 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 16 OSPF failover: Two sites with a direct link and a backup path through a third router. Cut the cable and count the lost pings.
+# See README.md in this folder.
+schemaVersion: 27
+name: ospf-failover
+
+nodes:
+  - name: h1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:16:01:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:16:01:01" }
+
+  - name: r1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:16:02:00" }
+      - { name: lan, attach: link/h1-r1, mac: "52:54:00:16:02:01" }
+      - { name: to-r2, attach: link/r1-r2, mac: "52:54:00:16:02:02" }
+      - { name: to-r3, attach: link/r1-r3, mac: "52:54:00:16:02:03" }
+
+  - name: r2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:16:03:00" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:16:03:01" }
+      - { name: to-r1, attach: link/r1-r2, mac: "52:54:00:16:03:02" }
+      - { name: to-r3, attach: link/r3-r2, mac: "52:54:00:16:03:03" }
+
+  - name: r3
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/r3
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:16:04:00" }
+      - { name: to-r1, attach: link/r1-r3, mac: "52:54:00:16:04:01" }
+      - { name: to-r2, attach: link/r3-r2, mac: "52:54:00:16:04:02" }
+
+  - name: h2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/h2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:16:05:00" }
+      - { name: lan, attach: link/r2-h2, mac: "52:54:00:16:05:01" }
+
+links:
+  h1-r1: {}
+  r1-r2: {}
+  r1-r3: {}
+  r3-r2: {}
+  r2-h2: {}
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.116.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:16:01:00", ipv4: 10.116.0.11 }
+      - { mac: "52:54:00:16:02:00", ipv4: 10.116.0.12 }
+      - { mac: "52:54:00:16:03:00", ipv4: 10.116.0.13 }
+      - { mac: "52:54:00:16:04:00", ipv4: 10.116.0.14 }
+      - { mac: "52:54:00:16:05:00", ipv4: 10.116.0.15 }

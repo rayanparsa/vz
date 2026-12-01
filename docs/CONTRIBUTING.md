@@ -1,0 +1,102 @@
+# Contributing to vz
+
+Thank you for helping. vz is a small project, and every bug report, tested image, example lab and doc fix makes it better for the next person.
+
+This page covers how to report problems, how to send changes, and what a pull request needs. The detailed developer pages are linked from [Development setup](#development-setup).
+
+## Ways to help
+
+| You can | How |
+|---|---|
+| Report a bug | Open an issue with the details listed below |
+| Test an OS image | Pull an image from `vz image ls`, boot it on your Mac, and report what does not work |
+| Add an example lab | Follow [Writing examples](development/writing-examples.md) |
+| Improve the docs | Fix anything that is wrong, unclear or missing. Small pull requests are welcome |
+| Add an OS image | Follow [Adding an OS image](development/adding-an-os-image.md) |
+| Add a lab file feature | Open an issue first to agree on the design, then follow [Adding a lab file key](development/adding-a-lab-file-key.md) |
+
+### A good bug report
+
+Please include:
+
+- [ ] `vz version`
+- [ ] `sw_vers` and your Mac's chip (for example M2 or M4)
+- [ ] How you installed vz (release tarball or built from source)
+- [ ] The `lab.yaml`, or the smallest lab file that shows the problem
+- [ ] The exact command and its full output (add `--json` if it helps)
+- [ ] The lab process log: `<state>/lab.log`, by default `~/.vz/state/<lab name>/lab.log`
+- [ ] For boot problems, the console log (`vz node logs <node>` with `consoleLog: true`)
+
+
+## Development setup
+
+You need an Apple silicon Mac with macOS 27 and Xcode 27 (or the Command Line Tools).
+
+```bash
+git clone https://github.com/ryanparsa/vz.git
+cd vz
+make build        # debug build, signed with the virtualization entitlement
+make test-core    # fast tests, no VMs needed
+.build/debug/vz version
+```
+
+The details:
+
+- [Building and testing](development/building-and-testing.md): every `make` target, signing, test suites
+- [Architecture overview](architecture/overview.md): layers, processes, networking
+- [VM assembly](architecture/vm-assembly.md): machine parts, platforms and image makers
+- [AGENTS.md](../AGENTS.md): the short version of the project rules, also used by AI coding agents
+
+## Pull requests
+
+1. Fork the repository and create a branch from `main` with a short descriptive name, for example `fix-port-forward-ipv6` or `image-opensuse`.
+2. Make your change. Keep one topic per pull request.
+3. Run the checks:
+
+   ```bash
+   make lint
+   make test-core
+   make schema-check   # when you touched the schema, examples or fixtures
+   ```
+
+4. If you changed behavior, update the docs in the same pull request: [CLI reference](reference/cli.md), [Lab file reference](reference/lab-file.md), or the matching guide.
+5. Open the pull request against `main`. Say what changed, why, and how you tested it (for runtime changes, which labs you booted).
+
+> [!TIP]
+> For anything bigger than a bug fix (a new command, a new lab file key, a change to the layers), open an issue first. It saves you from writing code that has to be redone.
+
+### What CI runs
+
+The [`ci`](../.github/workflows/ci.yml) workflow runs on every push to `main` and on every pull request, on a macOS 27 runner with Xcode 27:
+
+1. `swift build`
+2. `swift test --filter 'LabCoreTests|LabImagesTests|LabOSTests'`
+3. `./scripts/check-examples.sh` (every example and valid fixture against the JSON Schema)
+
+The runtime tests need a signed binary, so CI does not run them. Run `make test` locally when you change `LabRuntime`.
+
+## Code style
+
+- Format with swift-format: `make format` rewrites files, `make lint` checks them. The settings are in [`.swift-format`](../.swift-format): 4 spaces, 120 columns.
+- Respect the layers: each target depends only on the ones below it, and the engine has no per-OS code. See [Architecture overview](architecture/overview.md#layers).
+- Comments say **why**, not what. Keep them short. New files start with a short header comment that says what they are for.
+- Error messages are for users: say what is wrong and what to do, for example "Rebuild with: make build".
+- Validation collects every problem and reports it with a path into the file (`nodes[2].interfaces[1].attach`), so users see all of them at once.
+- Commands that print output also support `--json`.
+
+## Commit messages
+
+- Use the imperative mood and keep the subject short: "Add Rocky Linux 10 image", "Fix port forwarding on IPv6".
+- Explain the reason in the body when it is not obvious.
+- Do not add AI attribution trailers such as `Co-Authored-By` lines for AI tools, or "Generated with" footers.
+
+## License
+
+vz is licensed under the [Apache License 2.0](../LICENSE). By contributing, you agree that your contributions are licensed under the same license.
+
+## See also
+
+- [Building and testing](development/building-and-testing.md)
+- [Writing examples](development/writing-examples.md)
+- [Releasing](development/releasing.md)
+- [Documentation index](README.md)

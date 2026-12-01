@@ -1,0 +1,23 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 01 Single VM: One Debian VM on a NAT switch. The smallest lab: start here to learn the vz workflow.
+# See README.md in this folder.
+schemaVersion: 27
+name: single-vm
+
+nodes:
+  - name: vm1
+    cpus: 1
+    memory: 256MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/vm1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:01:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.101.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:01:01:00", ipv4: 10.101.0.11 }

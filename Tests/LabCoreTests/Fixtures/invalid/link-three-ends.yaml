@@ -1,0 +1,9 @@
+# A link must have exactly two ends.
+schemaVersion: 27
+name: bad-link
+nodes:
+  - { name: a, disks: [{ path: a.raw }], interfaces: [{ name: eth0, attach: link/l1 }] }
+  - { name: b, disks: [{ path: b.raw }], interfaces: [{ name: eth0, attach: link/l1 }] }
+  - { name: c, disks: [{ path: c.raw }], interfaces: [{ name: eth0, attach: link/l1 }] }
+links:
+  l1: {}

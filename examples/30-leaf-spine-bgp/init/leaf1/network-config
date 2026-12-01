@@ -1,0 +1,26 @@
+version: 2
+ethernets:
+  mgmt:
+    match: { macaddress: "52:54:00:30:03:00" }
+    set-name: mgmt
+    dhcp4: true
+    dhcp-identifier: mac
+  up1:
+    match: { macaddress: "52:54:00:30:03:01" }
+    set-name: up1
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+  up2:
+    match: { macaddress: "52:54:00:30:03:02" }
+    set-name: up2
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+  host:
+    match: { macaddress: "52:54:00:30:03:03" }
+    set-name: host
+    dhcp4: false
+    dhcp6: false
+    accept-ra: false
+    addresses: ["192.168.1.1/24"]

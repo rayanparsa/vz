@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 02 Two VMs on one switch: Two Debian VMs on one NAT switch with fixed addresses, so they can reach each other and the internet.
+# See README.md in this folder.
+schemaVersion: 27
+name: two-vms
+
+nodes:
+  - name: vm1
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/vm1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:02:01:00" }
+
+  - name: vm2
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/vm2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:02:02:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.102.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:02:01:00", ipv4: 10.102.0.11 }
+      - { mac: "52:54:00:02:02:00", ipv4: 10.102.0.12 }

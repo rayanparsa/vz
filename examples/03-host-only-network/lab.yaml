@@ -1,0 +1,35 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 03 Host-only network: Two VMs that only the Mac can reach: no NAT, so no internet. Good for anything that must stay offline.
+# See README.md in this folder.
+schemaVersion: 27
+name: host-only-network
+
+nodes:
+  - name: a
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/a
+    interfaces:
+      - { name: lan, attach: switch/lan, mac: "52:54:00:03:01:00" }
+
+  - name: b
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/b
+    interfaces:
+      - { name: lan, attach: switch/lan, mac: "52:54:00:03:02:00" }
+
+switches:
+  lan:
+    nat4: false
+    nat6: false
+    ipv4Subnet: 10.103.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:03:01:00", ipv4: 10.103.0.11 }
+      - { mac: "52:54:00:03:02:00", ipv4: 10.103.0.12 }

@@ -1,0 +1,49 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 29 Kubernetes with k3s: A three-node k3s cluster: one server and two agents, with kubectl working from the Mac.
+# See README.md in this folder.
+schemaVersion: 27
+name: k3s-cluster
+
+nodes:
+  - name: server
+    cpus: 2
+    memory: 2GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 12GiB }
+    init: ./init/server
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:29:01:00" }
+
+  - name: agent1
+    cpus: 2
+    memory: 1536MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 12GiB }
+    init: ./init/agent1
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:29:02:00" }
+
+  - name: agent2
+    cpus: 2
+    memory: 1536MiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, size: 12GiB }
+    init: ./init/agent2
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:29:03:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.129.0.0/24
+    portForwarding:
+      - { protocol: tcp, hostPort: 6443, address: 10.129.0.11, guestPort: 6443 }
+      - { protocol: tcp, hostPort: 30080, address: 10.129.0.11, guestPort: 30080 }
+      - { protocol: tcp, hostPort: 30081, address: 10.129.0.11, guestPort: 30081 }
+    dhcpReservations:
+      - { mac: "52:54:00:29:01:00", ipv4: 10.129.0.11 }
+      - { mac: "52:54:00:29:02:00", ipv4: 10.129.0.12 }
+      - { mac: "52:54:00:29:03:00", ipv4: 10.129.0.13 }

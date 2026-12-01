@@ -1,0 +1,51 @@
+#cloud-config
+# 24 Firewall with a DMZ: node fw.
+# Login on the console and over SSH: lab / lab. Fine for a local lab only.
+users:
+  - name: lab
+    shell: /bin/bash
+    sudo: ALL=(ALL) NOPASSWD:ALL
+    lock_passwd: false
+chpasswd:
+  expire: false
+  users:
+    - { name: lab, password: lab, type: text }
+ssh_pwauth: true
+package_update: true
+packages:
+  - nftables
+  - tcpdump
+write_files:
+  - path: /etc/sysctl.d/90-lab-forwarding.conf
+    permissions: "0644"
+    content: |
+      net.ipv4.ip_forward = 1
+      net.ipv6.conf.all.forwarding = 1
+  - path: /etc/nftables.conf
+    permissions: "0755"
+    defer: true
+    content: |
+      #!/usr/sbin/nft -f
+      # outside (mgmt) -> dmz web on port 80; dmz -> inside db on port 5432; dmz and inside may
+      # reach the internet for updates. Everything else that crosses the firewall is dropped.
+      flush ruleset
+      table ip nat {
+          chain postrouting {
+              type nat hook postrouting priority srcnat;
+              oifname "mgmt" masquerade
+          }
+      }
+      table inet filter {
+          chain forward {
+              type filter hook forward priority 0; policy drop;
+              ct state established,related accept
+              iifname { "dmz", "inside" } oifname "mgmt" accept
+              iifname "mgmt" oifname "dmz" tcp dport 80 accept
+              iifname "mgmt" oifname "dmz" icmp type echo-request accept
+              iifname "dmz" oifname "inside" tcp dport 5432 accept
+              log prefix "fw drop: " counter
+          }
+      }
+runcmd:
+  - "sysctl --system"
+  - "systemctl enable --now nftables"

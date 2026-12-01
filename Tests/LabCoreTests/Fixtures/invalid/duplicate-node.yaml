@@ -1,0 +1,6 @@
+# Node names must be unique.
+schemaVersion: 27
+name: bad-dup
+nodes:
+  - { name: a, disks: [{ path: a.raw }] }
+  - { name: a, disks: [{ path: b.raw }] }

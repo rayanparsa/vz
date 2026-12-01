@@ -1,0 +1,61 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 11 Five distributions: Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux side by side on one switch.
+# See README.md in this folder.
+schemaVersion: 27
+name: multi-distro
+
+nodes:
+  - name: debian
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/debian
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:11:01:00" }
+
+  - name: ubuntu
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/ubuntu-26.04-server-cloudimg-arm64.raw, overlay: true }
+    init: ./init/ubuntu
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:11:02:00" }
+
+  - name: fedora
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/fedora-44-cloud-arm64.raw, overlay: true }
+    init: ./init/fedora
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:11:03:00" }
+
+  - name: alma
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/almalinux-10-cloud-arm64.raw, overlay: true }
+    init: ./init/alma
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:11:04:00" }
+
+  - name: rocky
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/rocky-10-cloud-arm64.raw, overlay: true }
+    init: ./init/rocky
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:11:05:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.111.0.0/24

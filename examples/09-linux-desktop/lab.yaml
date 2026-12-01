@@ -1,0 +1,26 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 09 Linux desktop: A Debian Xfce desktop in a window, with sound and a shared clipboard.
+# See README.md in this folder.
+schemaVersion: 27
+name: linux-desktop
+
+nodes:
+  - name: desktop
+    cpus: 4
+    memory: 4GiB
+    consoleLog: true
+    displays: [{ width: 1920, height: 1080 }]
+    clipboard: true
+    sound: { output: true }
+    disks:
+      - { path: ~/.vz/images/debian-13-generic-arm64.raw, overlay: true, size: 24GiB }
+    init: ./init/desktop
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:09:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.109.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:09:01:00", ipv4: 10.109.0.11 }

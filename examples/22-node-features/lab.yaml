@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# 22 Node feature tour: Four nodes, each with a different set of node features switched on, plus the host-dependent ones ready to switch on.
+# See README.md in this folder.
+schemaVersion: 27
+name: node-features
+
+storages:
+  reference: { path: reference.asif, size: 1GiB }
+
+nodes:
+  - name: tiny
+    cpus: 1
+    memory: 512MiB
+    # usb: [{ vendorId: 0x0403, productId: 0x6001 }]   # USB passthrough: needs a Developer ID signed vz
+    displays: []
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+    init: ./init/tiny
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:22:01:00" }
+      - { name: spare, attach: switch/mgmt, mac: "52:54:00:22:01:01", connected: false }
+
+  - name: desk
+    cpus: 2
+    memory: 2GiB
+    consoleLog: true
+    # nestedVirtualization: true   # M3 or newer: /dev/kvm inside the VM
+    # rosetta: true                # needs Rosetta on the Mac: softwareupdate --install-rosetta
+    displays: [{ width: 1920, height: 1080 }]
+    clipboard: true
+    sound: { output: true, input: true }
+    disks:
+      - { path: ~/.vz/images/debian-13-generic-arm64.raw, overlay: true }
+    init: ./init/desk
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:22:02:00" }
+
+  - name: store
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true, cache: true, caching: cached }
+      - { storage: reference, readOnly: true }
+      - { bus: nvme, path: scratch.asif, size: 2GiB, sync: none, caching: uncached }
+    init: ./init/store
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:22:03:00" }
+
+  - name: secure
+    cpus: 1
+    memory: 1GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/debian-13-genericcloud-arm64.raw, overlay: true }
+      - { storage: reference, readOnly: true }
+    init: ./init/secure
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:22:04:00" }
+
+  # macOS guest (experimental): platform: apple. Uncomment after
+  # vz image pull ipsw macos. The first start installs onto macos.asif.
+  # No serial console: vz node display mac. One Mac runs at most two of these.
+  # - name: mac
+  #   platform: apple
+  #   cpus: 4
+  #   memory: 8GiB
+  #   init: ./init/mac/user-data
+  #   disks:
+  #     - { path: ~/.vz/images/macos-arm64.ipsw }
+  #     - { path: macos.asif, size: 80GiB }
+  #   interfaces:
+  #     - { name: en0, attach: switch/mgmt }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.122.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:22:01:00", ipv4: 10.122.0.11 }
+      - { mac: "52:54:00:22:02:00", ipv4: 10.122.0.12 }
+      - { mac: "52:54:00:22:03:00", ipv4: 10.122.0.13 }
+      - { mac: "52:54:00:22:04:00", ipv4: 10.122.0.14 }

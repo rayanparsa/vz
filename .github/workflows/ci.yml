@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    # vz needs the macOS 27 SDK (DiskImageKit, AccessoryAccess).
+    # macos-latest is still macOS 26 with Xcode 26; xcode-27 is macOS 27.
+    runs-on: xcode-27
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        id: toolchain
+        run: |
+          sw_vers
+          xcodebuild -version
+          swift --version
+          # Part of the cache key: modules built by another compiler or SDK cannot be reused.
+          echo "id=$( (xcodebuild -version; swift --version) 2>&1 | shasum | cut -c1-12)" >> "$GITHUB_OUTPUT"
+      - name: Cache SwiftPM build
+        # Dependencies (ArgumentParser, Yams, Noora) and their compiled modules. A new
+        # Package.resolved starts from the newest cache of the same toolchain.
+        uses: actions/cache@v6
+        with:
+          path: .build
+          key: ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-${{ hashFiles('Package.resolved') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-spm-${{ steps.toolchain.outputs.id }}-
+      - name: Schema reference is up to date
+        run: python3 scripts/schema-doc.py --check
+      - name: Build
+        run: swift build
+      - name: Core, image and recipe tests
+        # Runtime tests need a signed binary and a VM; these do not.
+        run: swift test --filter 'LabCoreTests|LabImagesTests|LabOSTests'
