@@ -174,7 +174,7 @@ CI runs on every pull request. [`ci.yml`](.github/workflows/ci.yml): strict form
 with warnings as errors (`CI` is set, see `Package.swift`), the three fast test targets, a smoke
 test of the CLI, a release build, the schema and example checks, `scripts/check-repo.sh` (em
 dashes, AI attribution) and internal links. [`security.yml`](.github/workflows/security.yml):
-CodeQL, zizmor and gitleaks. Run `make check` before pushing to catch most of it locally.
+zizmor and gitleaks on every pull request, CodeQL weekly and on demand. Run `make check` before pushing to catch most of it locally.
 
 Workflows pin every action to a commit SHA with the version in a comment; Dependabot updates them.
 
