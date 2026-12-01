@@ -17,7 +17,9 @@ permissions:
 
 concurrency:
   group: security-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a newer push to the same pull request cancels a run. Runs on main, scheduled and
+  # manual runs always finish, so main never shows a cancelled (or half-uploaded) result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   codeql:

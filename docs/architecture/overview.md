@@ -165,7 +165,7 @@ vmnet's NAT port forwarding is not reachable on the loopback interface. For each
 | `reservation` | `/etc/bootptab` holds this MAC with an address in the switch subnet | bootpd writes no lease for a reservation, so an older pool lease for the same MAC can stay in the lease file. The reservation wins over it |
 | `lease` | A lease whose client id is this MAC | Newest lease wins |
 | `hostname` | The newest lease in the switch subnet with the node's name | For guests that send a DUID instead of their MAC (Debian). Only used when the subnet is known, so another lab with the same node names does not match |
-| `reserved` | The lab file's reservation, not in `/etc/bootptab`, and no lease | Shown with a warning in `node ls`: macOS dropped the reservation (issue #1) |
+| `reserved` | The lab file's reservation, not in `/etc/bootptab`, and no lease | Shown with a warning in `node ls`: macOS dropped the reservation |
 
 ## Why the main actor
 

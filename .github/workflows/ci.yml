@@ -12,7 +12,9 @@ permissions:
 
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  # Only a newer push to the same pull request cancels a run. Runs on main, scheduled and
+  # manual runs always finish, so main never shows a cancelled (or half-uploaded) result.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build-test:
@@ -68,17 +70,9 @@ jobs:
           "$vz" nosuchcommand 2> /dev/null || code=$?
           [[ $code -eq 64 ]] || { echo "::error::vz nosuchcommand exited $code, expected 64"; exit 1; }
           echo "smoke test passed"
-
-  release-build:
-    name: release build
-    # Catches what only the optimizer trips on, before a tag does.
-    runs-on: xcode-27
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
       - name: Build release
+        # Catches what only the optimizer trips on, before a tag does. In this job, not
+        # a job of its own: macOS 27 runners are scarce, so one wait in the queue, not two.
         run: swift build -c release --arch arm64
 
   checks:
