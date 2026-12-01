@@ -13,7 +13,7 @@ Describe virtual machines, switches and cables in one YAML file.<br>
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
-[Install](#install) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+[Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
 
 <sub>Built on Apple's <a href="https://developer.apple.com/documentation/virtualization">
 Virtualization</a> · <a href="https://developer.apple.com/documentation/vmnet">
