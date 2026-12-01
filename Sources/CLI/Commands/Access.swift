@@ -32,8 +32,8 @@ struct Console: AsyncParsableCommand {
             try Output.jsonObject(["ok": true, "node": node, "window": true, "app": app])
         } else {
             Term.success(
-                "Opened \(node)'s console in a new \(app) window",
-                next: ["Close the window to detach; the VM keeps running"]
+                "Opened the console of \(node.bold) in \(app)",
+                detail: ["close the window to detach; the VM keeps running"]
             )
         }
     }
@@ -70,7 +70,9 @@ struct ConsoleAttach: AsyncParsableCommand {
 enum ConsoleWindow {
     /// Terminal app to open, from $VZ_TERMINAL. Default: Terminal.
     static var app: String {
-        let value = ProcessInfo.processInfo.environment[Product.environment("TERMINAL")]?.trimmingCharacters(in: .whitespaces) ?? ""
+        let value =
+            ProcessInfo.processInfo.environment[Product.environment("TERMINAL")]?.trimmingCharacters(in: .whitespaces)
+            ?? ""
         return value.isEmpty ? "Terminal" : value
     }
 
@@ -133,7 +135,7 @@ struct Display: AsyncParsableCommand {
         if global.json {
             try Output.json(result)
         } else {
-            Term.success("Opened a window for \(node)")
+            Term.success("Opened the display of \(node.bold)")
         }
     }
 }

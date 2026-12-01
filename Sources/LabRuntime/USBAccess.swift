@@ -11,7 +11,8 @@ import LabCore
 import Virtualization
 
 enum USBAccess {
-    static func configurations(for wanted: [USBDevice]) async throws -> [USBDevice: VZUSBPassthroughDeviceConfiguration] {
+    static func configurations(for wanted: [USBDevice]) async throws -> [USBDevice: VZUSBPassthroughDeviceConfiguration]
+    {
         let unique = Array(Set(wanted))
         guard !unique.isEmpty else { return [:] }
         let accessories = try await connected(matching: unique)

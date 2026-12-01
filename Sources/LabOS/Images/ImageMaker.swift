@@ -41,6 +41,9 @@ public protocol ImageMaker: Sendable {
     var support: Support { get }
     /// Name of the prepared file in the images directory.
     var fileName: String { get }
+    /// Where the image is published, known before a pull: the folder of its checksum list.
+    /// Nil when only the pull finds out (the macOS restore image).
+    var source: URL? { get }
 
     /// The node lines to paste for the prepared file.
     func labFileLines(path: String) -> [String]
@@ -50,6 +53,7 @@ public protocol ImageMaker: Sendable {
 }
 
 extension ImageMaker {
+    public var source: URL? { nil }
     public var aliases: [String] { [] }
     public var support: Support { .tested }
 
@@ -68,6 +72,7 @@ public protocol DownloadImageMaker: ImageMaker {
 
 extension DownloadImageMaker {
     public var fileName: String { artifact.fileName }
+    public var source: URL? { artifact.checksums.deletingLastPathComponent() }
 
     public func fetch(
         with fetcher: ImageFetcher,

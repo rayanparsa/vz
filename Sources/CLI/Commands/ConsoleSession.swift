@@ -128,7 +128,10 @@ final class ConsoleSession {
 
     private func status(_ message: String) {
         let newline = terminal == nil ? "\n" : "\r\n"
-        FileHandle.standardError.write(Data("[\(Product.name)] \(message)\(newline)".utf8))
+        // Dim, so it stands apart from the guest's own output.
+        let text = "[\(Product.name)] \(message)"
+        let shown = TermStream.err.colors ? text.dim : text
+        FileHandle.standardError.write(Data("\(shown)\(newline)".utf8))
     }
 }
 

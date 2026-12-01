@@ -4,8 +4,8 @@
 // cannot move to another process. `vz node display` asks for one over the socket.
 
 import AppKit
-import Virtualization
 import LabCore
+import Virtualization
 
 //
 // The lab process runs NSApplication.run() as its main loop (see main.swift),

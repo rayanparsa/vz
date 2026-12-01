@@ -11,7 +11,7 @@ How to build vz from source, why the binary must be signed, and which tests run 
 | Toolchain | Xcode 27, or the Command Line Tools with Swift 6.2 (`swift-tools-version: 6.2`) |
 | Optional | `qemu-img` (`brew install qemu`) for faster qcow2 conversion; `check-jsonschema` (`pipx install check-jsonschema`) for `make schema-check` |
 
-Swift package dependencies are resolved by SwiftPM: [swift-argument-parser](https://github.com/apple/swift-argument-parser), [Yams](https://github.com/jpsim/Yams) and [Noora](https://github.com/tuist/Noora).
+Swift package dependencies are resolved by SwiftPM: [swift-argument-parser](https://github.com/apple/swift-argument-parser) and [Yams](https://github.com/jpsim/Yams).
 
 > [!NOTE]
 > With only the Command Line Tools (no Xcode), SwiftPM does not find the swift-testing macro plugin. The [`Makefile`](../../Makefile) finds it under `$(xcode-select -p)/usr/lib/swift/host/plugins/testing` and passes it to `swift test`. Use `make test` rather than plain `swift test` and this is handled for you.

@@ -18,7 +18,8 @@ except through the first-boot data (`init`) the user provides.
 
 | Path                        | What it holds                                                                                        |
 |-----------------------------|------------------------------------------------------------------------------------------------------|
-| `Sources/CLI/`           | CLI: argument parsing (swift-argument-parser), output (Noora), composition root                      |
+| `Sources/CLI/`           | CLI: argument parsing (swift-argument-parser), composition root                                      |
+| `Sources/CLI/Terminal/`  | Human output: `Term` (messages, grids, trees), `LiveSteps` (spinners, progress), help screens, entry |
 | `Sources/CLI/Commands/`  | One file per command group: `Lifecycle`, `Status`, `Access`, `RuntimeChanges`, `Images`, `Housekeeping` (`shutdown`, `clean`), `Tools` |
 | `Sources/LabCore/`       | Model, YAML loading, validation, state directory, control protocol. No Apple VM APIs                 |
 | `Sources/LabImages/`     | Download, checksum and unpack (tar.xz, qcow2, xz). Knows no OS and no lab                            |
@@ -142,7 +143,8 @@ enum. An OS that boots on the generic machine never needs a platform. Checklist:
 
 ### CLI output
 
-- Every command supports `--json`. Human output goes through `Term` (Noora); JSON goes through
+- Every command supports `--json`. Human output goes through `Term` and `Screen` (`Sources/CLI/Terminal/`): never
+  write escape codes or `print` human text directly. JSON goes through
   `Output.json` / `Output.jsonObject` with sorted keys. Never mix the two in one run.
 - Failures print once and exit 1: use `global.fail(...)` or `Term.failure(...)`, which return an
   error ArgumentParser will not print again.
@@ -182,7 +184,7 @@ CI (`.github/workflows/ci.yml`) runs on macOS 27: `swift build`, the three fast 
 - Do not use the em dash character anywhere (code, comments, docs, commit messages). Use a comma,
   colon, parentheses or a plain hyphen.
 - Do not add a third-party dependency without discussing it first. The CLI depends on
-  swift-argument-parser, Yams and Noora only.
+  swift-argument-parser and Yams only.
 
 ## Documentation
 

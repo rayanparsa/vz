@@ -128,7 +128,8 @@ public struct XZToRaw: Unpacker {
 
         let stream = UnsafeMutablePointer<compression_stream>.allocate(capacity: 1)
         defer { stream.deallocate() }
-        guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, COMPRESSION_LZMA) == COMPRESSION_STATUS_OK else {
+        guard compression_stream_init(stream, COMPRESSION_STREAM_DECODE, COMPRESSION_LZMA) == COMPRESSION_STATUS_OK
+        else {
             throw UnpackFailure("cannot start the xz decoder")
         }
         defer { compression_stream_destroy(stream) }
@@ -252,7 +253,10 @@ final class SparseWriter {
         while index < bytes.count {
             let take = min(Self.blockSize - filled, bytes.count - index)
             block.withUnsafeMutableBytes { raw in
-                raw.baseAddress!.advanced(by: filled).copyMemory(from: bytes.baseAddress!.advanced(by: index), byteCount: take)
+                raw.baseAddress!.advanced(by: filled).copyMemory(
+                    from: bytes.baseAddress!.advanced(by: index),
+                    byteCount: take
+                )
             }
             filled += take
             index += take

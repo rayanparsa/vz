@@ -15,7 +15,9 @@ import Testing
     @Test func systemdTerminalSizeProbeIsRemoved() {
         // What systemd writes on a serial console at boot to measure it.
         let probe = "\u{1B}7\u{1B}[32766;32766H\u{1B}[6n\u{1B}8"
-        #expect(Self.filter("boot\r\n\(probe)server1 login: ") == "boot\r\n\u{1B}7\u{1B}[32766;32766H\u{1B}8server1 login: ")
+        #expect(
+            Self.filter("boot\r\n\(probe)server1 login: ") == "boot\r\n\u{1B}7\u{1B}[32766;32766H\u{1B}8server1 login: "
+        )
     }
 
     @Test func queriesAreRemoved() {

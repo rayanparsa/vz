@@ -51,6 +51,7 @@ struct ImageList: AsyncParsableCommand {
                 title: maker.title,
                 notes: maker.notes,
                 support: maker.support.label,
+                source: maker.source?.absoluteString,
                 path: FileManager.default.fileExists(atPath: path.path) ? path.path : nil,
                 aliases: maker.aliases
             )
@@ -59,16 +60,36 @@ struct ImageList: AsyncParsableCommand {
             try Output.json(entries)
             return
         }
-        Term.table(
-            ["Name", "Type", "Alias", "Release", "Notes", "Support", "Pulled"],
-            entries.map { entry in
-                [
-                    entry.name, entry.kind, entry.aliases.joined(separator: ", "), entry.title, entry.notes,
-                    entry.support, entry.path == nil ? "-" : "yes",
-                ]
-            }
-        )
-        Term.line("Images directory: \(DataHome.tildePath(directory))")
+        // One section per kind; columns line up across all of them.
+        let kinds = ImageKind.allCases.filter { kind in entries.contains { $0.kind == kind.rawValue } }
+        let rows = entries.map { entry in
+            [
+                entry.path == nil ? Glyph.hollow.dim : Glyph.dot.green,
+                entry.path == nil ? entry.name : entry.name.bold,
+                entry.aliases.joined(separator: ", ").cyan,
+                entry.title,
+                (entry.source.flatMap(URL.init(string:))?.host() ?? "").dim,
+                entry.notes.dim,
+                entry.support == "experimental" ? "experimental".yellow : "",
+            ]
+        }
+        let lines = Term.grid(rows, indent: Term.indent + "  ")
+        for kind in kinds {
+            Term.section(kind.rawValue + "  " + Self.heading(kind).dim)
+            let shown = entries.indices.filter { entries[$0].kind == kind.rawValue }.map { lines[$0] }
+            Screen.print(shown.joined(separator: "\n"))
+        }
+        let pulled = entries.filter { $0.path != nil }.count
+        Term.summary(["\(pulled) of \(entries.count) pulled", "in \(DataHome.tildePath(directory))"])
+        Term.next(["\(Product.name) image pull <name>"])
+    }
+
+    static func heading(_ kind: ImageKind) -> String {
+        switch kind {
+        case .disk: "cloud disks, ready to boot"
+        case .iso: "installer ISOs"
+        case .ipsw: "macOS restore images"
+        }
     }
 }
 
@@ -105,14 +126,21 @@ struct ImagePull: AsyncParsableCommand {
         let json = options.json
         let reference = ImageReference(kind, options.name.lowercased())
         guard let maker = Composition.images.image(reference) else {
-            var message = "no \(kind.label) named '\(options.name)'"
-            message += ". Known \(kind.label)s: " + Composition.images.images(kind).map(\.reference.name).joined(separator: ", ")
+            let known = Composition.images.images(kind).map(\.reference.name)
+            var next: [String] = []
             for other in ImageKind.allCases where other != kind {
                 if Composition.images.image(ImageReference(other, reference.name)) != nil {
-                    message += "\nFor the \(other.label): \(Product.name) image pull \(other.rawValue) \(options.name)"
+                    next.append("\(Product.name) image pull \(other.rawValue) \(options.name)")
                 }
             }
-            throw Term.failure(message, json: json)
+            next.append("\(Product.name) image ls")
+            if json { throw Term.failure("no \(kind.label) named '\(options.name)'", json: true) }
+            Term.error(
+                "no \(kind.label) named '\(options.name)'",
+                detail: ["known: " + known.joined(separator: ", ")],
+                next: next
+            )
+            throw ExitCode.failure
         }
         let name = maker.reference.name
         let fetcher = Composition.fetcher(images: ImageCommand.directory(options.output))
@@ -122,27 +150,37 @@ struct ImagePull: AsyncParsableCommand {
 
         if exists && !options.force {
             if json {
-                try Output.jsonObject(["ok": true, "name": name, "kind": kind.rawValue, "path": destination.path, "pulled": false])
+                try Output.jsonObject([
+                    "ok": true, "name": name, "kind": kind.rawValue, "path": destination.path, "pulled": false,
+                ])
             } else {
-                Term.info(
-                    "The \(name) \(kind.label) is already at \(DataHome.tildePath(destination))",
-                    takeaways: maker.labFileLines(path: DataHome.tildePath(destination)) + ["\(command) --force to fetch it again"]
-                )
+                Term.info("\(name.bold) is already pulled", detail: [DataHome.tildePath(destination)])
+                labFile(maker.labFileLines(path: DataHome.tildePath(destination)))
+                Term.next(["\(command) --force"])
             }
             return
         }
 
         if case .experimental(let why) = maker.support, !json {
-            Term.warning("\(maker.title) is experimental.", takeaway: why)
+            Term.warning("\(maker.title) is experimental", detail: [why])
         }
-        let progress = Progress(enabled: !json && isatty(STDERR_FILENO) == 1)
-        if !json { Term.info("Pulling \(maker.title) (\(kind.label))") }
+        if !json {
+            // Who publishes the file, before anything is downloaded.
+            let from = maker.source?.host().map { "from " + $0.bold } ?? ""
+            Term.header(maker.title, [kind.label, from])
+        }
+        let steps = PullSteps(LiveSteps(enabled: !json))
+        if !json { Term.gap() }
         let path: URL
         do {
-            path = try await maker.fetch(with: fetcher) { progress.show($0) }
-            progress.end()
+            path = try await steps.live.whileRunning {
+                try await maker.fetch(with: fetcher) { steps.show($0) }
+            }
+            steps.live.finishRunning(.done)
+            steps.live.end()
         } catch {
-            progress.end()
+            steps.live.finishRunning(.failed)
+            steps.live.end()
             throw Term.failure(String(describing: error), json: json)
         }
 
@@ -152,11 +190,24 @@ struct ImagePull: AsyncParsableCommand {
         }
         if exists && kind == .disk {
             Term.warning(
-                "Replaced \(DataHome.tildePath(path)).",
-                takeaway: "Overlays made from the old file no longer match it: run \(Product.name) node reset for nodes that use it."
+                "Replaced \(DataHome.tildePath(path))",
+                detail: [
+                    "Overlays made from the old file no longer match it: run \(Product.name) node reset for nodes that use it."
+                ]
             )
         }
-        Term.success("Wrote \(DataHome.tildePath(path))", next: maker.labFileLines(path: DataHome.tildePath(path)))
+        Term.success("\(name.bold) is ready", detail: [DataHome.tildePath(path)])
+        labFile(maker.labFileLines(path: DataHome.tildePath(path)))
+    }
+
+    /// What to put in the lab file: YAML in cyan, sentences dim.
+    static func labFile(_ lines: [String]) {
+        guard !lines.isEmpty else { return }
+        let shown = lines.map { line in
+            line.range(of: #"^[a-z][A-Za-z0-9]*: "#, options: .regularExpression) != nil ? line.cyan : line.dim
+        }
+        Term.gap()
+        Screen.print(Term.labeled("lab.yaml", shown))
     }
 }
 
@@ -198,77 +249,83 @@ struct ImageEntry: Encodable {
     let notes: String
     /// "tested" or "experimental".
     let support: String
+    /// Where the image is published (the folder of its checksum list); nil for the macOS restore image.
+    let source: String?
     /// Absolute path when the image has been pulled.
     let path: String?
     let aliases: [String]
 }
 
-/// One progress line on stderr, redrawn in place. Silent when stderr is not a terminal.
-private final class Progress: Sendable {
-    private struct State {
-        var lastDraw = ContinuousClock.now - .seconds(1)
-        var drawn = false
-        var phase = ""
+/// Turns image fetcher events into steps: checksums, download, verify, unpack.
+/// A new step ends the one before it.
+private final class PullSteps: Sendable {
+    let live: LiveSteps
+    private struct Rate {
+        var step = ""
+        var started = ContinuousClock.now
+        var checksums = ""
     }
+    private let rate = Mutex(Rate())
 
-    private let enabled: Bool
-    private let state = Mutex(State())
-
-    init(enabled: Bool) {
-        self.enabled = enabled
+    init(_ live: LiveSteps) {
+        self.live = live
     }
 
     func show(_ event: ImageFetcher.Event) {
-        guard enabled else { return }
-        let phase: String
-        let line: String
         switch event {
         case .preparing(let message):
-            phase = message
-            line = message
+            begin("prepare", detail: message)
         case .fetchingChecksums(let list):
-            phase = "checksums"
-            line = "Checking \(list)"
+            rate.withLock { $0.checksums = list }
+            begin("checksums", detail: list)
+        case .source(let url):
+            // The exact file and who serves it: the distribution, not vz.
+            begin("source")
+            live.finish("source", detail: Term.url(url), time: false)
         case .reusingDownload:
-            phase = "reuse"
-            line = "Using the download in ~/\(Product.dataDirectory)/cache"
+            begin("download")
+            live.finish("download", detail: "already in ~/\(Product.dataDirectory)/cache".dim, time: false)
         case .downloading(let file, let received, let total):
-            phase = "download"
-            line = "Downloading \(file)  \(Self.amount(UInt64(received), total.map(UInt64.init)))"
+            begin("download", detail: file)
+            progress("download", UInt64(max(received, 0)), total.map { UInt64(max($0, 0)) })
         case .verifying(let digest):
-            phase = "verify"
-            line = "Verifying \(digest.rawValue.uppercased())"
+            let list = rate.withLock { $0.checksums }
+            let against = list.isEmpty ? "" : " against " + list
+            begin("verify", detail: digest.rawValue.uppercased() + against.dim)
         case .unpacking(let verb, let done, let total):
-            phase = "unpack"
-            line = "\(verb)  \(Self.amount(done, total))"
-        }
-        state.withLock { state in
-            let now = ContinuousClock.now
-            let newPhase = phase != state.phase
-            guard newPhase || now - state.lastDraw >= .milliseconds(150) else { return }
-            if newPhase && state.drawn { FileHandle.standardError.write(Data("\n".utf8)) }
-            FileHandle.standardError.write(Data("\r\u{1B}[2K\(line)".utf8))
-            state.lastDraw = now
-            state.drawn = true
-            state.phase = phase
+            begin("unpack", detail: verb)
+            progress("unpack", done, total)
         }
     }
 
-    func end() {
-        guard enabled else { return }
-        state.withLock { state in
-            if state.drawn { FileHandle.standardError.write(Data("\n".utf8)) }
-            state.drawn = false
+    private func begin(_ id: String, detail: String? = nil) {
+        let fresh = rate.withLock { rate in
+            guard rate.step != id else { return false }
+            let previous = rate.step
+            rate = Rate(step: id, started: .now, checksums: rate.checksums)
+            if !previous.isEmpty { live.finish(previous) }
+            return true
         }
+        if fresh || detail != nil { live.start(id, id, detail: detail) }
     }
 
-    static func amount(_ done: UInt64, _ total: UInt64?) -> String {
-        guard let total, total > 0 else { return megabytes(done) }
-        let percent = Int(Double(done) / Double(total) * 100)
-        return "\(percent)%  \(megabytes(done)) / \(megabytes(total))"
-    }
-
-    static func megabytes(_ bytes: UInt64) -> String {
-        String(format: "%.1f MB", Double(bytes) / 1_000_000)
+    private func progress(_ id: String, _ done: UInt64, _ total: UInt64?) {
+        let started = rate.withLock { $0.started }
+        let seconds = Output.seconds(ContinuousClock.now - started)
+        let speed = seconds > 0.5 ? Double(done) / seconds : 0
+        var parts: [String] = []
+        if let total, total > 0 {
+            parts.append("\(Int(Double(done) / Double(total) * 100))%".bold)
+            parts.append(Bytes.pair(done, total))
+            if speed > 0 {
+                parts.append("\(Bytes.text(UInt64(speed)))/s".dim)
+                parts.append(Bytes.remaining(Double(total - min(done, total)) / speed).dim)
+            }
+            live.update(id, fraction: Double(done) / Double(total), progress: parts.joined(separator: "  "))
+        } else {
+            parts.append(Bytes.text(done))
+            if speed > 0 { parts.append("\(Bytes.text(UInt64(speed)))/s".dim) }
+            live.update(id, progress: parts.joined(separator: "  "))
+        }
     }
 }

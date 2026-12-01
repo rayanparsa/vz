@@ -5,8 +5,8 @@
 // say what is wrong.
 
 import Foundation
-import Security
 import LabCore
+import Security
 
 public enum Entitlements {
     public static let virtualization = "com.apple.security.virtualization"

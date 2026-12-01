@@ -37,7 +37,9 @@ import Testing
             SHA256 (Fedora-Cloud-Base-Generic-44-1.7.aarch64.qcow2) = 55C60A3B80d3616a
             SHA256 (Other (copy).qcow2) = abcd
             """
-        #expect(ChecksumList.digest(for: "Fedora-Cloud-Base-Generic-44-1.7.aarch64.qcow2", in: fedora) == "55c60a3b80d3616a")
+        #expect(
+            ChecksumList.digest(for: "Fedora-Cloud-Base-Generic-44-1.7.aarch64.qcow2", in: fedora) == "55c60a3b80d3616a"
+        )
         #expect(ChecksumList.digest(for: "Other (copy).qcow2", in: fedora) == "abcd")
         #expect(ChecksumList.digest(for: "missing.qcow2", in: fedora) == nil)
         #expect(ChecksumList.digest(for: "alpine.qcow2", in: "c80b2693236ac0c1\n") == "c80b2693236ac0c1")
@@ -50,10 +52,12 @@ import Testing
             3333  debian-13.9.0-arm64-DVD-1.iso
             SHA256 (debian-edu-13.9.0-arm64-netinst.iso) = 4444
             """
-        #expect(ChecksumList.names(in: list) == [
-            "debian-13.8.0-arm64-netinst.iso", "debian-13.10.0-arm64-netinst.iso",
-            "debian-13.9.0-arm64-DVD-1.iso", "debian-edu-13.9.0-arm64-netinst.iso",
-        ])
+        #expect(
+            ChecksumList.names(in: list) == [
+                "debian-13.8.0-arm64-netinst.iso", "debian-13.10.0-arm64-netinst.iso",
+                "debian-13.9.0-arm64-DVD-1.iso", "debian-edu-13.9.0-arm64-netinst.iso",
+            ]
+        )
     }
 }
 

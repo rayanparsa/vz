@@ -26,7 +26,7 @@ jobs:
           # Part of the cache key: modules built by another compiler or SDK cannot be reused.
           echo "id=$( (xcodebuild -version; swift --version) 2>&1 | shasum | cut -c1-12)" >> "$GITHUB_OUTPUT"
       - name: Cache SwiftPM build
-        # Dependencies (ArgumentParser, Yams, Noora) and their compiled modules. A new
+        # Dependencies (ArgumentParser, Yams) and their compiled modules. A new
         # Package.resolved starts from the newest cache of the same toolchain.
         uses: actions/cache@v6
         with:

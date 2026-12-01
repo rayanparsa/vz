@@ -114,8 +114,13 @@ public enum QCOW2 {
 
                 if entry & compressedFlag != 0 {
                     try inflate(
-                        entry: entry, header: header, from: input,
-                        into: &cluster, length: length, buffer: &compressed, scratch: scratch
+                        entry: entry,
+                        header: header,
+                        from: input,
+                        into: &cluster,
+                        length: length,
+                        buffer: &compressed,
+                        scratch: scratch
                     )
                 } else {
                     if entry & zeroFlag != 0 { continue }
@@ -217,9 +222,12 @@ public enum QCOW2 {
         let produced = cluster.withUnsafeMutableBufferPointer { out in
             buffer.withUnsafeBufferPointer { inp in
                 compression_decode_buffer(
-                    out.baseAddress!, header.clusterSize,
-                    inp.baseAddress!, available,
-                    scratch, COMPRESSION_ZLIB
+                    out.baseAddress!,
+                    header.clusterSize,
+                    inp.baseAddress!,
+                    available,
+                    scratch,
+                    COMPRESSION_ZLIB
                 )
             }
         }

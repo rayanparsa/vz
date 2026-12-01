@@ -35,7 +35,8 @@ public enum LabLoader {
         do {
             text = try String(contentsOf: file, encoding: .utf8)
         } catch {
-            let reason = FileManager.default.fileExists(atPath: file.path) ? "\(error.localizedDescription)" : "no such file"
+            let reason =
+                FileManager.default.fileExists(atPath: file.path) ? "\(error.localizedDescription)" : "no such file"
             throw .unreadable(path: file.path, reason: reason)
         }
 

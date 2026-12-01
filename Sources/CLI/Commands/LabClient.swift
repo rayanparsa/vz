@@ -51,7 +51,9 @@ enum BundledFiles {
                     || folder.split(separator: "-", maxSplits: 1).dropFirst().first.map(String.init) == name
             }
             if let match { return root.appendingPathComponent(match, isDirectory: true) }
-            throw CommandFailure(message: "unknown example '\(name)'. Known examples:\n" + folders.joined(separator: "\n"))
+            throw CommandFailure(
+                message: "unknown example '\(name)'. Known examples:\n" + folders.joined(separator: "\n")
+            )
         }
         throw CommandFailure(message: "bundled examples are missing. Rebuild with make build.")
     }
@@ -60,7 +62,9 @@ enum BundledFiles {
     static func exampleFolders(in root: URL) -> [String] {
         let names = (try? FileManager.default.contentsOfDirectory(atPath: root.path)) ?? []
         return names.filter {
-            FileManager.default.fileExists(atPath: root.appendingPathComponent($0).appendingPathComponent("lab.yaml").path)
+            FileManager.default.fileExists(
+                atPath: root.appendingPathComponent($0).appendingPathComponent("lab.yaml").path
+            )
         }.sorted()
     }
 

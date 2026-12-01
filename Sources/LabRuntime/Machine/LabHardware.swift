@@ -38,7 +38,10 @@ struct Resources: MachinePart {
     func install(into machine: MachineAssembly) throws {
         let maxCPUs = VZVirtualMachineConfiguration.maximumAllowedCPUCount
         guard cpus <= maxCPUs else {
-            throw RuntimeError.configuration(node: machine.node.name, message: "cpus \(cpus) is more than this Mac allows (\(maxCPUs))")
+            throw RuntimeError.configuration(
+                node: machine.node.name,
+                message: "cpus \(cpus) is more than this Mac allows (\(maxCPUs))"
+            )
         }
         machine.configuration.cpuCount = cpus
         machine.configuration.memorySize = memory.bytes
@@ -99,7 +102,8 @@ struct Shares: MachinePart {
         for share in shares {
             let url = machine.lab.resolve(share.path)
             var isDirectory: ObjCBool = false
-            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue else {
+            guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isDirectory), isDirectory.boolValue
+            else {
                 throw RuntimeError.io("node '\(machine.node.name)': share '\(share.tag)' folder not found: \(url.path)")
             }
             let device = VZVirtioFileSystemDeviceConfiguration(tag: share.tag)

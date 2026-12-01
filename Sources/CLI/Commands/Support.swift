@@ -2,120 +2,35 @@ import ArgumentParser
 import Foundation
 import LabCore
 import LabRuntime
-import Noora
-
-/// Human-readable output. `--json` does not come through here.
-enum Term {
-    static func success(_ message: String, next: [String] = []) {
-        noora().success(.alert(text(message), takeaways: next.map(text)))
-    }
-
-    static func info(_ message: String, takeaways: [String] = []) {
-        noora().info(.alert(text(message), takeaways: takeaways.map(text)))
-    }
-
-    static func warning(_ message: String, takeaway: String? = nil) {
-        noora().warning(.alert(text(message), takeaway: takeaway.map(text)))
-    }
-
-    static func warnings(_ lines: [String]) {
-        guard !lines.isEmpty else { return }
-        noora().warning(lines.map { WarningAlert.alert(text($0)) })
-    }
-
-    static func error(_ message: String, takeaways: [String] = []) {
-        noora().error(.alert(text(message), takeaways: takeaways.map(text)))
-    }
-
-    static func section(_ title: String) {
-        noora().passthrough("\n\(title)\n")
-    }
-
-    static func line(_ text: String) {
-        noora().passthrough("\(text)\n")
-    }
-
-    /// Home-relative when it fits. Otherwise the parent directory and the file name.
-    static func displayPath(_ path: String, limit: Int = 52) -> String {
-        let home = FileManager.default.homeDirectoryForCurrentUser.path
-        let text = path.hasPrefix(home) ? "~" + path.dropFirst(home.count) : path
-        guard text.count > limit else { return String(text) }
-        let url = URL(fileURLWithPath: path)
-        let parent = url.deletingLastPathComponent().lastPathComponent
-        let tail = url.lastPathComponent
-        return parent.isEmpty ? tail : ".../\(parent)/\(tail)"
-    }
-
-    static func table(_ headers: [String], _ rows: [[String]]) {
-        guard !rows.isEmpty else { return }
-        noora().table(headers: headers, rows: rows)
-    }
-
-    /// Same components as Noora's default, with "Next" where a follow-up command is listed.
-    private static func noora() -> Noora {
-        let base = Content.default
-        let content = Content(
-            errorAlertTitle: base.errorAlertTitle,
-            errorAlertRecommendedTitle: "Next",
-            warningAlertTitle: base.warningAlertTitle,
-            warningAlertRecommendedTitle: base.warningAlertRecommendedTitle,
-            successAlertTitle: base.successAlertTitle,
-            successAlertRecommendedTitle: "Next",
-            infoAlertTitle: base.infoAlertTitle,
-            infoAlertRecommendedTitle: "Next",
-            choicePromptFilterTitle: base.choicePromptFilterTitle,
-            choicePromptInstructionWithoutFilter: base.choicePromptInstructionWithoutFilter,
-            choicePromptInstructionWithFilter: base.choicePromptInstructionWithFilter,
-            choicePromptInstructionIsFiltering: base.choicePromptInstructionIsFiltering,
-            multipleChoicePromptFilterTitle: base.multipleChoicePromptFilterTitle,
-            multipleChoicePromptErrorTitle: base.multipleChoicePromptErrorTitle,
-            multipleChoicePromptInstructionWithoutFilter: base.multipleChoicePromptInstructionWithoutFilter,
-            multipleChoicePromptInstructionWithFilter: base.multipleChoicePromptInstructionWithFilter,
-            multipleChoicePromptInstructionIsFiltering: base.multipleChoicePromptInstructionIsFiltering,
-            textPromptValidationErrorsTitle: base.textPromptValidationErrorsTitle,
-            yesOrNoChoicePromptInstruction: base.yesOrNoChoicePromptInstruction,
-            yesOrNoChoicePromptPositiveText: base.yesOrNoChoicePromptPositiveText,
-            yesOrNoChoicePromptNegativeText: base.yesOrNoChoicePromptNegativeText
-        )
-        return Noora(content: content)
-    }
-
-    /// Prints the message and returns an error ArgumentParser will not also print.
-    /// Takeaways are labeled as next steps, so a log or a file path stays in the message.
-    static func failure(_ message: String, json: Bool = false) -> Error {
-        if json {
-            try? Output.json(FailureReport(error: message))
-            return ExitCode.failure
-        }
-        error(message)
-        return ExitCode.failure
-    }
-
-    private static func text(_ value: String) -> TerminalText {
-        TerminalText(stringLiteral: value)
-    }
-}
 
 /// Printing helpers shared by commands.
 enum Output {
-    /// Prints issues: one alert, or a table when there are several.
+    /// Prints issues, errors first, each with its place in the file:
+    ///
+    ///     ✗ nodes[2].interfaces[1].attach
+    ///       switch 'wan' is not defined. Add it under switches.
     static func issues(_ issues: [ValidationIssue], file: String) {
         let listed = issues.errors + issues.warnings
         guard !listed.isEmpty else { return }
-        if listed.count == 1, let issue = listed.first {
-            let place = Self.location(issue, file: file)
-            let line = place.isEmpty ? issue.message : "\(place): \(issue.message)"
-            if issue.severity == .error {
-                Term.error(line)
-            } else {
-                Term.warning(line)
+        Term.gap()
+        var lines: [String] = []
+        for issue in listed {
+            let glyph = issue.severity == .error ? Glyph.fail.red.bold : Glyph.warn.yellow.bold
+            let place = issue.path.isEmpty ? file : issue.path
+            lines.append(Term.indent + glyph + " " + place.bold)
+            for line in Ansi.wrap(issue.message, width: max(Screen.width - 8, 40)) {
+                lines.append(Term.indent + "  " + line)
             }
-            return
         }
-        Term.table(
-            ["Severity", "Location", "Message"],
-            listed.map { [$0.severity.rawValue, Self.location($0, file: file), $0.message] }
-        )
+        Screen.print(lines.joined(separator: "\n"))
+    }
+
+    /// "1 error and 2 warnings".
+    static func issueCount(_ issues: [ValidationIssue]) -> String {
+        var parts: [String] = []
+        if !issues.errors.isEmpty { parts.append(plural(issues.errors.count, "error").red) }
+        if !issues.warnings.isEmpty { parts.append(plural(issues.warnings.count, "warning").yellow) }
+        return parts.joined(separator: " and ")
     }
 
     static func location(_ issue: ValidationIssue, file: String) -> String {
@@ -138,13 +53,13 @@ enum Output {
         print(String(decoding: data, as: UTF8.self))
     }
 
-    /// "840 ms", "1.3 s", "2 min 05 s".
+    /// "840ms", "1.3s", "2m05s".
     static func duration(_ elapsed: Duration) -> String {
         let seconds = Double(elapsed.components.seconds) + Double(elapsed.components.attoseconds) / 1e18
-        if seconds < 1 { return "\(Int((seconds * 1000).rounded())) ms" }
-        if seconds < 60 { return String(format: "%.1f s", seconds) }
+        if seconds < 1 { return "\(Int((seconds * 1000).rounded()))ms" }
+        if seconds < 60 { return String(format: "%.1fs", seconds) }
         let whole = Int(seconds.rounded())
-        return String(format: "%d min %02d s", whole / 60, whole % 60)
+        return String(format: "%dm%02ds", whole / 60, whole % 60)
     }
 
     static func seconds(_ elapsed: Duration) -> Double {
@@ -184,6 +99,8 @@ extension GlobalOptions {
         if issues.hasErrors {
             if json {
                 try Output.json(ValidationReport(file: file, lab: loaded.lab.name, issues: issues))
+            } else {
+                Term.error("\(file) has \(Output.issueCount(issues))")
             }
             throw ExitCode.failure
         }
@@ -203,8 +120,8 @@ struct FailureReport: Encodable {
 
 extension GlobalOptions {
     /// Prints the message (or a JSON object) and returns an error the command should throw.
-    func fail(_ message: String) -> Error {
-        Term.failure(message, json: json)
+    func fail(_ message: String, detail: [String] = []) -> Error {
+        Term.failure(message, detail: detail, json: json)
     }
 
     /// One control-socket call. A refusal is a command error, in text or JSON.
@@ -224,10 +141,8 @@ extension GlobalOptions {
         guard isatty(STDIN_FILENO) == 1 else {
             throw fail("pass --yes to confirm")
         }
-        FileHandle.standardError.write(Data("\(prompt) [y/N] ".utf8))
-        let answer = readLine()?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        guard answer == "y" || answer == "yes" else {
-            throw fail("aborted")
+        guard Term.ask(prompt) else {
+            throw fail("aborted, nothing changed")
         }
     }
 }

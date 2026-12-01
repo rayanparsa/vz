@@ -99,7 +99,10 @@ private struct Run {
 
     mutating func checkTop() {
         if lab.schemaVersion != Lab.supportedSchemaVersion {
-            error("schemaVersion", "unsupported schemaVersion \(lab.schemaVersion), this \(Product.name) reads version \(Lab.supportedSchemaVersion)")
+            error(
+                "schemaVersion",
+                "unsupported schemaVersion \(lab.schemaVersion), this \(Product.name) reads version \(Lab.supportedSchemaVersion)"
+            )
         }
         checkName(lab.name, "name", "lab")
         if let state = lab.state, state.isEmpty {
@@ -305,10 +308,16 @@ private struct Run {
         for (j, interface) in node.interfaces.enumerated() {
             let ip = "\(p).interfaces[\(j)]"
             if !NameRules.isValidInterfaceName(interface.name) {
-                error("\(ip).name", "invalid interface name '\(interface.name)': letters, digits, '.', '_', '-', max 15, starting with a letter")
+                error(
+                    "\(ip).name",
+                    "invalid interface name '\(interface.name)': letters, digits, '.', '_', '-', max 15, starting with a letter"
+                )
             }
             if let first = names[interface.name] {
-                error("\(ip).name", "duplicate interface name '\(interface.name)', already used by interfaces[\(first)]")
+                error(
+                    "\(ip).name",
+                    "duplicate interface name '\(interface.name)', already used by interfaces[\(first)]"
+                )
             } else {
                 names[interface.name] = j
             }
@@ -377,7 +386,10 @@ private struct Run {
                 }
             default:
                 let nodes = ends.map(\.node)
-                error(p, "link has \(ends.count) ends (\(nodes.joined(separator: ", "))); a cable joins exactly two, use a switch for more")
+                error(
+                    p,
+                    "link has \(ends.count) ends (\(nodes.joined(separator: ", "))); a cable joins exactly two, use a switch for more"
+                )
             }
         }
     }
@@ -401,7 +413,10 @@ private struct Run {
                     error("\(p).ipv4Subnet", "/\(subnet.prefixLength) is too small; use /30 or larger")
                 }
                 if subnet.hasHostBits {
-                    warning("\(p).ipv4Subnet", "\(subnet.address)/\(subnet.prefixLength) has host bits set; \(subnet) will be used")
+                    warning(
+                        "\(p).ipv4Subnet",
+                        "\(subnet.address)/\(subnet.prefixLength) has host bits set; \(subnet) will be used"
+                    )
                 }
             }
             if (switchMembers[name] ?? []).isEmpty {
@@ -434,7 +449,10 @@ private struct Run {
         for (k, reservation) in sw.dhcpReservations.enumerated() {
             let rp = "\(p).dhcpReservations[\(k)]"
             if !memberMACs.contains(reservation.mac) {
-                error("\(rp).mac", "no interface on switch '\(name)' has MAC \(reservation.mac); set the same mac on the interface")
+                error(
+                    "\(rp).mac",
+                    "no interface on switch '\(name)' has MAC \(reservation.mac); set the same mac on the interface"
+                )
             }
             if let first = macs[reservation.mac] {
                 error("\(rp).mac", "MAC \(reservation.mac) is already reserved by dhcpReservations[\(first)]")
@@ -475,7 +493,10 @@ private struct Run {
 
             let key = "\(rule.protocol.rawValue)/\(rule.resolvedFamily.rawValue)/\(rule.hostPort)"
             if let other = hostPorts[key] {
-                error("\(rp).hostPort", "\(rule.protocol.rawValue) port \(rule.hostPort) on the Mac is already forwarded by \(other)")
+                error(
+                    "\(rp).hostPort",
+                    "\(rule.protocol.rawValue) port \(rule.hostPort) on the Mac is already forwarded by \(other)"
+                )
             } else {
                 hostPorts[key] = rp
             }

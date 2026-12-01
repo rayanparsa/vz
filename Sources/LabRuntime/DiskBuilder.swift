@@ -57,7 +57,13 @@ enum DiskBuilder {
                 let overlay = state.overlay(disk: index)
                 let cache = disk.cache ? state.cache(disk: index) : nil
                 let stacked = try openStack(
-                    base: base, overlay: overlay, cache: cache, readOnly: readOnly, size: size, node: node.name, index: index
+                    base: base,
+                    overlay: overlay,
+                    cache: cache,
+                    readOnly: readOnly,
+                    size: size,
+                    node: node.name,
+                    index: index
                 )
                 image = stacked
                 attachment = try VZDiskImageStorageDeviceAttachment(
@@ -120,7 +126,8 @@ enum DiskBuilder {
                 let baseSize = ByteSize(bytes: UInt64(baseBlocks * bytesPerBlock))
                 throw RuntimeError.configuration(
                     node: node,
-                    message: "disks[\(index)]: size \(size) is smaller than the base image (\(baseSize)); an overlay can only be larger"
+                    message:
+                        "disks[\(index)]: size \(size) is smaller than the base image (\(baseSize)); an overlay can only be larger"
                 )
             }
             wantedBlocks = blocks
@@ -142,17 +149,23 @@ enum DiskBuilder {
                     let current = ByteSize(bytes: UInt64(layer.blockCount * bytesPerBlock))
                     throw RuntimeError.configuration(
                         node: node,
-                        message: "disks[\(index)]: the disk is already \(current); it cannot shrink. Use \(Product.name) node reset \(node) to start over"
+                        message:
+                            "disks[\(index)]: the disk is already \(current); it cannot shrink. Use \(Product.name) node reset \(node) to start over"
                     )
                 }
                 guard !readOnly else {
-                    throw RuntimeError.configuration(node: node, message: "disks[\(index)]: a read-only disk cannot grow")
+                    throw RuntimeError.configuration(
+                        node: node,
+                        message: "disks[\(index)]: a read-only disk cannot grow"
+                    )
                 }
                 try layer.truncate(blockCount: wantedBlocks)
             }
             stack = try stack.appending(layer)
         } else if let wantedBlocks {
-            stack = try stack.appending(ASIFCreationConfiguration.layer(url: overlay, type: .overlay(blockCount: wantedBlocks)))
+            stack = try stack.appending(
+                ASIFCreationConfiguration.layer(url: overlay, type: .overlay(blockCount: wantedBlocks))
+            )
         } else {
             stack = try stack.appending(ASIFCreationConfiguration.layer(url: overlay, type: .overlay))
         }

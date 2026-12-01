@@ -11,6 +11,7 @@ This page lists every `vz` command, its arguments and flags, what it prints with
 - [Lab commands](#lab-commands): `init`, `validate`, `up`, `down`, `destroy`, `ls`, `topology`, `shutdown`
 - [Runtime commands](#runtime-commands): `node`, `link`, `port`, `media`, `usb`
 - [Tool commands](#tool-commands): `image`, `clean`, `schema`, `version`
+- [Human output](#human-output)
 - [Exit codes](#exit-codes)
 - [JSON output](#json-output)
 - [Environment variables](#environment-variables)
@@ -89,8 +90,8 @@ vz up r1 r2        # only these nodes
 
 - Validates the lab first and stops on errors.
 - Starts a background lab process and returns once every started node is `running` (or `paused`). The process keeps running after the terminal closes.
-- Prints how long it took, from the command to every node running, for example "Lab 'two-vms' is running (pid 4182): 2 nodes up in 393 ms". With `--json` the time is the `seconds` field. Running means the VM is powered on; the guest OS keeps booting after that.
-- Fails if the lab is already running ("Stop it with vz down"), if a named node does not exist, if the lab process exits, or if a node stops during startup. The last 40 lines of the lab log are shown.
+- On a terminal, shows one live step per node (a spinner, then a check mark with its state, first address and time) and how long it took, from the command to every node running, for example "● running  2 nodes up in 393ms". With `--json` the time is the `seconds` field. Running means the VM is powered on; the guest OS keeps booting after that.
+- Fails if the lab is already running (`try vz down`), if a named node does not exist, if the lab process exits, or if a node stops during startup. The last 20 lines of the lab log are shown.
 - Gives up after 180 seconds. The log is at `<state>/lab.log`.
 - Links between a started node and a node that was not started stay unplugged at the far end.
 
@@ -103,7 +104,7 @@ Shut down every node (ACPI) and end the lab process.
 | `--force` | off | Power off without waiting for the guests. |
 | `--timeout <seconds>` | `60` | Seconds to wait for a graceful shutdown. Nodes still running after that are powered off. |
 
-Prints how long it took, until the lab process has exited, for example "Lab 'two-vms' stopped in 803 ms". With `--json` the time is the `seconds` field. `vz node stop` prints its time the same way. A guest that is still booting ignores the ACPI shutdown request, so stopping right after `up` can take the whole timeout.
+Shows a spinner while the guests shut down, then how long it took, until the lab process has exited, for example "✓ two-vms  stopped  803ms". With `--json` the time is the `seconds` field. `vz node stop` prints its time the same way. A guest that is still booting ignores the ACPI shutdown request, so stopping right after `up` can take the whole timeout.
 
 ### `vz destroy`
 
@@ -247,7 +248,7 @@ Download OS cloud disks, installer ISOs and macOS restore images for lab files. 
 
 #### `vz image ls [disk|iso|ipsw]`
 
-List the images vz can pull (cloud disks, ISOs and macOS restore images), and the ones already pulled: name, type, aliases, release, notes, support level (`tested` or `experimental`) and whether it is pulled.
+List the images vz can pull (cloud disks, ISOs and macOS restore images), and the ones already pulled: name, type, aliases, release, the site that publishes it (for example `cloud.debian.org`), notes, support level (`tested` or `experimental`) and whether it is pulled.
 
 | Option | Meaning |
 |---|---|
@@ -274,7 +275,7 @@ vz image pull ipsw macos       # the newest macOS restore image this Mac can run
 | `--force` | Pull again even if the image is already there. |
 | `--json` | JSON output. |
 
-The file is checked against the checksum list the distribution publishes, then unpacked (tar.xz, qcow2 and xz disks become raw disks; ISOs are kept as they are). The verified download stays in `~/.vz/cache`, so pulling the same release again does not download it again. The macOS restore image has no checksum list: vz asks Apple (through Virtualization) for the newest macOS this Mac supports, checks the free space, downloads it (about 26 GB) and has Virtualization check the file. After a pull, vz prints the node lines to paste: a `disks` line, or for an IPSW `platform: apple` with the `.ipsw` and a disk to install onto.
+Files come straight from the publisher, never from a vz server. The pull shows where: the publisher's site in its first line (`from cloud.debian.org`), then the exact URL of the file as a `source` step (clickable in terminals that support links). The file is checked against the checksum list the distribution publishes, then unpacked (tar.xz, qcow2 and xz disks become raw disks; ISOs are kept as they are). The verified download stays in `~/.vz/cache`, so pulling the same release again does not download it again. The macOS restore image has no checksum list: vz asks Apple (through Virtualization) for the newest macOS this Mac supports, checks the free space, downloads it (about 26 GB) and has Virtualization check the file. After a pull, vz prints the node lines to paste: a `disks` line, or for an IPSW `platform: apple` with the `.ipsw` and a disk to install onto.
 
 > [!IMPORTANT]
 > Replacing a disk with `--force` makes existing overlays built on the old file invalid. Run `vz node reset` for the nodes that use it.
@@ -318,13 +319,26 @@ vz schema > lab.schema.json
 
 Print the vz version. `vz --version` does the same. A release prints the version, commit and release run, for example `1.1.0 (commit abc1234, release #12)`; a binary built from source prints `dev`.
 
+## Human output
+
+Without `--json`, output is made for reading:
+
+- **Symbols.** `✓` done, `✗` failed, `!` warning, `›` information. Nodes and labs have a dot colored by state: green `running`, yellow `paused`, cyan `installing`, hollow `stopped`, red on error.
+- **Next steps.** Most commands end with a `next` block that lists the commands worth running after them. Errors end with a `try` block when there is a command that fixes them.
+- **Live progress.** `up`, `down`, `node stop`, `node restart`, `shutdown` and `image pull` redraw their steps in place: a spinner while a step runs, a progress bar with speed and time left for downloads.
+- **Streams.** Results go to stdout. Errors, warnings and questions go to stderr.
+- **Colors and pipes.** Colors, live redraws and the blank lines around the output are only used on a terminal. A pipe or a file gets plain text, one line per finished step. `NO_COLOR` turns colors off, `FORCE_COLOR=1` turns them on.
+- **Help.** `vz`, `vz --help` and a command group alone (`vz node`) show a menu of commands; `vz <command> --help` shows its arguments and options.
+
+Scripts should use `--json`: the human output can change between versions.
+
 ## Exit codes
 
 | Code | Meaning |
 |---|---|
 | `0` | Success. |
 | `1` | The command failed: a load or validation error, a refused request, a failed download, an aborted confirmation, or a lab that is not running. With `--json`, the error is printed as JSON first. |
-| `64` | Bad command line (unknown flag, missing argument). Printed by the argument parser. |
+| `64` | Bad command line (unknown flag, missing argument). The error shows the command's usage, a close command name when one was mistyped, and the `--help` to run. |
 
 ## JSON output
 
@@ -489,6 +503,7 @@ With `--follow`, `node logs` prints the raw log even when `--json` is set.
     "title": "Debian 13 trixie cloud",
     "notes": "cloud kernel, no displays",
     "support": "tested",
+    "source": "https://cloud.debian.org/images/cloud/trixie/latest/",
     "aliases": ["debian"],
     "path": "/Users/me/.vz/images/debian-13-genericcloud-arm64.raw"
   }
@@ -497,7 +512,7 @@ With `--follow`, `node logs` prints the raw log even when `--json` is set.
 { "ok": true, "name": "debian-13", "kind": "disk", "path": "/Users/me/.vz/images/debian-13-genericcloud-arm64.raw", "pulled": true }
 ```
 
-`path` in `image ls` is present only when the image has been pulled. `support` is `tested` or `experimental`.
+`path` in `image ls` is present only when the image has been pulled. `support` is `tested` or `experimental`. `source` is the folder of the image's checksum list on the publisher's site; it is absent for the macOS restore image, whose URL Apple gives at pull time.
 
 </details>
 
@@ -507,6 +522,8 @@ With `--follow`, `node logs` prints the raw log even when `--json` is set.
 |---|---|---|
 | `VZ_HOME` | every command | Where vz keeps state, the running-lab registry, images and the download cache. Default `~/.vz`. Must be an absolute path (or start with `~`); a relative value is ignored. |
 | `VZ_TERMINAL` | `node console` | The terminal app to open, for example `iTerm`. Default `Terminal`. |
+| `NO_COLOR` | every command | Any value turns colors off. See [Human output](#human-output). |
+| `FORCE_COLOR` | every command | Any value except `0` turns colors on, even in a pipe. |
 | `PATH` | `image pull` | Searched for `qemu-img` (also `/opt/homebrew/bin` and `/usr/local/bin`). |
 
 See [Files and environment](files-and-environment.md) for the full picture.
