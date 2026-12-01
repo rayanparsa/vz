@@ -13,8 +13,6 @@ updates:
     groups:
       actions:
         patterns: ["*"]
-    commit-message:
-      prefix: "Update"
 
   - package-ecosystem: swift
     directory: /
@@ -23,5 +21,3 @@ updates:
       day: monday
     cooldown:
       default-days: 7
-    commit-message:
-      prefix: "Update"
