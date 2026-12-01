@@ -1,4 +1,4 @@
-# Weekly pull requests for new versions of the GitHub Actions (pinned by commit SHA,
+# Weekly pull requests (one for actions, one for packages) for new versions of the GitHub Actions (pinned by commit SHA,
 # with the version in a comment) and of the Swift packages in Package.resolved.
 # A version must be a week old first: a compromised release is usually caught by then.
 version: 2
@@ -21,3 +21,6 @@ updates:
       day: monday
     cooldown:
       default-days: 7
+    groups:
+      packages:
+        patterns: ["*"]

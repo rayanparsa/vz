@@ -199,7 +199,7 @@ try again. If it never appears:
 The reservation is missing from `/etc/bootptab`, so the guest gets a pool address instead. This
 happens when a node restarts (`vz node restart`, or a reboot inside the guest) while another
 NAT lab is running: macOS's Internet Sharing rewrites `/etc/bootptab` from the lab it was
-started for and leaves out the other lab's reservations ([#1](https://github.com/rayanparsa/vz/issues/1)).
+started for and leaves out the other lab's reservations.
 `vz node restart` warns a few seconds after the restart when this happened.
 
 `vz down` and `vz up` create the switch again and put the reservation back. Until the cause is

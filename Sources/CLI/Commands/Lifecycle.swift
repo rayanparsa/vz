@@ -424,7 +424,7 @@ struct Restart: AsyncParsableCommand {
     }
 
     /// macOS can drop a switch's DHCP reservations from /etc/bootptab a few seconds
-    /// after a VM's network interface restarts, when another NAT lab runs (issue #1).
+    /// after a VM's network interface restarts, when another NAT lab runs.
     /// Says so now, instead of letting the guest quietly take a pool address.
     static func warnAboutDroppedReservations(
         _ global: GlobalOptions,
