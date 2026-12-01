@@ -4,7 +4,7 @@ How vz is put together: the layers of the Swift package, the two processes that 
 
 ## Goals and non-goals
 
-vz describes **infrastructure** in one YAML file: virtual machines, the switches and cables between them, their disks and devices. It builds that infrastructure with Apple's Virtualization and vmnet frameworks on macOS 27.
+vz describes **infrastructure** in one YAML file: virtual machines, the switches and cables between them, their disks and devices. It builds that infrastructure with Apple's [Virtualization](https://developer.apple.com/documentation/virtualization), [vmnet](https://developer.apple.com/documentation/vmnet) and [DiskImageKit](https://developer.apple.com/documentation/DiskImageKit) frameworks on macOS 27.
 
 | vz does | vz does not |
 |---|---|

@@ -6,8 +6,8 @@ This page lists what vz needs, the two ways to install it, and how to check that
 
 | Requirement | Why | Check |
 |---|---|---|
-| A Mac with Apple silicon | vz runs arm64 VMs with Apple's Virtualization framework | `uname -m` prints `arm64` |
-| macOS 27 or newer | vz uses APIs that are new in macOS 27 (vmnet networks, DiskImageKit, Accessory Access) | `sw_vers -productVersion` |
+| A Mac with Apple silicon | vz runs arm64 VMs with Apple's [Virtualization framework](https://developer.apple.com/documentation/virtualization) | `uname -m` prints `arm64` |
+| macOS 27 or newer | vz uses APIs that are new in macOS 27 ([vmnet](https://developer.apple.com/documentation/vmnet) networks, [DiskImageKit](https://developer.apple.com/documentation/DiskImageKit), Accessory Access) | `sw_vers -productVersion` |
 | Disk space | A cloud image is a few GB once unpacked; overlays grow as guests write | `df -h ~` |
 | Xcode 27 or its Command Line Tools | Only to build from source | `swift --version` |
 

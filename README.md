@@ -5,7 +5,7 @@
 **Declarative Linux VM and network labs on macOS.**
 
 Describe virtual machines, switches and cables in one YAML file.<br>
-`vz up` builds them with Apple's own Virtualization framework, in under a second.
+`vz up` builds them with Apple's own [Virtualization framework](https://developer.apple.com/documentation/virtualization), in under a second.
 
 [![ci](https://github.com/ryanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/ci.yml)
 [![security](https://github.com/ryanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/security.yml)
@@ -14,6 +14,8 @@ Describe virtual machines, switches and cables in one YAML file.<br>
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
 [Install](#install) · [Quick start](#quick-start) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+
+<sub>Built on Apple's <a href="https://developer.apple.com/documentation/virtualization">Virtualization</a> · <a href="https://developer.apple.com/documentation/vmnet">vmnet</a> · <a href="https://developer.apple.com/documentation/DiskImageKit">DiskImageKit</a></sub>
 
 <img src="docs/assets/vz-lab.svg" alt="vz up starts two routers in half a second, vz node ls shows their NICs and addresses as a tree, and vz link down unplugs the cable between them" width="646">
 
@@ -27,7 +29,7 @@ Describe virtual machines, switches and cables in one YAML file.<br>
 
 |                       |                                                                                                                                                                                                   |
 |-----------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| 🪶 **One tiny binary** | A single 6 MB native arm64 program written in Swift (a 2 MB download). No QEMU, no Docker, no Python, no kernel extensions, no daemon, no root. Only frameworks that ship with macOS.              |
+| 🪶 **One tiny binary** | A single 6 MB native arm64 program written in Swift (a 2 MB download). No QEMU, no Docker, no Python, no kernel extensions, no daemon, no root. Only frameworks that ship with macOS: [Virtualization](https://developer.apple.com/documentation/virtualization), [vmnet](https://developer.apple.com/documentation/vmnet) and [DiskImageKit](https://developer.apple.com/documentation/DiskImageKit).              |
 | ⚡ **Fast**             | A three-node lab is up in about 0.3 seconds. The guests boot at native speed: Apple silicon virtualization, not emulation.                                                                      |
 | 🧩 **Whole labs**      | Not one VM at a time: nodes, NAT and host-only switches, and VM-to-VM cables you can unplug while everything runs. All from one file you can commit, share and review.                           |
 | 🪵 **Light**           | Each lab is one small background process. Disks are copy-on-write overlays, so a node costs only the blocks it writes.                                                                         |

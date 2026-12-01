@@ -148,7 +148,7 @@ Adding one is covered step by step in [Adding an OS image](../development/adding
 - A missing file is created when `size` is set and `overlay` is not: `.raw` as a sparse file, `.asif` with `diskutil image create blank --format ASIF`.
 - The bus picks the device: `virtio` (`VZVirtioBlockDeviceConfiguration`), `nvme` (`VZNVMExpressControllerDeviceConfiguration`) or `usb` (`VZUSBMassStorageDeviceConfiguration`).
 
-With `overlay: true` the disk is a DiskImageKit stack, built bottom to top:
+With `overlay: true` the disk is a [DiskImageKit](https://developer.apple.com/documentation/DiskImageKit) stack, built bottom to top:
 
 ```mermaid
 graph BT
