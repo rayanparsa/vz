@@ -1,0 +1,16 @@
+# gitleaks: the default rules, except for the keys the example labs ship on purpose.
+# Each was generated for its lab only, and the lab's README says it is public:
+# SSH key pairs (26, 28, 30), WireGuard keys (27) and a TSIG secret (25).
+# A real secret anywhere else is still reported.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Demo keys of the example labs, public by design"
+paths = [
+  '''^examples/25-dns-server/(terraform/main\.tf|init/ns/.*)$''',
+  '''^examples/26-load-balancer/ansible/lab_key(\.pub)?$''',
+  '''^examples/27-wireguard-site-to-site/init/gw[ab]/user-data$''',
+  '''^examples/28-ansible-control/init/ctl/user-data$''',
+  '''^examples/30-leaf-spine-bgp/ansible/lab_key(\.pub)?$''',
+]
