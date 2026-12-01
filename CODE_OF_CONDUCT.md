@@ -12,7 +12,7 @@ In short:
 ## Reporting
 
 If someone's behavior makes the project unwelcoming, report it to the maintainer through the
-contact details on [their GitHub profile](https://github.com/ryanparsa), or use GitHub's
+contact details on [their GitHub profile](https://github.com/rayanparsa), or use GitHub's
 [report content](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam)
 feature. Reports are kept private.
 

@@ -26,16 +26,16 @@ Optional:
 ### Release tarball
 
 1. Download `vz-darwin-arm64.tar.gz` and `checksums.txt` from the
-   [latest release](https://github.com/ryanparsa/vz/releases/latest) into a temporary folder.
+   [latest release](https://github.com/rayanparsa/vz/releases/latest) into a temporary folder.
    These links always point at the newest release:
 
    ```bash
    tmp="$(mktemp -d)"
-   curl -fL --output-dir "$tmp" -O https://github.com/ryanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz
-   curl -fL --output-dir "$tmp" -O https://github.com/ryanparsa/vz/releases/latest/download/checksums.txt
+   curl -fL --output-dir "$tmp" -O https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz
+   curl -fL --output-dir "$tmp" -O https://github.com/rayanparsa/vz/releases/latest/download/checksums.txt
    ```
 
-   For one version, use `https://github.com/ryanparsa/vz/releases/download/<tag>/<file>`,
+   For one version, use `https://github.com/rayanparsa/vz/releases/download/<tag>/<file>`,
    for example `.../download/v1.0.0/vz-darwin-arm64.tar.gz`.
 
 2. Check the download, unpack it there and try it:
@@ -66,7 +66,7 @@ Scripts can find the newest release with the GitHub API. It returns the tag, the
 notes and the download URL of each file:
 
 ```bash
-curl -fsSL https://api.github.com/repos/ryanparsa/vz/releases/latest | jq -r .tag_name
+curl -fsSL https://api.github.com/repos/rayanparsa/vz/releases/latest | jq -r .tag_name
 ```
 
 The archive has the same layout as `make install`: `bin/vz` and `share/vz/` (the JSON
@@ -81,7 +81,7 @@ Schema, the example labs, `LICENSE` and `README.md`). vz finds `share/vz` throug
 ### From source
 
 ```bash
-git clone https://github.com/ryanparsa/vz.git
+git clone https://github.com/rayanparsa/vz.git
 cd vz
 make release                 # build and sign .build/release/vz, as yourself
 sudo make install            # copy it to /usr/local
@@ -137,7 +137,7 @@ Lab files can start with a modeline for editors that use the YAML language serve
 VS Code with the Red Hat YAML extension):
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 ```
 
 That URL is the schema's `$id`. To work offline, or to be sure the schema matches your vz

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 31 Hello OS: A tiny operating system written in Rust that prints "hi" on the console.
 # See README.md in this folder. Build the disk first: ./build.sh
 schemaVersion: 27

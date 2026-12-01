@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 32 macOS: A macOS VM on the apple platform, installed from Apple's restore image, with SSH from the Mac.
 # See README.md in this folder. Experimental: the full install is not tested end to end yet.
 schemaVersion: 27

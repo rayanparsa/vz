@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 03 Host-only network: Two VMs that only the Mac can reach: no NAT, so no internet. Good for anything that must stay offline.
 # See README.md in this folder.
 schemaVersion: 27

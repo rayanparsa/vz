@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 08 USB media: A USB stick you plug and unplug while the VM runs, like a real removable disk.
 # See README.md in this folder.
 schemaVersion: 27

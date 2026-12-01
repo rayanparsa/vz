@@ -33,7 +33,7 @@ Please include:
 You need an Apple silicon Mac with macOS 27 and Xcode 27 (or the Command Line Tools).
 
 ```bash
-git clone https://github.com/ryanparsa/vz.git
+git clone https://github.com/rayanparsa/vz.git
 cd vz
 make build        # debug build, signed with the virtualization entitlement
 make test-core    # fast tests, no VMs needed

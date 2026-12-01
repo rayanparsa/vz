@@ -5,8 +5,8 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. [Troubleshooting](https://github.com/ryanparsa/vz/blob/main/docs/troubleshooting.md) covers the common errors; please check it first.
-        A security problem? Do not file it here: see [SECURITY.md](https://github.com/ryanparsa/vz/blob/main/SECURITY.md).
+        Thanks for reporting. [Troubleshooting](https://github.com/rayanparsa/vz/blob/main/docs/troubleshooting.md) covers the common errors; please check it first.
+        A security problem? Do not file it here: see [SECURITY.md](https://github.com/rayanparsa/vz/blob/main/SECURITY.md).
   - type: textarea
     id: what
     attributes:

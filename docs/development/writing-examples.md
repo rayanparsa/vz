@@ -40,7 +40,7 @@ These are the rules from [`examples/README.md`](../../examples/README.md). They 
 Start with the schema modeline and a two-line header:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 12 Point-to-point link: Two VMs joined by a cable: no switch, no Mac in the path, every frame passes unchanged.
 # See README.md in this folder.
 schemaVersion: 27

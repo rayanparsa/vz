@@ -26,7 +26,7 @@ public enum Product {
         return details.isEmpty ? version : "\(version) (\(details.joined(separator: ", ")))"
     }
     /// Where editors fetch the lab file's JSON Schema. Also its $id in schema/27.json.
-    public static let schemaURL = "https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json"
+    public static let schemaURL = "https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json"
 
     /// An environment variable name, for example "VZ_HOME" for "HOME".
     public static func environment(_ suffix: String) -> String {

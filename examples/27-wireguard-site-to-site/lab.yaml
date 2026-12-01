@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 27 WireGuard site to site: Two sites joined by an encrypted WireGuard tunnel across a shared network, routing each other's LANs.
 # See README.md in this folder.
 schemaVersion: 27

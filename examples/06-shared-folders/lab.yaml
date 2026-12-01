@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 06 Shared folders: Mac folders inside a VM with VirtioFS: one read-only website served by nginx, one read-write drop box.
 # See README.md in this folder.
 schemaVersion: 27

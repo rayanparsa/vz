@@ -28,7 +28,7 @@ cd hello
 Create `lab.yaml`:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 schemaVersion: 27
 name: hello
 

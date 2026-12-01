@@ -34,10 +34,10 @@ For a compact table of every field per object (node, disk, interface, link, swit
 
 ### Editor support
 
-The lab file has a JSON Schema. Its `$id` is `https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json`, and the starter file and examples begin with a modeline for editors that use the YAML language server:
+The lab file has a JSON Schema. Its `$id` is `https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json`, and the starter file and examples begin with a modeline for editors that use the YAML language server:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 ```
 
 A local copy always works, whatever the network says:
@@ -428,7 +428,7 @@ Set `mac` yourself when something else must know it in advance, such as a DHCP r
 <summary>An annotated lab that uses most keys</summary>
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 schemaVersion: 27               # the macOS release the format is for
 name: demo                      # lowercase, digits, '-'
 # state: ./.state               # default: ~/.vz/state/demo

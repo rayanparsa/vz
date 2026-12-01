@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 23 Switch feature tour: Seven switches, each showing one switch feature, explored from two probe VMs and a peer.
 # See README.md in this folder.
 schemaVersion: 27

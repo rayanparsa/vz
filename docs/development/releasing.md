@@ -73,7 +73,7 @@ To rebuild the files of an existing tag, run the workflow by hand: **Actions > r
 Install the published tarball the way the README tells users to:
 
 ```bash
-curl -fsSL https://github.com/ryanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local
+curl -fsSL https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local
 vz --version     # must print the new version
 ```
 

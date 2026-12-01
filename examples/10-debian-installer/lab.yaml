@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 10 Install Debian from the ISO: Boot the Debian netinst ISO and install onto an empty disk, the way you would on real hardware.
 # See README.md in this folder.
 schemaVersion: 27

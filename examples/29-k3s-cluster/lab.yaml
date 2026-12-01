@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 29 Kubernetes with k3s: A three-node k3s cluster: one server and two agents, with kubectl working from the Mac.
 # See README.md in this folder.
 schemaVersion: 27

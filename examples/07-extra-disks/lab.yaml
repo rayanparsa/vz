@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 07 Extra disks: A VM with a bigger root disk, a virtio data disk and an NVMe disk, formatted and mounted by cloud-init.
 # See README.md in this folder.
 schemaVersion: 27
