@@ -16,7 +16,7 @@ desk. The [examples](../examples/README.md) show the range.
 - **Declarative and topology-first.** One file describes every VM *and* every network and cable
   between them. Point-to-point links, host-only and NAT switches, MTUs and DHCP reservations are
   first-class.
-- **Native.** It uses Apple's Virtualization framework and vmnet directly, with no hypervisor,
+- **Native.** It uses Apple's [Virtualization framework](https://developer.apple.com/documentation/virtualization) and [vmnet](https://developer.apple.com/documentation/vmnet) directly, with no hypervisor,
   kernel extension or helper daemon to install.
 - **Real VMs, not containers.** Each node has its own kernel, so you can load modules, run
   routing daemons, change sysctls or run Kubernetes.
