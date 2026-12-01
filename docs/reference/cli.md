@@ -316,7 +316,7 @@ vz schema > lab.schema.json
 
 ### `vz version`
 
-Print the vz version. `vz --version` does the same.
+Print the vz version. `vz --version` does the same. A release prints the version, commit and release run, for example `1.1.0 (commit abc1234, release #12)`; a binary built from source prints `dev`.
 
 ## Exit codes
 

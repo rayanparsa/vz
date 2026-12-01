@@ -8,7 +8,7 @@ struct RootCommand: AsyncParsableCommand {
     static let configuration = CommandConfiguration(
         commandName: "\(Product.name)",
         abstract: "Declarative Linux VM and network labs on macOS.",
-        version: Product.version,
+        version: Product.fullVersion,
         subcommands: [
             // internal, hidden from help
             RunLab.self, ConsoleAttach.self,

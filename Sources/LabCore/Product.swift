@@ -15,7 +15,16 @@ public enum Product {
     public static let environmentPrefix = "VZ"
     /// The SwiftPM resource bundle of the CLI target: <package name>_<target name>.
     public static let resourceBundle = "\(name)_CLI.bundle"
-    public static let version = "1.0.0"
+    /// The release workflow sets these from the tag, commit and run before it
+    /// builds. Local builds keep "dev".
+    public static let version = "dev"
+    public static let commit = ""
+    public static let run = ""
+    /// For --version: "1.1.0 (commit abc1234, release #12)".
+    public static var fullVersion: String {
+        let details = [commit.isEmpty ? "" : "commit \(commit.prefix(7))", run].filter { !$0.isEmpty }
+        return details.isEmpty ? version : "\(version) (\(details.joined(separator: ", ")))"
+    }
     /// Where editors fetch the lab file's JSON Schema. Also its $id in schema/27.json.
     public static let schemaURL = "https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json"
 

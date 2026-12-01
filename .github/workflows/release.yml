@@ -32,21 +32,34 @@ jobs:
       - uses: actions/checkout@v7
         with:
           ref: refs/tags/${{ env.TAG }}
-      - name: Tag matches Product.version
-        # vz --version reports Product.version, so a tag that
-        # says something else would ship a binary that disagrees with it.
+      - name: Set the version from the tag
+        # Product.swift says "dev"; the tag is the only place a version is
+        # written. Also records the commit and this run for vz --version.
         run: |
-          version=$(sed -n 's/.*static let version = "\(.*\)".*/\1/p' Sources/LabCore/Product.swift)
-          if [ "v$version" != "$TAG" ]; then
-            echo "::error file=Sources/LabCore/Product.swift::Tag $TAG does not match Product.version $version. Set version to ${TAG#v}, commit, and tag that commit."
+          if ! [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Tag $TAG is not v<major>.<minor>.<patch>, for example v1.2.0."
             exit 1
           fi
+          commit=$(git rev-parse HEAD)
+          sed -i '' \
+            -e "s|static let version = \".*\"|static let version = \"${TAG#v}\"|" \
+            -e "s|static let commit = \".*\"|static let commit = \"$commit\"|" \
+            -e "s|static let run = \".*\"|static let run = \"$GITHUB_WORKFLOW #$GITHUB_RUN_NUMBER\"|" \
+            Sources/LabCore/Product.swift
+          grep -E 'static let (version|commit|run) =' Sources/LabCore/Product.swift
       - name: Build release
         run: |
           swift build -c release --arch arm64
           echo "BIN_DIR=$(swift build -c release --arch arm64 --show-bin-path)" >> "$GITHUB_ENV"
       - name: Sign
         run: ./scripts/sign.sh "$BIN_DIR/vz" entitlements.plist
+      - name: Binary reports the tag
+        run: |
+          "$BIN_DIR/vz" version
+          [[ "$("$BIN_DIR/vz" version)" == "${TAG#v} ("* ]] || {
+            echo "::error::vz version does not report ${TAG#v}."
+            exit 1
+          }
       - name: Package
         # The make install layout, so users unpack it straight into a prefix:
         # curl ... | sudo tar -xz -C /usr/local. The binary looks for the

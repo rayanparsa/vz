@@ -17,7 +17,7 @@ struct Schema: AsyncParsableCommand {
 
 struct Version: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Print the \(Product.name) version.")
-    func run() async throws { print(Product.version) }
+    func run() async throws { print(Product.fullVersion) }
 }
 
 /// Internal: the background process started by `vz up`.

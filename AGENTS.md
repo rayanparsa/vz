@@ -205,5 +205,5 @@ Update the docs in the same change as the behavior:
 - No AI attribution: no `Co-Authored-By` trailers for AI tools, no "Generated with" lines.
 - Never commit runtime state or images: `.vz/`, `*.asif`, `images/`, `dev/` are ignored for
   a reason.
-- Do not change `Product.version` or tag releases unless asked. See
+- Do not tag releases unless asked. `Product.version`, `commit` and `run` stay `"dev"`, `""`, `""`: the release workflow sets them from the tag. See
   [docs/development/releasing.md](docs/development/releasing.md).

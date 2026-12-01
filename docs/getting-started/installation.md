@@ -104,7 +104,7 @@ To work on vz itself, see [Building and testing](../development/building-and-tes
 ## Check your setup
 
 ```bash
-vz --version             # prints the version, for example 1.0.0
+vz --version             # for example 1.0.0 (commit b7a1fb7, release #3); dev for a source build
 vz schema | head -3      # finds the bundled JSON Schema
 vz image ls              # lists the images vz can pull
 ```
