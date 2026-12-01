@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json",
+  "$id": "https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json",
   "title": "vz lab definition",
   "description": "Declarative lab for vz: Linux and macOS VMs, vmnet switches and socketpair links on macOS 27 Virtualization.framework. Only infrastructure is described; nothing inside the guests is configured, except an optional cloud-init seed supplied by the user.",
   "type": "object",

@@ -7,9 +7,9 @@
 Describe virtual machines, switches and cables in one YAML file.<br>
 `vz up` builds them in under a second.
 
-[![ci](https://github.com/ryanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/ci.yml)
-[![security](https://github.com/ryanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/ryanparsa/vz/actions/workflows/security.yml)
-[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/ryanparsa/vz/badge)](https://scorecard.dev/viewer/?uri=github.com/ryanparsa/vz)
+[![ci](https://github.com/rayanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/rayanparsa/vz/actions/workflows/ci.yml)
+[![security](https://github.com/rayanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/rayanparsa/vz/actions/workflows/security.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/rayanparsa/vz/badge)](https://scorecard.dev/viewer/?uri=github.com/rayanparsa/vz)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
@@ -195,11 +195,11 @@ Any other arm64 UEFI disk or
 <details open>
 <summary><b>Release tarball</b></summary>
 
-The [latest release](https://github.com/ryanparsa/vz/releases/latest) has a signed arm64
+The [latest release](https://github.com/rayanparsa/vz/releases/latest) has a signed arm64
 build. These links always point at the newest release:
 
 ```bash
-curl -fsSL https://github.com/ryanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local
+curl -fsSL https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local
 vz --version
 ```
 
@@ -210,7 +210,7 @@ Run it again to upgrade. See [Installation](docs/getting-started/installation.md
 <summary><b>From source</b></summary>
 
 ```bash
-git clone https://github.com/ryanparsa/vz.git
+git clone https://github.com/rayanparsa/vz.git
 cd vz
 make release                 # builds and signs .build/release/vz
 sudo make install            # copies to /usr/local/bin and /usr/local/share/vz

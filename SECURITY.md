@@ -3,7 +3,7 @@
 ## Report a vulnerability
 
 Please do not open a public issue for a security problem. Report it privately through
-[GitHub's private vulnerability reporting](https://github.com/ryanparsa/vz/security/advisories/new)
+[GitHub's private vulnerability reporting](https://github.com/rayanparsa/vz/security/advisories/new)
 (Security tab > Report a vulnerability). Only the maintainers see the report.
 
 Include what you can:
@@ -19,7 +19,7 @@ advisory are released together, and you are credited in the advisory unless you 
 
 ## Supported versions
 
-Fixes go into the next release. Only the [latest release](https://github.com/ryanparsa/vz/releases/latest)
+Fixes go into the next release. Only the [latest release](https://github.com/rayanparsa/vz/releases/latest)
 is supported: upgrade before reporting if you can.
 
 ## What is in scope
@@ -52,5 +52,5 @@ These are not vz vulnerabilities:
 - GitHub Actions are pinned to commit SHAs and kept up to date by Dependabot.
 - Images come straight from each distribution's own servers and are checked against the checksum
   list it publishes. vz has no download server of its own.
-- The [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/ryanparsa/vz) rates these
+- The [OpenSSF Scorecard](https://scorecard.dev/viewer/?uri=github.com/rayanparsa/vz) rates these
   practices publicly.

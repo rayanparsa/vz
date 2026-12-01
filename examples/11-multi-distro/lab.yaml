@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 11 Five distributions: Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux side by side on one switch.
 # See README.md in this folder.
 schemaVersion: 27

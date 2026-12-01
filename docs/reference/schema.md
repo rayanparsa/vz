@@ -2,7 +2,7 @@
 
 <!-- Generated from schema/27.json by scripts/schema-doc.py. Do not edit: change the schema and run `make schema-doc`. -->
 
-Every object and field of `lab.yaml`, generated from the [JSON Schema](../../schema/27.json) (`https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json`).
+Every object and field of `lab.yaml`, generated from the [JSON Schema](../../schema/27.json) (`https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json`).
 
 - [Lab file reference](lab-file.md) explains what each part does, with examples.
 - [Validation](validation.md) lists the checks `vz validate` runs beyond the schema, such as names

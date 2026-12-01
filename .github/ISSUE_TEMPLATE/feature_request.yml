@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        The lab file is a versioned format, so new keys are agreed on in an issue before any code is written. See [Adding a lab file key](https://github.com/ryanparsa/vz/blob/main/docs/development/adding-a-lab-file-key.md).
+        The lab file is a versioned format, so new keys are agreed on in an issue before any code is written. See [Adding a lab file key](https://github.com/rayanparsa/vz/blob/main/docs/development/adding-a-lab-file-key.md).
   - type: textarea
     id: problem
     attributes:

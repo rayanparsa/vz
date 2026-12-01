@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 14 OSPF triangle: Three FRR routers in a ring learn each other's loopbacks with OSPF and route around a broken cable.
 # See README.md in this folder.
 schemaVersion: 27

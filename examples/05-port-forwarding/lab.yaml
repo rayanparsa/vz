@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 05 Port forwarding: A web server in a VM, published on the Mac's localhost:8080, with SSH on localhost:2222.
 # See README.md in this folder.
 schemaVersion: 27

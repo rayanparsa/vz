@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 17 Jumbo frames: Two links side by side, one with a 9000-byte MTU, to see what MTU means for packets and throughput.
 # See README.md in this folder.
 schemaVersion: 27

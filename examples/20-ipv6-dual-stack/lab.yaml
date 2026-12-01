@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 20 IPv6 dual stack: IPv4 and IPv6 on the same switch with SLAAC, plus an IPv6-only link with static addresses.
 # See README.md in this folder.
 schemaVersion: 27

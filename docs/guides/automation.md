@@ -154,7 +154,7 @@ check-jsonschema --schemafile vz.schema.json lab.yaml
 `vz init` and every example start with:
 
 ```yaml
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 ```
 
 Editors with the YAML language server (VS Code's YAML extension, for example) then complete

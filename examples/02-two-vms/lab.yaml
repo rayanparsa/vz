@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 02 Two VMs on one switch: Two Debian VMs on one NAT switch with fixed addresses, so they can reach each other and the internet.
 # See README.md in this folder.
 schemaVersion: 27

@@ -1,4 +1,4 @@
-# yaml-language-server: $schema=https://raw.githubusercontent.com/ryanparsa/vz/refs/heads/main/schema/27.json
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
 # 19 Link bonding: Two cables bonded into one interface. Unplug the active one and the bond keeps going.
 # See README.md in this folder.
 schemaVersion: 27
