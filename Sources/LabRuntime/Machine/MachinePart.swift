@@ -49,7 +49,8 @@ public protocol DisplayPart: MachinePart {
 public protocol InstallStep {
     func prepare(for node: Node, in lab: LoadedLab) async throws
     func isNeeded(_ state: NodeStateDirectory) -> Bool
-    func install(_ vm: VZVirtualMachine, state: NodeStateDirectory, progress: @escaping @MainActor (Double) -> Void) async throws
+    func install(_ vm: VZVirtualMachine, state: NodeStateDirectory, progress: @escaping @MainActor (Double) -> Void)
+        async throws
     func firstStart(_ vm: VZVirtualMachine) async throws
 }
 

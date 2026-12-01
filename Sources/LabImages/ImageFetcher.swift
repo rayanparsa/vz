@@ -98,6 +98,8 @@ public struct ImageFetcher: Sendable {
         /// A step that is not a download, described for the user.
         case preparing(String)
         case fetchingChecksums(String)
+        /// The exact URL of the file, once known: shown so users see who publishes it.
+        case source(URL)
         case reusingDownload
         case downloading(file: String, received: Int64, total: Int64?)
         case verifying(Digest)
@@ -143,7 +145,8 @@ public struct ImageFetcher: Sendable {
 
     /// Downloads (or reuses a verified download), then writes the destination,
     /// replacing any file already there.
-    public func fetch(_ artifact: Artifact, events: @escaping @Sendable (Event) -> Void = { _ in }) async throws -> URL {
+    public func fetch(_ artifact: Artifact, events: @escaping @Sendable (Event) -> Void = { _ in }) async throws -> URL
+    {
         let fm = FileManager.default
         try fm.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
         try fm.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
@@ -151,6 +154,7 @@ public struct ImageFetcher: Sendable {
         events(.fetchingChecksums(artifact.checksums.lastPathComponent))
         let list = try await network.text(artifact.checksums)
         let (file, url) = try artifact.source.resolve(checksumList: list)
+        events(.source(url))
         guard let expected = ChecksumList.digest(for: file, in: list) else {
             throw Failure.notListed(file)
         }

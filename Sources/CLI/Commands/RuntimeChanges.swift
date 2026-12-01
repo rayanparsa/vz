@@ -20,7 +20,14 @@ struct LinkCommand: AsyncParsableCommand {
     static func set(_ global: GlobalOptions, link: String, up: Bool) throws {
         let loaded = try global.loadLab()
         let result = try global.control(loaded, ControlRequest(op: "link", link: link, up: up))
-        if global.json { try Output.json(result) } else { Term.success("Link \(link) is \(up ? "up" : "down")") }
+        if global.json {
+            try Output.json(result)
+        } else {
+            Term.success(
+                "Link \(link.bold) is \(Term.plug(up))",
+                detail: ["both ends \(up ? "plugged in" : "unplugged")"]
+            )
+        }
     }
 }
 
@@ -59,7 +66,7 @@ struct PortCommand: AsyncParsableCommand {
             loaded,
             ControlRequest(op: "port", up: up, node: parts[0], iface: parts[1])
         )
-        if global.json { try Output.json(result) } else { Term.success("Port \(port) is \(up ? "up" : "down")") }
+        if global.json { try Output.json(result) } else { Term.success("Port \(port.bold) is \(Term.plug(up))") }
     }
 }
 
@@ -98,7 +105,11 @@ struct MediaCommand: AsyncParsableCommand {
             loaded,
             ControlRequest(op: "media", node: parts[0], index: index, insert: insert)
         )
-        if global.json { try Output.json(result) } else { Term.success("Disk \(disk) \(insert ? "inserted" : "ejected")") }
+        if global.json {
+            try Output.json(result)
+        } else {
+            Term.success("Disk \(disk.bold) \(insert ? "inserted".green : "ejected".yellow)")
+        }
     }
 }
 
@@ -140,13 +151,18 @@ struct USBCommand: AsyncParsableCommand {
         if global.json {
             try Output.json(result)
         } else {
-            Term.success("\(attach ? "Attached" : "Detached") \(device) on \(node)")
+            Term.success(
+                "\(attach ? "Attached" : "Detached") USB device \(device.bold) \(attach ? "to" : "from") \(node.bold)"
+            )
         }
     }
 }
 
 struct USBAttach: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "attach", abstract: "Attach a host USB device to a node.")
+    static let configuration = CommandConfiguration(
+        commandName: "attach",
+        abstract: "Attach a host USB device to a node."
+    )
     @OptionGroup var global: GlobalOptions
     @Argument(help: "Node name.") var node: String
     @Argument(help: "<vendorId>:<productId>, e.g. 0403:6001") var device: String
@@ -155,7 +171,10 @@ struct USBAttach: AsyncParsableCommand {
 }
 
 struct USBDetach: AsyncParsableCommand {
-    static let configuration = CommandConfiguration(commandName: "detach", abstract: "Detach a host USB device from a node.")
+    static let configuration = CommandConfiguration(
+        commandName: "detach",
+        abstract: "Detach a host USB device from a node."
+    )
     @OptionGroup var global: GlobalOptions
     @Argument(help: "Node name.") var node: String
     @Argument(help: "<vendorId>:<productId>, e.g. 0403:6001") var device: String
@@ -177,6 +196,10 @@ struct Memory: AsyncParsableCommand {
         }
         let loaded = try global.loadLab()
         let result = try global.control(loaded, ControlRequest(op: "memory", node: node, bytes: bytes.bytes))
-        if global.json { try Output.json(result) } else { Term.success("Memory target for \(node) is \(bytes)") }
+        if global.json {
+            try Output.json(result)
+        } else {
+            Term.success("Memory target of \(node.bold) is \(bytes.description.bold)")
+        }
     }
 }

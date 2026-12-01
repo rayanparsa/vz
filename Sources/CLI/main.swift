@@ -6,7 +6,7 @@
 // runs inside a real app main loop. Swift's async main cannot be used there:
 // it exits the process as soon as AppKit stops its run loop.
 //
-// Every other command runs the usual async entry point on a plain run loop.
+// Every other command runs the same entry point on a plain run loop.
 
 import AppKit
 import Foundation
@@ -15,14 +15,12 @@ if CommandLine.arguments.dropFirst().first == RunLab.configuration.commandName {
     let app = NSApplication.shared
     app.setActivationPolicy(.accessory)
     Task { @MainActor in
-        await RootCommand.main()
-        exit(0)
+        await Entry.run()
     }
     app.run()
 } else {
     Task { @MainActor in
-        await RootCommand.main()
-        exit(0)
+        await Entry.run()
     }
     CFRunLoopRun()
 }

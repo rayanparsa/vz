@@ -35,16 +35,26 @@ public enum StandardImages {
     public static let all: [any ImageMaker] = [
         // Cloud disks
         DebianCloudDisk(
-            version: 13, codename: "trixie", variant: .genericcloud,
-            name: "debian-13", notes: "cloud kernel, no displays", aliases: ["debian"]
+            version: 13,
+            codename: "trixie",
+            variant: .genericcloud,
+            name: "debian-13",
+            notes: "cloud kernel, no displays",
+            aliases: ["debian"]
         ),
         DebianCloudDisk(
-            version: 13, codename: "trixie", variant: .generic,
-            name: "debian-13-generic", notes: "full kernel, displays work"
+            version: 13,
+            codename: "trixie",
+            variant: .generic,
+            name: "debian-13-generic",
+            notes: "full kernel, displays work"
         ),
         DebianCloudDisk(
-            version: 12, codename: "bookworm", variant: .genericcloud,
-            name: "debian-12", notes: "cloud kernel, no displays"
+            version: 12,
+            codename: "bookworm",
+            variant: .genericcloud,
+            name: "debian-12",
+            notes: "cloud kernel, no displays"
         ),
         UbuntuCloudDisk(version: "24.04", codename: "noble"),
         UbuntuCloudDisk(version: "26.04", codename: "resolute", aliases: ["ubuntu"]),

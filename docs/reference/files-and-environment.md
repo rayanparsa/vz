@@ -142,6 +142,8 @@ If neither is found, the commands say the files are missing and suggest `make bu
 |---|---|---|
 | `VZ_HOME` | `~/.vz` | The vz home folder. Absolute paths only. |
 | `VZ_TERMINAL` | `Terminal` | The app `vz node console` opens, for example `iTerm`. |
+| `NO_COLOR` | | Any value turns colors off in human output. |
+| `FORCE_COLOR` | | Any value except `0` turns colors on, even when the output is not a terminal. |
 | `PATH` | | Searched for `qemu-img`. `/opt/homebrew/bin` and `/usr/local/bin` are searched too. |
 
 ## What vz reads on the Mac

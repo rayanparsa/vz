@@ -31,8 +31,9 @@ struct Init: AsyncParsableCommand {
                 try Output.jsonObject(["ok": true, "file": destination.path])
             } else {
                 Term.success(
-                    "Wrote \(global.file)",
-                    next: ["\(Product.name) image pull disk debian-13", "\(Product.name) up"]
+                    "Created \(global.file.bold)",
+                    detail: ["one node, vm1, on a NAT switch with a Debian 13 cloud disk"],
+                    next: ["\(Product.name) image pull debian-13", "\(Product.name) up"]
                 )
             }
             return
@@ -46,10 +47,14 @@ struct Init: AsyncParsableCommand {
         if global.json {
             try Output.jsonObject(["ok": true, "file": destination.path, "files": written])
         } else {
-            Term.success(
-                "Copied example \(example): \(written.count) files",
-                next: ["Read README.md: it lists the images to pull and what to try", "\(Product.name) up"]
+            Term.success("Copied example \(example.bold) " + Output.plural(written.count, "file").dim)
+            Term.printGrid(
+                written.enumerated().map { index, name in
+                    [Term.branch(index, of: written.count), name.dim]
+                },
+                indent: Term.indent + "  "
             )
+            Term.next(["README.md lists the images to pull and what to try".dim, "\(Product.name) up"])
         }
     }
 
@@ -115,7 +120,9 @@ struct Validate: AsyncParsableCommand {
             try Output.json(ValidationReport(file: global.file, lab: lab.name, issues: issues))
         } else {
             Output.issues(issues, file: global.file)
-            if !issues.hasErrors {
+            if issues.hasErrors {
+                Term.error("\(global.file) has \(Output.issueCount(issues))")
+            } else {
                 var summary = [
                     Output.plural(lab.nodes.count, "node"),
                     Output.plural(lab.switches.count, "switch"),
@@ -124,11 +131,13 @@ struct Validate: AsyncParsableCommand {
                 if !lab.storages.isEmpty {
                     summary.append(Output.plural(lab.storages.count, "storage"))
                 }
-                var lines = ["Lab '\(lab.name)' is valid", summary.joined(separator: ", ")]
-                if !issues.warnings.isEmpty {
-                    lines.append(Output.plural(issues.warnings.count, "warning"))
-                }
-                Term.success(lines.joined(separator: "\n"))
+                var title = "\(lab.name.bold) is valid"
+                if !issues.warnings.isEmpty { title += ", with \(Output.issueCount(issues))" }
+                Term.success(
+                    title,
+                    detail: [summary.joined(separator: "  \(Glyph.separator)  ")],
+                    next: ["\(Product.name) up"]
+                )
             }
         }
         if issues.hasErrors {
@@ -170,7 +179,10 @@ struct Up: AsyncParsableCommand {
             arguments.append("--")
             arguments.append(contentsOf: nodes)
         }
-        if !global.json { Term.info("Starting lab '\(loaded.lab.name)'") }
+        if !global.json { Term.header(loaded.lab.name, [Term.displayPath(loaded.file.path, limit: 60)]) }
+        let steps = LiveSteps(enabled: !global.json)
+        Term.gap()
+        steps.start("process", "lab process", detail: "starting")
         let pid: Int32
         do {
             pid = try DetachedProcess.spawn(
@@ -180,12 +192,21 @@ struct Up: AsyncParsableCommand {
                 log: loaded.stateDirectory.logFile.path
             )
         } catch {
+            steps.finishRunning(.failed)
+            steps.end()
             throw global.fail(String(describing: error))
         }
+        // `up` starts every node it names (all of them by default): each gets its timer now.
+        for node in loaded.lab.nodes where nodes.isEmpty || nodes.contains(node.name) {
+            steps.start("node:" + node.name, node.name, detail: "starting".dim)
+        }
+        let log = Term.displayPath(loaded.stateDirectory.logFile.path, limit: 70)
         let deadline = Date().addingTimeInterval(180)
         while Date() < deadline {
             if Self.hasExited(pid) {
-                throw global.fail("lab failed to start\n\(Self.tail(loaded.stateDirectory.logFile))")
+                steps.finishRunning(.failed)
+                steps.end()
+                throw global.fail("the lab failed to start", detail: Self.tail(loaded.stateDirectory.logFile, log))
             }
             let request = ControlRequest(op: "ping")
             if let response = try? ControlChannel.call(
@@ -194,15 +215,14 @@ struct Up: AsyncParsableCommand {
             ),
                 response.ok
             {
+                steps.finish("process", detail: "pid \(pid)".dim)
                 let nodes = response.result?.nodes ?? []
+                for node in nodes { Self.show(node, in: steps) }
                 // A node installing its OS (macOS) counts as started: the install continues in the
                 // lab process and `vz node ls` shows its progress.
-                let ready =
-                    !nodes.isEmpty
-                    && nodes.allSatisfy {
-                        $0.state == "running" || $0.state == "paused" || $0.state.hasPrefix("installing")
-                    }
+                let ready = !nodes.isEmpty && nodes.allSatisfy { Self.isUp($0.state) }
                 if ready {
+                    steps.end()
                     try report(
                         response.result ?? ControlResult(name: loaded.lab.name),
                         pid: pid,
@@ -210,18 +230,48 @@ struct Up: AsyncParsableCommand {
                     )
                     return
                 }
-                if nodes.contains(where: {
-                    $0.state == "stopped" || $0.state == "error" || $0.state == "install failed"
-                }) {
+                if nodes.contains(where: Self.hasFailed) {
                     kill(pid, SIGTERM)
+                    steps.finishRunning(.failed)
+                    steps.end()
                     throw global.fail(
-                        "a node stopped during startup\n\(Self.tail(loaded.stateDirectory.logFile))"
+                        "a node stopped during startup",
+                        detail: Self.tail(loaded.stateDirectory.logFile, log)
                     )
                 }
             }
+            steps.tick()
             try await Task.sleep(nanoseconds: 50_000_000)
         }
-        throw global.fail("timed out waiting for the lab to start. See \(loaded.stateDirectory.logFile.path)")
+        steps.finishRunning(.failed)
+        steps.end()
+        throw global.fail("timed out waiting for the lab to start", detail: ["log: \(log)"])
+    }
+
+    static func isUp(_ state: String) -> Bool {
+        state == "running" || state == "paused" || state.hasPrefix("installing")
+    }
+
+    static func hasFailed(_ node: NodeReport) -> Bool {
+        node.state == "stopped" || node.state == "error" || node.state == "install failed"
+    }
+
+    /// One step per node: a spinner while it starts, ✓ with its state and first address once up.
+    static func show(_ node: NodeReport, in steps: LiveSteps) {
+        let id = "node:" + node.name
+        guard !steps.isFinished(id) else { return }
+        let state = Term.state(node.state)
+        let address = node.interfaces.compactMap(\.ip).first ?? ""
+        let detail = [state.word, address].filter { !$0.isEmpty }.joined(separator: "  ")
+        if isUp(node.state) {
+            steps.start(id, node.name)
+            steps.finish(id, detail: detail)
+        } else if hasFailed(node) {
+            steps.start(id, node.name)
+            steps.finish(id, .failed, detail: detail)
+        } else {
+            steps.start(id, node.name, detail: detail)
+        }
     }
 
     /// True once the child has exited. kill(pid, 0) is not enough: an exited
@@ -241,29 +291,22 @@ struct Up: AsyncParsableCommand {
             try Output.json(enriched)
             return
         }
-        var next = ["\(Product.name) down"]
-        let first = result.nodeNames?.first ?? result.nodes?.first?.name
-        if let first {
+        var next = ["\(Product.name) node ls", "\(Product.name) down"]
+        if let first = result.nodeNames?.first ?? result.nodes?.first?.name {
             next.insert("\(Product.name) node console \(first)", at: 0)
         }
         let count = Output.plural((result.nodes ?? []).count, "node")
-        Term.success(
-            "Lab '\(loadedName(result))' is running (pid \(pid)): \(count) up in \(Output.duration(elapsed))",
-            next: next
-        )
-        let rows = (result.nodes ?? []).map { [$0.name, $0.state] }
-        Term.table(["Node", "State"], rows)
+        Term.gap()
+        Term.line("\(Glyph.dot.green) \("running".green.bold)  \(count) up in \(Output.duration(elapsed))")
+        Term.next(next)
     }
 
-    func loadedName(_ result: ControlResult) -> String {
-        result.name ?? "lab"
-    }
-
-    static func tail(_ url: URL) -> String {
-        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return "(no log)" }
-        let lines = text.split(separator: "\n", omittingEmptySubsequences: false).suffix(40)
-        let body = lines.joined(separator: "\n")
-        return body.isEmpty ? "(no log)" : body
+    /// The end of the lab log, dim, for a failed start.
+    static func tail(_ url: URL, _ shown: String) -> [String] {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return ["no log at \(shown)"] }
+        let lines = text.split(separator: "\n", omittingEmptySubsequences: true).suffix(20).map(String.init)
+        guard !lines.isEmpty else { return ["the log is empty: \(shown)"] }
+        return ["last lines of \(shown):", ""] + lines.map { "│ " + $0 }
     }
 }
 
@@ -302,30 +345,45 @@ extension Down {
         guard LabProcess.running(loaded.stateDirectory) != nil else {
             throw global.fail("lab '\(loaded.lab.name)' is not running")
         }
+        let what = nodes.isEmpty ? loaded.lab.name : nodes.joined(separator: ", ")
+        let how = force ? "powering off" : "shutting down (ACPI, up to \(timeout)s)"
+        let steps = LiveSteps(enabled: !global.json)
+        if !global.json { Term.gap() }
+        steps.start("stop", what, detail: how.dim)
         var result: ControlResult
         do {
-            result = try LabClient.call(
-                loaded,
-                ControlRequest(op: "down", nodes: nodes, force: force, timeout: timeout)
-            )
-            // The whole lab is down once its lab process has exited, not at the reply.
-            if nodes.isEmpty { _ = await waitForExit(loaded.stateDirectory) }
-        } catch {
-            // Stopping the whole lab ends the lab process, which can close the
-            // socket before its reply arrives. That is success if it is gone.
-            guard nodes.isEmpty, await waitForExit(loaded.stateDirectory) else {
-                throw global.fail(String(describing: error))
+            result = try await steps.whileRunning {
+                do {
+                    let reply = try LabClient.call(
+                        loaded,
+                        ControlRequest(op: "down", nodes: nodes, force: force, timeout: timeout)
+                    )
+                    // The whole lab is down once its lab process has exited, not at the reply.
+                    if nodes.isEmpty { _ = await waitForExit(loaded.stateDirectory) }
+                    return reply
+                } catch {
+                    // Stopping the whole lab ends the lab process, which can close the
+                    // socket before its reply arrives. That is success if it is gone.
+                    guard nodes.isEmpty, await waitForExit(loaded.stateDirectory) else { throw error }
+                    return ControlResult(name: loaded.lab.name)
+                }
             }
-            result = ControlResult(name: loaded.lab.name)
+        } catch {
+            steps.finish("stop", .failed)
+            steps.end()
+            throw global.fail(String(describing: error))
         }
+        steps.finish("stop", detail: (force ? "powered off" : "stopped").green)
+        steps.end()
         let elapsed = ContinuousClock.now - started
         if global.json {
             result.seconds = Output.seconds(elapsed)
             try Output.json(result)
         } else if nodes.isEmpty {
-            Term.success("Lab '\(loaded.lab.name)' stopped in \(Output.duration(elapsed))")
+            Term.next(["\(Product.name) up"])
         } else {
-            Term.success("Stopped \(nodes.joined(separator: ", ")) in \(Output.duration(elapsed))")
+            // A stopped node starts again with node restart; up refuses while the lab runs.
+            Term.next(["\(Product.name) node restart \(nodes.joined(separator: " "))", "\(Product.name) node ls"])
         }
     }
 
@@ -346,20 +404,34 @@ struct Restart: AsyncParsableCommand {
 
     func run() async throws {
         let loaded = try global.loadLab()
-        let result = try global.control(loaded, ControlRequest(op: "restart", nodes: nodes))
         if global.json {
-            try Output.json(result)
+            try Output.json(try global.control(loaded, ControlRequest(op: "restart", nodes: nodes)))
             return
         }
-        Term.success("Restarted \(nodes.joined(separator: ", "))")
-        try await Self.warnAboutDroppedReservations(global, loaded, nodes: nodes)
+        let steps = LiveSteps()
+        Term.gap()
+        steps.start("restart", nodes.joined(separator: ", "), detail: "restarting".dim)
+        do {
+            _ = try await steps.whileRunning { try LabClient.call(loaded, ControlRequest(op: "restart", nodes: nodes)) }
+        } catch {
+            steps.finish("restart", .failed)
+            steps.end()
+            throw global.fail(String(describing: error))
+        }
+        steps.finish("restart", detail: "restarted".green)
+        try await Self.warnAboutDroppedReservations(global, loaded, nodes: nodes, steps: steps)
+        steps.end()
     }
 
     /// macOS can drop a switch's DHCP reservations from /etc/bootptab a few seconds
     /// after a VM's network interface restarts, when another NAT lab runs (issue #1).
     /// Says so now, instead of letting the guest quietly take a pool address.
-    static func warnAboutDroppedReservations(_ global: GlobalOptions, _ loaded: LoadedLab, nodes: [String]) async throws
-    {
+    static func warnAboutDroppedReservations(
+        _ global: GlobalOptions,
+        _ loaded: LoadedLab,
+        nodes: [String],
+        steps: LiveSteps
+    ) async throws {
         let reserved = loaded.lab.nodes.filter { nodes.contains($0.name) }.contains { node in
             node.interfaces.contains { interface in
                 guard case .switch(let name) = interface.attach else { return false }
@@ -367,17 +439,27 @@ struct Restart: AsyncParsableCommand {
             }
         }
         guard reserved else { return }
-        try await Task.sleep(for: .seconds(4))
-        guard let status = try? LabClient.call(loaded, ControlRequest(op: "status", nodes: nodes)) else { return }
+        steps.start("dhcp", "dhcp", detail: "checking the address reservations".dim)
+        try await steps.whileRunning { try await Task.sleep(for: .seconds(4)) }
+        guard let status = try? LabClient.call(loaded, ControlRequest(op: "status", nodes: nodes)) else {
+            steps.finish("dhcp", .warning, detail: "could not ask the lab process")
+            return
+        }
         let dropped = (status.nodes ?? []).flatMap { node in
             node.interfaces.filter { $0.reservedIP != nil && $0.reservationActive == false }
                 .map { "\(node.name)/\($0.name) \($0.reservedIP ?? "")" }
         }
-        guard !dropped.isEmpty else { return }
+        guard !dropped.isEmpty else {
+            steps.finish("dhcp", detail: "reservations kept".green)
+            return
+        }
+        steps.finish("dhcp", .warning, detail: "reservation dropped: \(dropped.joined(separator: ", "))".yellow)
+        steps.end()
         Term.warning(
             "macOS's DHCP server dropped the reservation of \(dropped.joined(separator: ", ")) after the restart.",
-            takeaway:
+            detail: [
                 "The guest will get a pool address. Run \(Product.name) down and \(Product.name) up to restore it."
+            ]
         )
     }
 }
@@ -390,7 +472,14 @@ struct Pause: AsyncParsableCommand {
     func run() async throws {
         let loaded = try global.loadLab()
         let result = try global.control(loaded, ControlRequest(op: "pause", nodes: nodes))
-        if global.json { try Output.json(result) } else { Term.success("Paused \(nodes.joined(separator: ", "))") }
+        if global.json {
+            try Output.json(result)
+        } else {
+            Term.success(
+                "Paused \(nodes.joined(separator: ", ").bold)",
+                next: ["\(Product.name) node resume \(nodes.joined(separator: " "))"]
+            )
+        }
     }
 }
 
@@ -402,7 +491,11 @@ struct Resume: AsyncParsableCommand {
     func run() async throws {
         let loaded = try global.loadLab()
         let result = try global.control(loaded, ControlRequest(op: "resume", nodes: nodes))
-        if global.json { try Output.json(result) } else { Term.success("Resumed \(nodes.joined(separator: ", "))") }
+        if global.json {
+            try Output.json(result)
+        } else {
+            Term.success("Resumed \(nodes.joined(separator: ", ").bold)")
+        }
     }
 }
 
@@ -439,12 +532,19 @@ struct Reset: AsyncParsableCommand {
         if global.json {
             try Output.jsonObject(["ok": true, "removed": removed])
         } else if removed.isEmpty {
-            Term.info("Nothing to reset")
+            Term.info("Nothing to reset: \(nodes.joined(separator: ", ")) already start fresh")
         } else {
             let names = removed.map { URL(fileURLWithPath: $0).lastPathComponent }
-            let count = "\(removed.count) \(removed.count == 1 ? "file" : "files")"
-            let lines = ["Reset \(nodes.joined(separator: ", "))", count] + names
-            Term.success(lines.joined(separator: "\n"))
+            Term.success(
+                "Reset \(nodes.joined(separator: ", ").bold) " + "\(Output.plural(removed.count, "file")) deleted".dim
+            )
+            Term.printGrid(
+                names.enumerated().map { index, name in
+                    [Term.branch(index, of: names.count), name.dim]
+                },
+                indent: Term.indent + "  "
+            )
+            Term.next(["\(Product.name) up"])
         }
     }
 }
@@ -456,7 +556,10 @@ struct Destroy: AsyncParsableCommand {
 
     func run() async throws {
         let loaded = try global.loadLab()
-        try global.confirm("Delete the state directory \(loaded.stateDirectory.root.path)?", yes: yes)
+        try global.confirm(
+            "Delete lab '\(loaded.lab.name)' and its state in \(Term.displayPath(loaded.stateDirectory.root.path))?",
+            yes: yes
+        )
         if LabProcess.running(loaded.stateDirectory) != nil {
             _ = try? LabClient.call(loaded, ControlRequest(op: "down", force: true, timeout: 20))
             let deadline = Date().addingTimeInterval(30)
@@ -475,7 +578,11 @@ struct Destroy: AsyncParsableCommand {
         if global.json {
             try Output.jsonObject(["ok": true, "removed": loaded.stateDirectory.root.path])
         } else {
-            Term.success("Deleted \(loaded.stateDirectory.root.path)")
+            Term.success(
+                "Destroyed \(loaded.lab.name.bold)",
+                detail: ["deleted \(Term.displayPath(loaded.stateDirectory.root.path, limit: 70))"],
+                next: ["\(Product.name) up"]
+            )
         }
     }
 }

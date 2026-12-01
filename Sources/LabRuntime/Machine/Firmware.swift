@@ -30,7 +30,8 @@ public struct GenericArmPlatform: MachinePart {
     }
 
     static func machineIdentifier(at url: URL) throws -> VZGenericMachineIdentifier {
-        if let data = try? Data(contentsOf: url), let identifier = VZGenericMachineIdentifier(dataRepresentation: data) {
+        if let data = try? Data(contentsOf: url), let identifier = VZGenericMachineIdentifier(dataRepresentation: data)
+        {
             return identifier
         }
         let identifier = VZGenericMachineIdentifier()

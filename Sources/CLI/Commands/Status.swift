@@ -25,17 +25,28 @@ struct List: AsyncParsableCommand {
             return
         }
         if listings.isEmpty {
-            Term.info(running ? "No running labs" : "No labs. Start one with \(Product.name) up")
+            if running {
+                Term.info("No running labs", next: ["\(Product.name) up"])
+            } else {
+                Term.info("No labs yet", next: ["\(Product.name) init --example 14", "\(Product.name) up"])
+            }
             return
         }
+        Term.gap()
+        // Lab lines share their columns, so names, states and files line up down the list.
+        let heads = Term.grid(listings.map(\.headline))
+        var lines: [String] = []
         for (index, lab) in listings.enumerated() {
-            if index > 0 { Term.line("") }
-            Term.line(lab.headline)
-            for line in lab.nodeLines { Term.line("  " + line) }
+            lines.append(heads[index])
+            lines += lab.nodeLines
         }
+        Screen.print(lines.joined(separator: "\n"))
         let up = listings.filter { $0.state == "running" }.count
-        Term.line("")
-        Term.line("\(Output.plural(listings.count, "lab")): \(up) running, \(listings.count - up) stopped")
+        let down = listings.count - up
+        Term.summary(
+            [Output.plural(listings.count, "lab")] + (up > 0 ? ["\(up) running"] : [])
+                + (down > 0 ? ["\(down) stopped"] : [])
+        )
     }
 }
 
@@ -102,27 +113,33 @@ struct LabListing: Encodable {
         return loaded.lab.nodes.map { NodeLine(name: $0.name, state: nil, addresses: []) }
     }
 
-    var headline: String {
-        var parts = [name, state]
-        if let pid { parts.append("pid \(pid)") }
-        parts.append(file.map { Term.displayPath($0, limit: 70) } ?? Term.displayPath(stateDirectory, limit: 70))
-        return parts.joined(separator: "  ")
+    /// Cells of the lab line: dot, name, state, pid, file.
+    var headline: [String] {
+        let shown = Term.state(state)
+        return [
+            shown.dot + " " + (state == "running" ? name.bold : name),
+            shown.word,
+            pid.map { "pid \($0)".dim } ?? "",
+            (file.map { Term.displayPath($0, limit: 70) } ?? Term.displayPath(stateDirectory, limit: 70)).dim,
+        ]
     }
 
+    /// The nodes as a tree under the lab line.
     var nodeLines: [String] {
-        if let note { return [note] }
-        if nodes.isEmpty { return ["no nodes"] }
-        let width = nodes.map(\.name.count).max() ?? 0
+        let indent = Term.indent + "  "
+        if let note { return [indent + Glyph.last.dim + " " + note.dim] }
+        if nodes.isEmpty { return [indent + Glyph.last.dim + " " + "no nodes".dim] }
         if state == "stopped" {
-            return [nodes.map(\.name).joined(separator: ", ")]
+            return [indent + Glyph.last.dim + " " + nodes.map(\.name).joined(separator: ", ").dim]
         }
-        let stateWidth = nodes.compactMap(\.state?.count).max() ?? 0
-        return nodes.map { node in
-            let name = node.name.padding(toLength: width, withPad: " ", startingAt: 0)
-            let status = (node.state ?? "").padding(toLength: stateWidth, withPad: " ", startingAt: 0)
-            return "\(name)  \(status)  \(node.addresses.joined(separator: ", "))"
-                .trimmingCharacters(in: .whitespaces)
+        let rows = nodes.enumerated().map { index, node in
+            let shown = Term.state(node.state ?? "")
+            return [
+                Term.branch(index, of: nodes.count) + " " + node.name, shown.dot + " " + shown.word,
+                node.addresses.joined(separator: ", "),
+            ]
         }
+        return Term.grid(rows, indent: indent)
     }
 }
 
@@ -144,26 +161,58 @@ struct Status: AsyncParsableCommand {
         }
         let listed = result.nodes ?? []
         if listed.isEmpty {
-            Term.info("No nodes")
+            Term.info("No nodes running", next: ["\(Product.name) up"])
             return
         }
+        render(listed, lab: result.name ?? loaded.lab.name)
+    }
+
+    /// A tree: one line per node, its NICs under it. Columns line up across all nodes.
+    ///
+    ///     ● r1   running   2 cpus  2GiB
+    ///       ├─ eth0   switch/lan   ▲ up    10.114.0.11   52:54:00:14:01:00
+    ///       └─ eth1   link/r1-r2   ▼ down                52:54:00:14:01:01
+    func render(_ listed: [NodeReport], lab: String) {
         var notes: [String] = []
-        for node in listed {
-            Term.section("\(node.name)  \(node.state)  \(node.cpus) cpus  \(node.memory)")
-            if node.interfaces.isEmpty { continue }
-            var rows: [[String]] = []
-            for interface in node.interfaces {
-                notes.append(contentsOf: Self.notes(node.name, interface))
-                rows.append([
-                    interface.name,
-                    interface.mac,
-                    interface.attach ?? "",
-                    interface.connected ? "up" : "down",
-                    interface.ip ?? "",
-                ])
+        let counts = Dictionary(grouping: listed, by: \.state).map { state, nodes in
+            "\(nodes.count) \(state)"
+        }.sorted()
+        Term.header(lab, [Output.plural(listed.count, "node")] + counts)
+        Term.gap()
+
+        let nodeRows = Term.grid(
+            listed.map { node in
+                let shown = Term.state(node.state)
+                return [
+                    shown.dot + " " + node.name.bold, shown.word, Output.plural(node.cpus, "cpu").dim, node.memory.dim,
+                ]
             }
-            Term.table(["NIC", "MAC", "Attach", "Plug", "Address"], rows)
+        )
+        var nicRows: [[String]] = []
+        var owners: [Int] = []
+        for (index, node) in listed.enumerated() {
+            for (position, interface) in node.interfaces.enumerated() {
+                let warnings = Self.notes(node.name, interface)
+                notes.append(contentsOf: warnings)
+                var address = interface.ip ?? ""
+                if !warnings.isEmpty { address = (address + " " + Glyph.warn).yellow }
+                nicRows.append([
+                    Term.branch(position, of: node.interfaces.count) + " " + interface.name,
+                    (interface.attach ?? "unattached").dim,
+                    Term.plug(interface.connected),
+                    address,
+                    interface.mac.dim,
+                ])
+                owners.append(index)
+            }
         }
+        let nicLines = Term.grid(nicRows, indent: Term.indent + "  ")
+        var lines: [String] = []
+        for (index, row) in nodeRows.enumerated() {
+            lines.append(row)
+            lines += zip(owners, nicLines).filter { $0.0 == index }.map(\.1)
+        }
+        Screen.print(lines.joined(separator: "\n"))
         Term.warnings(notes)
     }
 }
@@ -209,60 +258,74 @@ struct Topology: AsyncParsableCommand {
         if global.json {
             try Output.json(report)
         } else {
-            render(report)
+            render(report, lab: loaded.lab.name)
         }
     }
 
-    private func render(_ report: TopologyReport) {
-        Term.section("Switches")
+    /// Switches with their ports as a tree, then links and free NICs:
+    ///
+    ///     switches
+    ///       lan   nat   10.30.0.0/24
+    ///         ├─ vm1/eth0   52:54:00:30:01:00
+    ///         └─ vm2/eth0   52:54:00:30:02:00
+    ///     links
+    ///       r1-r2   r1/to-r2 ↔ r2/to-r1
+    private func render(_ report: TopologyReport, lab: String) {
+        Term.header(
+            lab,
+            [
+                Output.plural(report.switches.count, "switch"), Output.plural(report.links.count, "link"),
+            ]
+        )
+        let indent = Term.indent + "  "
+        func mtu(_ value: Int) -> String { value == 1500 ? "" : "mtu \(value)".yellow }
+        func port(_ member: TopologyReport.Member) -> String {
+            member.node.bold + "/".dim + member.interface
+        }
+
+        Term.section("switches")
         if report.switches.isEmpty {
-            Term.line("none")
+            Screen.print(indent + "none".dim)
         } else {
-            let showIPv6 = report.switches.contains { $0.ipv6Prefix != nil }
-            var headers = ["Name", "Mode", "MTU", "IPv4"]
-            if showIPv6 { headers.append("IPv6") }
-            Term.table(
-                headers,
+            let heads = Term.grid(
                 report.switches.map { item in
-                    var row = [item.name, item.mode, String(item.mtu), item.ipv4Subnet ?? ""]
-                    if showIPv6 { row.append(item.ipv6Prefix ?? "") }
-                    return row
-                }
+                    [item.name.cyan, item.mode, item.ipv4Subnet ?? "", item.ipv6Prefix ?? "", mtu(item.mtu)]
+                },
+                indent: indent
             )
+            var lines: [String] = []
+            for (index, item) in report.switches.enumerated() {
+                lines.append(heads[index])
+                if item.members.isEmpty {
+                    lines.append(indent + "  " + Glyph.last.dim + " " + "nothing plugged in".dim)
+                    continue
+                }
+                lines += Term.grid(
+                    item.members.enumerated().map { position, member in
+                        [Term.branch(position, of: item.members.count) + " " + port(member), member.mac.dim]
+                    },
+                    indent: indent + "  "
+                )
+            }
+            Screen.print(lines.joined(separator: "\n"))
         }
 
-        Term.section("Links")
+        Term.section("links")
         if report.links.isEmpty {
-            Term.line("none")
+            Screen.print(indent + "none".dim)
         } else {
-            Term.table(
-                ["Name", "MTU", "Ends"],
+            Term.printGrid(
                 report.links.map { item in
-                    let ends = item.ends.map { "\($0.node)/\($0.interface)" }.joined(separator: ", ")
-                    return [item.name, String(item.mtu), ends]
-                }
+                    let ends = item.ends.map(port).joined(separator: " \(Glyph.both.dim) ")
+                    return [item.name.cyan, ends, mtu(item.mtu)]
+                },
+                indent: indent
             )
         }
 
-        var ports: [[String]] = []
-        for item in report.switches {
-            for member in item.members {
-                ports.append(["switch/\(item.name)", member.node, member.interface, member.mac])
-            }
-        }
-        for item in report.links {
-            for member in item.ends {
-                ports.append(["link/\(item.name)", member.node, member.interface, member.mac])
-            }
-        }
-        for member in report.free {
-            ports.append(["free", member.node, member.interface, member.mac])
-        }
-        Term.section("Ports")
-        if ports.isEmpty {
-            Term.line("none")
-        } else {
-            Term.table(["Attach", "Node", "NIC", "MAC"], ports)
+        if !report.free.isEmpty {
+            Term.section("not attached")
+            Term.printGrid(report.free.map { [port($0), $0.mac.dim] }, indent: indent)
         }
     }
 }

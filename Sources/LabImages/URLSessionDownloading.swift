@@ -22,7 +22,9 @@ public struct URLSessionDownloading: Downloading {
         return String(decoding: data, as: UTF8.self)
     }
 
-    public func file(_ url: URL, to destination: URL, progress: @escaping @Sendable (Int64, Int64?) -> Void) async throws {
+    public func file(_ url: URL, to destination: URL, progress: @escaping @Sendable (Int64, Int64?) -> Void)
+        async throws
+    {
         try await FileDownloader.download(url, to: destination, progress: progress)
     }
 

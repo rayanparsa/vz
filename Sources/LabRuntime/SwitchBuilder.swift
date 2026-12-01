@@ -72,14 +72,21 @@ enum SwitchBuilder {
         let what = "port forwarding \(rule.hostPort) -> \(rule.address):\(rule.guestPort) on switch '\(switchName)'"
         switch rule.resolvedFamily {
         case .ipv4:
-            guard let ip = IPv4Address(parsing: rule.address) else { throw RuntimeError.io("invalid address in \(what)") }
+            guard let ip = IPv4Address(parsing: rule.address) else {
+                throw RuntimeError.io("invalid address in \(what)")
+            }
             var address = in_addr(s_addr: ip.value.bigEndian)
             // Parameter order is guest port, then host port. The header comment lists
             // them the other way round; the signature is what the call uses.
             // Both ports are host byte order.
             try check(
                 vmnet_network_configuration_add_port_forwarding_rule(
-                    config, proto, sa_family_t(AF_INET), UInt16(rule.guestPort), UInt16(rule.hostPort), &address
+                    config,
+                    proto,
+                    sa_family_t(AF_INET),
+                    UInt16(rule.guestPort),
+                    UInt16(rule.hostPort),
+                    &address
                 ),
                 what
             )
@@ -90,7 +97,12 @@ enum SwitchBuilder {
             }
             try check(
                 vmnet_network_configuration_add_port_forwarding_rule(
-                    config, proto, sa_family_t(AF_INET6), UInt16(rule.guestPort), UInt16(rule.hostPort), &address
+                    config,
+                    proto,
+                    sa_family_t(AF_INET6),
+                    UInt16(rule.guestPort),
+                    UInt16(rule.hostPort),
+                    &address
                 ),
                 what
             )

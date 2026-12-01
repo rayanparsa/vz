@@ -41,6 +41,7 @@ public struct MacOSImage: ImageMaker {
 
         events(.preparing("Asking Apple for the newest macOS this Mac can run"))
         let latest = try await MacRestoreImages.latestSupported()
+        events(.source(latest.url))
         let size = try await fetcher.network.size(latest.url) ?? Self.typicalSize
         let free =
             try folder.resourceValues(forKeys: [.volumeAvailableCapacityForImportantUsageKey])

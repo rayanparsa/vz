@@ -19,7 +19,12 @@ import Testing
     ///   0 standard data            1 unallocated
     ///   2 zero flag (stale offset)  3 compressed, not sector aligned
     ///   4 allocated but all zeros  5 standard data, partial (100 bytes)
-    static func makeImage(version: UInt32 = 3, incompatible: UInt64 = 0, compressionType: UInt8? = nil, backing: Bool = false)
+    static func makeImage(
+        version: UInt32 = 3,
+        incompatible: UInt64 = 0,
+        compressionType: UInt8? = nil,
+        backing: Bool = false
+    )
         -> (image: Data, raw: Data)
     {
         let size = clusterSize
@@ -92,9 +97,12 @@ import Testing
         var out = [UInt8](repeating: 0, count: data.count * 2)
         let count = data.withUnsafeBytes { input in
             compression_encode_buffer(
-                &out, out.count,
-                input.bindMemory(to: UInt8.self).baseAddress!, data.count,
-                nil, COMPRESSION_ZLIB
+                &out,
+                out.count,
+                input.bindMemory(to: UInt8.self).baseAddress!,
+                data.count,
+                nil,
+                COMPRESSION_ZLIB
             )
         }
         precondition(count > 0)
@@ -140,9 +148,12 @@ import Testing
         let size = encoded.withUnsafeMutableBytes { out in
             expected.withUnsafeBytes { input in
                 compression_encode_buffer(
-                    out.bindMemory(to: UInt8.self).baseAddress!, capacity,
-                    input.bindMemory(to: UInt8.self).baseAddress!, expected.count,
-                    nil, COMPRESSION_LZMA
+                    out.bindMemory(to: UInt8.self).baseAddress!,
+                    capacity,
+                    input.bindMemory(to: UInt8.self).baseAddress!,
+                    expected.count,
+                    nil,
+                    COMPRESSION_LZMA
                 )
             }
         }
@@ -159,7 +170,8 @@ import Testing
         #expect(try Data(contentsOf: destination) == expected)
         #expect(last == UInt64(expected.count))
         // Zero blocks are holes: three 64 KiB blocks of data, not 32 MiB.
-        let allocated = try destination.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize ?? 0
+        let allocated =
+            try destination.resourceValues(forKeys: [.totalFileAllocatedSizeKey]).totalFileAllocatedSize ?? 0
         #expect(allocated < 4 << 20)
 
         try Data("not xz".utf8).write(to: source)
@@ -178,7 +190,10 @@ import Testing
 
     @Test func refusesWhatItCannotConvert() throws {
         let cases: [(Data, QCOW2.Failure)] = [
-            (Self.makeImage(backing: true).image, .unsupported("it has a backing file; convert the full chain with qemu-img first")),
+            (
+                Self.makeImage(backing: true).image,
+                .unsupported("it has a backing file; convert the full chain with qemu-img first")
+            ),
             (Self.makeImage(incompatible: 1 << 3, compressionType: 1).image, .unsupported("zstd compression")),
             (Self.makeImage(incompatible: 1 << 1).image, .corrupt("the image is marked corrupt")),
             (Self.makeImage(incompatible: 1 << 4).image, .unsupported("extended L2 entries")),
@@ -204,4 +219,3 @@ import Testing
         }
     }
 }
-

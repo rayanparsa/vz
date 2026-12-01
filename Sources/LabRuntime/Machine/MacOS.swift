@@ -144,7 +144,8 @@ public struct MacOSInstall: InstallStep {
         guard node.cpus >= info.minimumCPUs, node.memory.bytes >= info.minimumMemory else {
             throw RuntimeError.configuration(
                 node: node.name,
-                message: "macOS \(info.version) needs at least \(info.minimumCPUs) cpus and \(ByteSize(bytes: info.minimumMemory)) of memory"
+                message:
+                    "macOS \(info.version) needs at least \(info.minimumCPUs) cpus and \(ByteSize(bytes: info.minimumMemory)) of memory"
             )
         }
         guard let model = VZMacHardwareModel(dataRepresentation: info.hardwareModel) else {
@@ -159,7 +160,10 @@ public struct MacOSInstall: InstallStep {
             try info.hardwareModel.write(to: state.macHardwareModel)
             try? FileManager.default.removeItem(at: state.macInstalled)
         } catch {
-            throw RuntimeError.configuration(node: node.name, message: "cannot prepare macOS: \(error.localizedDescription)")
+            throw RuntimeError.configuration(
+                node: node.name,
+                message: "cannot prepare macOS: \(error.localizedDescription)"
+            )
         }
     }
 
@@ -227,7 +231,9 @@ public enum MacRestoreImages {
         do {
             image = try await VZMacOSRestoreImage.latestSupported
         } catch {
-            throw RuntimeError.host("cannot ask Apple for the latest macOS restore image: \(error.localizedDescription)")
+            throw RuntimeError.host(
+                "cannot ask Apple for the latest macOS restore image: \(error.localizedDescription)"
+            )
         }
         return try info(image, source: "Apple's catalog")
     }
@@ -241,14 +247,18 @@ public enum MacRestoreImages {
         do {
             image = try await VZMacOSRestoreImage.image(from: file)
         } catch {
-            throw RuntimeError.io("\(file.lastPathComponent) is not a macOS restore image: \(error.localizedDescription)")
+            throw RuntimeError.io(
+                "\(file.lastPathComponent) is not a macOS restore image: \(error.localizedDescription)"
+            )
         }
         return try info(image, source: file.lastPathComponent)
     }
 
     private static func info(_ image: VZMacOSRestoreImage, source: String) throws -> Info {
         let v = image.operatingSystemVersion
-        let version = v.patchVersion == 0 ? "\(v.majorVersion).\(v.minorVersion)" : "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+        let version =
+            v.patchVersion == 0
+            ? "\(v.majorVersion).\(v.minorVersion)" : "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
         guard image.isSupported, let requirements = image.mostFeaturefulSupportedConfiguration,
             requirements.hardwareModel.isSupported
         else {

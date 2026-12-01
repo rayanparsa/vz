@@ -1,33 +1,6 @@
 {
-  "originHash" : "4f9f12484425ef516a38f7c5f21cbf92a995c0c2f3ef44736091394a5a0344d1",
+  "originHash" : "cc8eb5a6743fa680c7dc4c3a439f2ecbf22d90417e5ac6204a9084c8919a8825",
   "pins" : [
-    {
-      "identity" : "noora",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/tuist/Noora",
-      "state" : {
-        "revision" : "4a418854cc5e91040aa7d3f8123bcd7d2f165ffb",
-        "version" : "0.57.8"
-      }
-    },
-    {
-      "identity" : "path",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/tuist/path",
-      "state" : {
-        "revision" : "7c74ac435e03a927c3a73134c48b61e60221abcb",
-        "version" : "0.3.8"
-      }
-    },
-    {
-      "identity" : "rainbow",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/onevcat/Rainbow",
-      "state" : {
-        "revision" : "711ca908ca19d16e577d575c8d0a48151a16bb1b",
-        "version" : "4.2.2"
-      }
-    },
     {
       "identity" : "swift-argument-parser",
       "kind" : "remoteSourceControl",
@@ -35,15 +8,6 @@
       "state" : {
         "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
         "version" : "1.8.2"
-      }
-    },
-    {
-      "identity" : "swift-log",
-      "kind" : "remoteSourceControl",
-      "location" : "https://github.com/apple/swift-log",
-      "state" : {
-        "revision" : "34b131f794c303b62c38d19263bcf146e538da75",
-        "version" : "1.17.1"
       }
     },
     {

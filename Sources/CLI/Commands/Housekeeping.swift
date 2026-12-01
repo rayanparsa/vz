@@ -23,9 +23,7 @@ struct MachineWideOptions: ParsableArguments {
     func confirm(_ prompt: String, yes: Bool) throws {
         if yes { return }
         guard isatty(STDIN_FILENO) == 1 else { throw fail("pass --yes to confirm") }
-        FileHandle.standardError.write(Data("\(prompt) [y/N] ".utf8))
-        let answer = readLine()?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-        guard answer == "y" || answer == "yes" else { throw fail("aborted") }
+        guard Term.ask(prompt) else { throw fail("aborted, nothing changed") }
     }
 }
 
@@ -48,17 +46,36 @@ struct Shutdown: AsyncParsableCommand {
             }
             return
         }
-        if !global.json { Term.info("Stopping \(Output.plural(labs.count, "lab"))") }
+        let steps = LiveSteps(enabled: !global.json)
+        if !global.json {
+            Term.header(
+                "Stopping \(Output.plural(labs.count, "lab"))",
+                [force ? "power off" : "ACPI, up to \(timeout)s each"]
+            )
+            Term.gap()
+        }
+        for lab in labs { steps.add(lab.state, lab.name, detail: Term.displayPath(lab.file ?? lab.state).dim) }
         var results: [ShutdownResult] = []
         for lab in labs {
-            results.append(await Self.stop(lab, force: force, timeout: timeout))
+            steps.start(lab.state)
+            let force = force
+            let timeout = timeout
+            let result =
+                (try? await steps.whileRunning { await Self.stop(lab, force: force, timeout: timeout) })
+                ?? ShutdownResult(name: lab.name, file: lab.file ?? lab.state, stopped: false, result: "unknown")
+            if result.stopped {
+                steps.finish(lab.state, detail: "stopped".green)
+            } else {
+                steps.finish(lab.state, .failed, detail: result.result.red)
+            }
+            results.append(result)
         }
+        steps.end()
         if global.json {
             try Output.json(results)
-        } else {
-            Term.table(["Name", "Result", "File"], results.map { [$0.name, $0.result, Term.displayPath($0.file)] })
         }
         if results.contains(where: { !$0.stopped }) {
+            if !global.json { Term.next(["\(Product.name) shutdown --force"]) }
             throw ExitCode.failure
         }
     }
@@ -83,7 +100,6 @@ struct Shutdown: AsyncParsableCommand {
             file: lab.file ?? lab.state,
             stopped: false,
             result: "still running (pid \(lab.pid ?? 0))" + (problem.map { ": \($0)" } ?? "")
-                + ". Try \(Product.name) shutdown --force"
         )
     }
 }
@@ -167,17 +183,19 @@ struct Clean: AsyncParsableCommand {
                 try FileManager.default.removeItem(at: url)
                 removed.append(url.path)
             } catch {
-                Term.warning("Could not delete \(url.path): \(error.localizedDescription)")
+                Term.warning("Could not delete \(DataHome.tildePath(url))", detail: [error.localizedDescription])
             }
         }
         if global.json {
             try Output.jsonObject(["ok": removed.count == doomed.count, "removed": removed])
         } else {
-            var lines = ["Deleted \(Output.plural(removed.count, "item")), \(Self.gigabytes(total)) freed"]
+            var detail = [
+                "deleted \(Output.plural(removed.count, "item")) from " + chosen.sorted().joined(separator: ", ")
+            ]
             if let kept = report.first(where: { $0.name == "state" })?.kept, chosen.contains("state"), !kept.isEmpty {
-                lines.append("Kept the state of \(Output.plural(kept.count, "running lab"))")
+                detail.append("kept the state of \(Output.plural(kept.count, "running lab"))")
             }
-            Term.success(lines.joined(separator: "\n"))
+            Term.success("Freed \(Self.gigabytes(total).bold)", detail: detail)
         }
     }
 
@@ -204,20 +222,26 @@ struct Clean: AsyncParsableCommand {
             )
             return
         }
-        Term.table(
-            ["What", "Folder", "Items", "Size", "Flag"],
-            report.map { target in
-                let size = target.items.reduce(0) { $0 + Self.size(of: $1) }
-                var items = "\(target.items.count)"
-                if !target.kept.isEmpty { items += " (+\(target.kept.count) running, kept)" }
-                return [
-                    target.name, DataHome.tildePath(target.folder), items, Self.gigabytes(size), "--\(target.name)",
-                ]
-            }
+        Term.header("Disk use", [DataHome.tildePath(DataHome.root)])
+        Term.gap()
+        var rows = [["", "folder", "items", "size", "delete with"].map(\.dim)]
+        var sum: Int64 = 0
+        for target in report {
+            let size = target.items.reduce(0) { $0 + Self.size(of: $1) }
+            sum += size
+            var items = "\(target.items.count)"
+            if !target.kept.isEmpty { items += " +\(target.kept.count) running".dim }
+            rows.append([
+                target.name.bold, DataHome.tildePath(target.folder).dim, items, Self.gigabytes(size),
+                "--\(target.name)".cyan,
+            ])
+        }
+        rows.append(["total".dim, "", "", Self.gigabytes(sum).bold, "--all".cyan])
+        Term.printGrid(rows, align: [.left, .left, .right, .right, .left])
+        Term.summary(
+            ["nothing deleted"] + (running > 0 ? ["\(Output.plural(running, "running lab")) never touched"] : [])
         )
-        Term.line(
-            "Nothing deleted. Pick what to delete with the flags above, or --all.\(running > 0 ? " \(Output.plural(running, "lab")) running." : "")"
-        )
+        Term.next(["\(Product.name) clean --cache", "\(Product.name) clean --all"])
     }
 
     /// The entries of a folder, without hidden files.
