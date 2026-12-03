@@ -29,6 +29,7 @@ except through the first-boot data (`init`) the user provides.
 | `examples/`                 | 32 example labs; each is a folder with `lab.yaml`, `README.md` and `init/`                           |
 | `Tests/`                    | swift-testing suites per target; YAML fixtures in `Tests/LabCoreTests/Fixtures/`                  |
 | `scripts/`                  | `sign.sh` (ad-hoc sign with the entitlement), `check-examples.sh` (schema check), `schema-doc.py` (writes docs/reference/schema.md) |
+| `site/`                     | The website: VitePress, built from `docs/` and `examples/`. `npm run dev` in `site/` serves it locally |
 | `docs/`                     | User, reference, architecture and contributor documentation                                          |
 
 `Sources/CLI/Resources/` contains symlinks to `schema/27.json` and `examples/`.
