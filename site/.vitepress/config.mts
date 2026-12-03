@@ -83,6 +83,19 @@ export default withMermaid(
         alias: [{ find: /^vue($|\/.*)/, replacement: path.resolve(__dirname, '../node_modules/vue') + '$1' }],
       },
     },
+    // Page views, counted by GoatCounter: no cookies, no personal data.
+    head: [
+      [
+        'script',
+        {
+          async: '',
+          src: 'https://gc.zgo.at/count.v4.js',
+          integrity: 'sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+',
+          crossorigin: 'anonymous',
+          'data-goatcounter': 'https://rayanparsa-vz.goatcounter.com/count',
+        },
+      ],
+    ],
     cleanUrls: true,
     lastUpdated: true,
     markdown: {
