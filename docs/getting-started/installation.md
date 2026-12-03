@@ -25,58 +25,27 @@ Optional:
 
 ### Release tarball
 
-1. Download `vz-darwin-arm64.tar.gz` and `checksums.txt` from the
-   [latest release](https://github.com/rayanparsa/vz/releases/latest) into a temporary folder.
-   These links always point at the newest release:
-
-   ```bash
-   tmp="$(mktemp -d)"
-   curl -fL --output-dir "$tmp" -O https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz
-   curl -fL --output-dir "$tmp" -O https://github.com/rayanparsa/vz/releases/latest/download/checksums.txt
-   ```
-
-   For one version, use `https://github.com/rayanparsa/vz/releases/download/<tag>/<file>`,
-   for example `.../download/v1.0.0/vz-darwin-arm64.tar.gz`.
-
-2. Check the download, unpack it there and try it:
-
-   ```bash
-   (cd "$tmp" && shasum -a 256 -c checksums.txt)
-   tar -xzf "$tmp/vz-darwin-arm64.tar.gz" -C "$tmp"
-   "$tmp/bin/vz" --version
-   ```
-
-3. Install it into `/usr/local` the way `make install` does, then delete the temporary folder.
-   `/usr/local/bin` is already on your `PATH`:
-
-   ```bash
-   sudo rm -rf /usr/local/share/vz
-   sudo install -d /usr/local/bin /usr/local/share/vz
-   sudo install -m 0755 "$tmp/bin/vz" /usr/local/bin/vz
-   sudo cp -R "$tmp/share/vz/." /usr/local/share/vz/
-   rm -rf "$tmp"
-   vz --version
-   ```
-
-   Removing `/usr/local/share/vz` first drops example labs that an older version had. To install
-   without `sudo`, use a prefix you own whose `bin` is on your `PATH`, such as `~/.local`, in
-   place of `/usr/local`.
-
-Scripts can find the newest release with the GitHub API. It returns the tag, the release
-notes and the download URL of each file:
-
 ```bash
-curl -fsSL https://api.github.com/repos/rayanparsa/vz/releases/latest | jq -r .tag_name
+curl -fsSL https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local
+vz --version
 ```
 
-The archive has the same layout as `make install`: `bin/vz` and `share/vz/` (the JSON
-Schema, the example labs, `LICENSE` and `README.md`). vz finds `share/vz` through the path
-`../share/vz` next to its binary, so always install `bin` and `share` into the same prefix.
+Run it again to upgrade. To install without `sudo`, use a prefix you own whose `bin` is on your
+`PATH`, such as `~/.local`. Keep `bin` and `share` in the same prefix: vz finds its schema and
+examples in `../share/vz`.
+
+To check the download against the release's checksums first:
+
+```bash
+cd "$(mktemp -d)"
+curl -fLO https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz
+curl -fLO https://github.com/rayanparsa/vz/releases/latest/download/checksums.txt
+shasum -a 256 -c checksums.txt && sudo tar -xzf vz-darwin-arm64.tar.gz -C /usr/local
+```
 
 > [!TIP]
-> If macOS refuses to open a binary you downloaded with a web browser, remove the quarantine
-> flag: `sudo xattr -d com.apple.quarantine /usr/local/bin/vz`. Downloads made with `curl`
-> do not get that flag.
+> A binary downloaded with a web browser is quarantined by macOS. Remove the flag with
+> `sudo xattr -d com.apple.quarantine /usr/local/bin/vz`.
 
 ### From source
 
