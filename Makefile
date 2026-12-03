@@ -42,19 +42,28 @@ test-core:
 	swift test $(TEST_FLAGS) --filter 'LabCoreTests|LabImagesTests|LabOSTests'
 	@$(MAKE) --no-print-directory sign CONFIG=debug
 
-# The binary looks for the schema and examples in ../share/vz.
+# The binary looks for the schema and examples in ../share/vz. zsh and
+# bash-completion look for completion scripts in share/zsh/site-functions and
+# share/bash-completion/completions.
 # install only copies: build with `make release` as yourself first. Building
 # under sudo leaves root-owned files in .build that break later builds.
+ZSH_COMPLETION  := $(PREFIX)/share/zsh/site-functions/_vz
+BASH_COMPLETION := $(PREFIX)/share/bash-completion/completions/vz
+
 install:
 	@test -x $(BUILD_DIR)/release/vz || { \
 		echo "error: no release build. Run 'make release' (without sudo), then 'sudo make install'."; exit 1; }
-	install -d $(PREFIX)/bin $(PREFIX)/share/vz/schema $(PREFIX)/share/vz/examples
+	install -d $(PREFIX)/bin $(PREFIX)/share/vz/schema $(PREFIX)/share/vz/examples \
+		$(dir $(ZSH_COMPLETION)) $(dir $(BASH_COMPLETION))
 	install -m 0755 $(BUILD_DIR)/release/vz $(PREFIX)/bin/vz
 	install -m 0644 schema/27.json $(PREFIX)/share/vz/schema/
 	cp -R examples/. $(PREFIX)/share/vz/examples/
+	$(BUILD_DIR)/release/vz completion zsh > $(ZSH_COMPLETION)
+	$(BUILD_DIR)/release/vz completion bash > $(BASH_COMPLETION)
+	chmod 0644 $(ZSH_COMPLETION) $(BASH_COMPLETION)
 
 uninstall:
-	rm -f $(PREFIX)/bin/vz
+	rm -f $(PREFIX)/bin/vz $(ZSH_COMPLETION) $(BASH_COMPLETION)
 	rm -rf $(PREFIX)/share/vz
 
 format:

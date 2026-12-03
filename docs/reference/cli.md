@@ -10,7 +10,7 @@ This page lists every `vz` command, its arguments and flags, what it prints with
 - [Global options](#global-options)
 - [Lab commands](#lab-commands): `init`, `validate`, `up`, `down`, `destroy`, `ls`, `topology`, `shutdown`
 - [Runtime commands](#runtime-commands): `node`, `link`, `port`, `media`, `usb`
-- [Tool commands](#tool-commands): `image`, `clean`, `schema`, `version`
+- [Tool commands](#tool-commands): `image`, `clean`, `schema`, `completion`, `version`
 - [Human output](#human-output)
 - [Exit codes](#exit-codes)
 - [JSON output](#json-output)
@@ -39,6 +39,7 @@ These commands do **not** take the global options:
 | `vz shutdown` | `--force`, `--timeout`, `--json` |
 | `vz clean` | `--cache`, `--state`, `--images`, `--all`, `--yes`, `--json` |
 | `vz schema` | none |
+| `vz completion` | none |
 | `vz version` | none |
 
 > [!NOTE]
@@ -314,6 +315,20 @@ Print the lab file JSON Schema. Useful for editors and for `check-jsonschema`:
 ```bash
 vz schema > lab.schema.json
 ```
+
+### `vz completion <shell>`
+
+Print the completion script for `zsh`, `bash` or `fish`. The tarball and `make install` already
+install the zsh and bash scripts; use this for another prefix or for fish. See
+[Shell completion](../getting-started/installation.md#shell-completion).
+
+```bash
+vz completion fish > ~/.config/fish/completions/vz.fish
+```
+
+The script completes commands and flags, and names from the lab file in the current folder (or
+the one `-f` names): nodes, links, `node/interface` ports, catalog images and bundled examples. To
+get them it runs `vz ---completion ...`, which reads files only.
 
 ### `vz version`
 

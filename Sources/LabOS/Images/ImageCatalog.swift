@@ -28,6 +28,11 @@ public struct ImageCatalog: Sendable {
         guard let kind else { return images }
         return images.filter { $0.reference.kind == kind }
     }
+
+    /// Names and aliases of one kind, for shell completion.
+    public func names(_ kind: ImageKind) -> [String] {
+        images(kind).flatMap { [$0.reference.name] + $0.aliases }
+    }
 }
 
 /// The images vz ships. Adding an image is one maker and one line here.

@@ -20,7 +20,7 @@ except through the first-boot data (`init`) the user provides.
 |-----------------------------|------------------------------------------------------------------------------------------------------|
 | `Sources/CLI/`           | CLI: argument parsing (swift-argument-parser), composition root                                      |
 | `Sources/CLI/Terminal/`  | Human output: `Term` (messages, grids, trees), `LiveSteps` (spinners, progress), help screens, entry |
-| `Sources/CLI/Commands/`  | One file per command group: `Lifecycle`, `Status`, `Access`, `RuntimeChanges`, `Images`, `Housekeeping` (`shutdown`, `clean`), `Tools` |
+| `Sources/CLI/Commands/`  | One file per command group: `Lifecycle`, `Status`, `Access`, `RuntimeChanges`, `Images`, `Housekeeping` (`shutdown`, `clean`), `Completion` (the command and the custom completions), `Tools` |
 | `Sources/LabCore/`       | Model, YAML loading, validation, state directory, control protocol. No Apple VM APIs                 |
 | `Sources/LabImages/`     | Download, checksum and unpack (tar.xz, qcow2, xz). Knows no OS and no lab                            |
 | `Sources/LabRuntime/`    | The engine: builds VMs from parts, switches, links, consoles, displays, control server. Knows no OS  |

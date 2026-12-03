@@ -115,7 +115,7 @@ struct ImagePull: AsyncParsableCommand {
 
     /// Options shared by `pull disk` and `pull iso`.
     struct Options: ParsableArguments {
-        @Argument(help: "Image name or alias, for example debian-13 or ubuntu.") var name: String
+        @Argument(help: "Image name or alias, for example debian-13 or ubuntu.", completion: .images) var name: String
         @Option(name: [.short, .long], help: "Images directory. Default: ~/\(Product.dataDirectory)/images.")
         var output: String?
         @Flag(help: "Pull again even if the image is already there.") var force = false

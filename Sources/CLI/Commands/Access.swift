@@ -11,7 +11,7 @@ struct Console: AsyncParsableCommand {
             """
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
 
     @MainActor
     func run() async throws {
@@ -48,7 +48,7 @@ struct ConsoleAttach: AsyncParsableCommand {
         shouldDisplay: false
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
 
     @MainActor
     func run() async throws {
@@ -127,7 +127,7 @@ enum ConsoleWindow {
 struct Display: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Open a node's graphics window (needs displays).")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
 
     func run() async throws {
         let loaded = try global.loadLab()

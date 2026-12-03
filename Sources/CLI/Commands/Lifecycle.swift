@@ -13,8 +13,11 @@ struct Init: AsyncParsableCommand {
             """
     )
     @OptionGroup var global: GlobalOptions
-    @Option(help: "Copy a bundled example lab: its number or name, for example 14 or ospf-triangle.") var example:
-        String?
+    @Option(
+        help: "Copy a bundled example lab: its number or name, for example 14 or ospf-triangle.",
+        completion: .examples
+    )
+    var example: String?
 
     func run() async throws {
         let destination = URL(fileURLWithPath: global.file)
@@ -153,7 +156,7 @@ struct Up: AsyncParsableCommand {
             "Starts a background process and returns. Attach with \(Product.name) node console. Stop with \(Product.name) down."
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to start. Default: all.") var nodes: [String] = []
+    @Argument(help: "Nodes to start. Default: all.", completion: .nodes) var nodes: [String] = []
 
     func run() async throws {
         // Timed from the command, so the number is what the user waited for.
@@ -328,7 +331,7 @@ struct Stop: AsyncParsableCommand {
         abstract: "Shut down nodes (ACPI). --force powers off. The lab keeps running."
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to stop.") var nodes: [String]
+    @Argument(help: "Nodes to stop.", completion: .nodes) var nodes: [String]
     @Flag(help: "Power off without waiting for the guests.") var force = false
     @Option(help: "Seconds to wait for a graceful shutdown.") var timeout: Int = 60
 
@@ -400,7 +403,7 @@ extension Down {
 struct Restart: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Stop and start nodes.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to restart.") var nodes: [String]
+    @Argument(help: "Nodes to restart.", completion: .nodes) var nodes: [String]
 
     func run() async throws {
         let loaded = try global.loadLab()
@@ -467,7 +470,7 @@ struct Restart: AsyncParsableCommand {
 struct Pause: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Freeze nodes in memory.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to pause.") var nodes: [String]
+    @Argument(help: "Nodes to pause.", completion: .nodes) var nodes: [String]
 
     func run() async throws {
         let loaded = try global.loadLab()
@@ -486,7 +489,7 @@ struct Pause: AsyncParsableCommand {
 struct Resume: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Resume paused nodes.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to resume.") var nodes: [String]
+    @Argument(help: "Nodes to resume.", completion: .nodes) var nodes: [String]
 
     func run() async throws {
         let loaded = try global.loadLab()
@@ -504,7 +507,7 @@ struct Reset: AsyncParsableCommand {
         abstract: "Discard disk overlays, the seed and the platform's state of nodes (macOS installs again)."
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to reset.") var nodes: [String]
+    @Argument(help: "Nodes to reset.", completion: .nodes) var nodes: [String]
     @Flag(help: "Do not ask for confirmation.") var yes = false
 
     func run() async throws {
