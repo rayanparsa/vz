@@ -67,11 +67,14 @@ jobs:
       - name: Package
         # The make install layout, so users unpack it straight into a prefix:
         # curl ... | sudo tar -xz -C /usr/local. The binary looks for the
-        # schema and examples in ../share/vz.
+        # schema and examples in ../share/vz; zsh and bash-completion find
+        # the completion scripts in /usr/local/share without any setup.
         run: |
-          mkdir -p dist/bin dist/share/vz
+          mkdir -p dist/bin dist/share/vz dist/share/zsh/site-functions dist/share/bash-completion/completions
           cp "$BIN_DIR/vz" dist/bin/
           cp -R schema examples LICENSE README.md dist/share/vz/
+          "$BIN_DIR/vz" completion zsh > dist/share/zsh/site-functions/_vz
+          "$BIN_DIR/vz" completion bash > dist/share/bash-completion/completions/vz
           # Files only, owned by root: no directory entries, so unpacking never
           # changes the owner or mode of an existing /usr/local/bin.
           # No version in the name: README links to releases/latest/download/<name>.

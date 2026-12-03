@@ -34,7 +34,7 @@ struct LinkCommand: AsyncParsableCommand {
 struct LinkUp: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "up", abstract: "Plug both ends of a cable.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Link name.") var link: String
+    @Argument(help: "Link name.", completion: .links) var link: String
 
     func run() async throws { try LinkCommand.set(global, link: link, up: true) }
 }
@@ -42,7 +42,7 @@ struct LinkUp: AsyncParsableCommand {
 struct LinkDown: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "down", abstract: "Unplug both ends of a cable.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Link name.") var link: String
+    @Argument(help: "Link name.", completion: .links) var link: String
 
     func run() async throws { try LinkCommand.set(global, link: link, up: false) }
 }
@@ -73,7 +73,7 @@ struct PortCommand: AsyncParsableCommand {
 struct PortUp: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "up", abstract: "Plug one NIC.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "<node>/<interface>") var port: String
+    @Argument(help: "<node>/<interface>", completion: .ports) var port: String
 
     func run() async throws { try PortCommand.set(global, port: port, up: true) }
 }
@@ -81,7 +81,7 @@ struct PortUp: AsyncParsableCommand {
 struct PortDown: AsyncParsableCommand {
     static let configuration = CommandConfiguration(commandName: "down", abstract: "Unplug one NIC.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "<node>/<interface>") var port: String
+    @Argument(help: "<node>/<interface>", completion: .ports) var port: String
 
     func run() async throws { try PortCommand.set(global, port: port, up: false) }
 }
@@ -164,7 +164,7 @@ struct USBAttach: AsyncParsableCommand {
         abstract: "Attach a host USB device to a node."
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
     @Argument(help: "<vendorId>:<productId>, e.g. 0403:6001") var device: String
 
     func run() async throws { try USBCommand.set(global, node: node, device: device, attach: true) }
@@ -176,7 +176,7 @@ struct USBDetach: AsyncParsableCommand {
         abstract: "Detach a host USB device from a node."
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
     @Argument(help: "<vendorId>:<productId>, e.g. 0403:6001") var device: String
 
     func run() async throws { try USBCommand.set(global, node: node, device: device, attach: false) }
@@ -187,7 +187,7 @@ struct USBDetach: AsyncParsableCommand {
 struct Memory: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Set a node's memory balloon target.")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
     @Argument(help: "Target size, e.g. 512MiB.") var size: String
 
     func run() async throws {

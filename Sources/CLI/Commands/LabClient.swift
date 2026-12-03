@@ -42,20 +42,28 @@ enum BundledFiles {
     /// The folder of a bundled example. `name` is its folder name ("22-node-features"),
     /// its number ("22") or the part after the number ("node-features").
     static func example(named name: String) throws -> URL {
+        guard let root = examplesRoot() else {
+            throw CommandFailure(message: "bundled examples are missing. Rebuild with make build.")
+        }
+        let folders = exampleFolders(in: root)
+        let match = folders.first { folder in
+            folder == name || folder.split(separator: "-", maxSplits: 1).first.map(String.init) == name
+                || folder.split(separator: "-", maxSplits: 1).dropFirst().first.map(String.init) == name
+        }
+        if let match { return root.appendingPathComponent(match, isDirectory: true) }
+        throw CommandFailure(message: "unknown example '\(name)'. Known examples:\n" + folders.joined(separator: "\n"))
+    }
+
+    /// The installed examples (../share/vz/examples), else the resource bundle's.
+    static func examplesRoot() -> URL? {
         var roots = search(relative: "../share/\(Product.name)/examples")
         if let root = resourceBundle?.url(forResource: "examples", withExtension: nil) { roots.append(root) }
-        for root in roots where FileManager.default.fileExists(atPath: root.path) {
-            let folders = exampleFolders(in: root)
-            let match = folders.first { folder in
-                folder == name || folder.split(separator: "-", maxSplits: 1).first.map(String.init) == name
-                    || folder.split(separator: "-", maxSplits: 1).dropFirst().first.map(String.init) == name
-            }
-            if let match { return root.appendingPathComponent(match, isDirectory: true) }
-            throw CommandFailure(
-                message: "unknown example '\(name)'. Known examples:\n" + folders.joined(separator: "\n")
-            )
-        }
-        throw CommandFailure(message: "bundled examples are missing. Rebuild with make build.")
+        return roots.first { FileManager.default.fileExists(atPath: $0.path) }
+    }
+
+    /// Every bundled example folder, or none when they are missing.
+    static func exampleFolders() -> [String] {
+        examplesRoot().map(exampleFolders(in:)) ?? []
     }
 
     /// Example folders: every folder with a lab.yaml, sorted.

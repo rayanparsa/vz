@@ -24,9 +24,16 @@ import Testing
 
         // Names and aliases never collide within a kind.
         for kind in ImageKind.allCases {
-            let names = catalog.images(kind).flatMap { [$0.reference.name] + $0.aliases }
+            let names = catalog.names(kind)
             #expect(Set(names).count == names.count)
         }
+    }
+
+    @Test func completionNames() {
+        let disks = catalog.names(.disk)
+        #expect(disks.contains("debian-13") && disks.contains("debian") && disks.contains("ubuntu"))
+        #expect(catalog.names(.iso) == ["debian-13", "debian"])
+        #expect(catalog.names(.ipsw).contains("macos"))
     }
 
     @Test func whatEachImageFetches() throws {

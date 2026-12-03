@@ -29,7 +29,7 @@ struct RootCommand: AsyncParsableCommand {
             ),
             CommandGroup(
                 name: "Tool",
-                subcommands: [ImageCommand.self, Clean.self, Schema.self, Version.self]
+                subcommands: [ImageCommand.self, Clean.self, Schema.self, Completion.self, Version.self]
             ),
         ]
     )

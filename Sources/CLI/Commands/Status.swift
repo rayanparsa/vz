@@ -150,7 +150,7 @@ struct Status: AsyncParsableCommand {
         aliases: ["status"]
     )
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Nodes to show. Default: all.") var nodes: [String] = []
+    @Argument(help: "Nodes to show. Default: all.", completion: .nodes) var nodes: [String] = []
 
     func run() async throws {
         let loaded = try global.loadLab()
@@ -399,7 +399,7 @@ struct TopologyReport: Encodable {
 struct Logs: AsyncParsableCommand {
     static let configuration = CommandConfiguration(abstract: "Show saved console logs (needs consoleLog: true).")
     @OptionGroup var global: GlobalOptions
-    @Argument(help: "Node name.") var node: String
+    @Argument(help: "Node name.", completion: .nodes) var node: String
     @Option(help: "Boot to show: 0 = latest, 1 = previous, ...") var boot: Int = 0
     @Flag(name: .long, help: "Keep printing new output. -f is the lab file.") var follow = false
 

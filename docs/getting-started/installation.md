@@ -56,8 +56,9 @@ make release                 # build and sign .build/release/vz, as yourself
 sudo make install            # copy it to /usr/local
 ```
 
-`make install` copies the binary to `$(PREFIX)/bin` and the schema and examples to
-`$(PREFIX)/share/vz`. `PREFIX` defaults to `/usr/local`; use another one without `sudo`:
+`make install` copies the binary to `$(PREFIX)/bin`, the schema and examples to
+`$(PREFIX)/share/vz`, and the [completion scripts](#shell-completion) to `$(PREFIX)/share/zsh`
+and `$(PREFIX)/share/bash-completion`. `PREFIX` defaults to `/usr/local`; use another one without `sudo`:
 
 ```bash
 make install PREFIX="$HOME/.local"
@@ -90,15 +91,52 @@ with a message that tells you so.
 
 ## Shell completion
 
-vz is built with swift-argument-parser, which can print completion scripts:
+The tarball and `make install` put completion scripts where the shells look for them:
+
+| Shell | Script |
+|---|---|
+| zsh | `/usr/local/share/zsh/site-functions/_vz` |
+| bash | `/usr/local/share/bash-completion/completions/vz` |
+
+Press TAB to complete commands and flags, and names from the lab file in the current folder (or
+the one `-f` names):
+
+| Command | Completes |
+|---|---|
+| `vz up`, `vz node stop\|restart\|reset\|console\|display\|logs ...` | node names |
+| `vz link up\|down` | link names |
+| `vz port up\|down` | `node/interface` |
+| `vz image pull disk\|iso\|ipsw` | image names and aliases |
+| `vz init --example` | example numbers and names |
+
+Completion only reads files: it never asks the running lab or the network, and a broken lab file
+completes nothing.
+
+**zsh.** `/usr/local/share/zsh/site-functions` is on zsh's default `fpath`, so completion works
+once `~/.zshrc` runs `compinit` (Oh My Zsh and most setups do). If nothing completes, add:
 
 ```bash
-mkdir -p ~/.zsh/completions
-vz --generate-completion-script zsh > ~/.zsh/completions/_vz
-# then in ~/.zshrc, before compinit:  fpath=(~/.zsh/completions $fpath)
+autoload -Uz compinit && compinit
 ```
 
-`bash` and `fish` work the same way.
+**bash.** The script works with the bash 3.2 that macOS ships, but nothing loads it there. Either
+load it from `~/.bash_profile`:
+
+```bash
+source /usr/local/share/bash-completion/completions/vz
+```
+
+or use a newer bash with bash-completion 2 (`brew install bash bash-completion@2`), which loads it
+from `/usr/local/share` by itself.
+
+**Other prefixes and fish.** `vz completion zsh|bash|fish` prints the script. Save it where your
+shell looks:
+
+```bash
+vz completion zsh > ~/.zfunc/_vz              # then in ~/.zshrc, before compinit: fpath=(~/.zfunc $fpath)
+vz completion bash > ~/.local/share/bash-completion/completions/vz
+vz completion fish > ~/.config/fish/completions/vz.fish
+```
 
 ## Editor support for lab files
 
@@ -133,7 +171,7 @@ download cache, the state of each lab and the list of running labs. See
 
 | Installed with | Remove with |
 |---|---|
-| Tarball | `sudo rm -rf /usr/local/bin/vz /usr/local/share/vz` |
+| Tarball | `sudo rm -rf /usr/local/bin/vz /usr/local/share/vz /usr/local/share/zsh/site-functions/_vz /usr/local/share/bash-completion/completions/vz` |
 | `make install` | `sudo make uninstall` (with the same `PREFIX`) |
 
 Stop your labs first (`vz ls` lists them). To also delete images, caches and all lab state:

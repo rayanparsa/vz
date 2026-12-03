@@ -49,7 +49,7 @@ Pushing a `v*` tag runs [`.github/workflows/release.yml`](../../.github/workflow
 2. Builds `swift build -c release --arch arm64`.
 3. Signs the binary ad hoc with [`entitlements.plist`](../../entitlements.plist) using [`scripts/sign.sh`](../../scripts/sign.sh).
 4. Checks that `vz version` reports the tag.
-5. Packages the `make install` layout, so users unpack it straight into `/usr/local`. The binary looks for the schema and examples in `../share/vz`:
+5. Packages the `make install` layout, so users unpack it straight into `/usr/local`. The binary looks for the schema and examples in `../share/vz`. The completion scripts come from the built binary (`vz completion zsh|bash`) and go where zsh and bash-completion find them without setup:
 
    ```text
    bin/vz
@@ -57,6 +57,8 @@ Pushing a `v*` tag runs [`.github/workflows/release.yml`](../../.github/workflow
    share/vz/examples/...
    share/vz/LICENSE
    share/vz/README.md
+   share/zsh/site-functions/_vz
+   share/bash-completion/completions/vz
    ```
 
    The archive holds files only, owned by root, with no directory entries, so `sudo tar -xz -C /usr/local` never changes the owner or mode of an existing `/usr/local/bin`.
