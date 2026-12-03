@@ -22,3 +22,8 @@ dev/
 
 .idea
 .code
+
+# Website
+site/node_modules/
+site/.vitepress/cache/
+site/.vitepress/dist/

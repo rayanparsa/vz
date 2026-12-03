@@ -77,6 +77,7 @@ Every pull request runs these workflows. All of them must pass before a merge.
 | [`security`](../.github/workflows/security.yml) | codeql (swift) | CodeQL static analysis of the Swift code. Weekly and on demand (Run workflow), not on pull requests: its traced build takes 10 to 15 minutes |
 | | workflow audit | [zizmor](https://docs.zizmor.sh) on the GitHub Actions workflows |
 | | secrets | [gitleaks](https://github.com/gitleaks/gitleaks) over the whole history |
+| [`pages`](../.github/workflows/pages.yml) | build site, deploy | Builds the [website](https://rayanparsa.github.io/vz/) when `docs/`, `examples/` or `site/` change; deploys from `main` |
 
 [Scorecard](../.github/workflows/scorecard.yml) rates the repository's security practices weekly for the README badge, and Dependabot opens one pull request a week for new action versions and one for package versions.
 
