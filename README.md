@@ -235,12 +235,11 @@ vz down                          # stop it
 
 `vz <command> --help` for any command.
 
-<details>
-<summary><b>The command menu</b></summary>
+
+<b>The command menu</b>
 <br>
 <img src="docs/assets/vz-help.svg" alt="vz on its own shows the commands grouped as lab, runtime and tool, the options every lab command takes, and four commands to get started" width="760">
 
-</details>
 
 ## Documentation
 
