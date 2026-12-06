@@ -6,6 +6,8 @@ GitHub to jump between sections.
 
 ## Start here
 
+Deciding whether vz fits? Read [How vz compares](getting-started/comparison.md).
+
 New to vz? Read these three in order.
 
 1. [Installation](getting-started/installation.md): requirements, installing, checking your setup.
