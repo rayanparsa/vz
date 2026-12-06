@@ -128,12 +128,12 @@ vz down                  # shut everything down
 
 <table>
   <tr>
-    <td><img src="docs/assets/macos-guest.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="420"><br><a href="examples/32-macos/">macOS 27</a> (<code>platform: apple</code>)</td>
-    <td><img src="docs/assets/ubuntu-desktop.jpg" alt="vz node display of Ubuntu 26.04.1 LTS with GNOME, showing the Welcome to Ubuntu screen" width="420"><br><a href="examples/33-ubuntu-desktop/">Ubuntu 26.04 GNOME</a></td>
+    <td><img src="examples/32-macos/screenshot.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="420"><br><a href="examples/32-macos/">macOS 27</a> (<code>platform: apple</code>)</td>
+    <td><img src="examples/33-ubuntu-desktop/screenshot.jpg" alt="vz node display of Ubuntu 26.04.1 LTS with GNOME, showing the Welcome to Ubuntu screen" width="420"><br><a href="examples/33-ubuntu-desktop/">Ubuntu 26.04 GNOME</a></td>
   </tr>
   <tr>
-    <td><img src="docs/assets/fedora-desktop.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview" width="420"><br><a href="examples/34-fedora-desktop/">Fedora 44 GNOME</a></td>
-    <td><img src="docs/assets/debian-desktop.jpg" alt="vz node display of a Debian 13 Xfce desktop with a terminal showing the Debian version, the arm64 kernel and the memory" width="420"><br><a href="examples/09-linux-desktop/">Debian 13 Xfce</a></td>
+    <td><img src="examples/34-fedora-desktop/screenshot.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview" width="420"><br><a href="examples/34-fedora-desktop/">Fedora 44 GNOME</a></td>
+    <td><img src="examples/09-linux-desktop/screenshot.jpg" alt="vz node display of a Debian 13 Xfce desktop with a terminal showing the Debian version, the arm64 kernel and the memory" width="420"><br><a href="examples/09-linux-desktop/">Debian 13 Xfce</a></td>
   </tr>
 </table>
 

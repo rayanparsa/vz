@@ -2,7 +2,7 @@
 
 An Ubuntu 26.04 GNOME desktop in a window, installed on the cloud image at first boot.
 
-<img src="../../docs/assets/ubuntu-desktop.jpg" alt="vz node display of Ubuntu 26.04.1 LTS with GNOME, showing the Welcome to Ubuntu screen" width="800">
+<img src="./screenshot.jpg" alt="vz node display of Ubuntu 26.04.1 LTS with GNOME, showing the Welcome to Ubuntu screen" width="800">
 
 ## What you practice
 

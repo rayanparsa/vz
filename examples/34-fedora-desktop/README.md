@@ -2,7 +2,7 @@
 
 A Fedora 44 GNOME desktop in a window, installed on the cloud image at first boot.
 
-<img src="../../docs/assets/fedora-desktop.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview" width="800">
+<img src="./screenshot.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview" width="800">
 
 ## What you practice
 

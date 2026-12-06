@@ -13,12 +13,14 @@ examples/NN-short-name/
 │       ├── user-data
 │       └── network-config
 ├── .gitignore          # only when the lab creates disk files: *.asif
+├── screenshot.jpg      # only for labs with a display: what vz node display shows
 └── ansible/ terraform/ k8s/ ...   # only when the lab uses those tools
 ```
 
 - `NN` is the next free two-digit number. `vz init --example` accepts the whole folder name, the number (`14`) or the part after the number (`ospf-triangle`).
 - Every folder with a `lab.yaml` is an example. Keep scratch folders out of `examples/`.
 - Disks the lab creates (`size:` without `overlay`) are written next to `lab.yaml`. Ignore them with a `.gitignore` that lists `*.asif`.
+- Keep everything the README uses inside the folder, screenshots included: `vz init --example` copies the folder and releases ship it, so a link to `../../docs/` breaks there.
 
 ## Conventions
 

@@ -155,7 +155,7 @@ macOS runs on Apple's Mac machine, so its node says `platform: apple`. Apple pub
 macOS disk, only a restore image (IPSW). It works like an installer ISO: list it under `disks`,
 next to an empty disk, and the first `vz up` installs macOS onto that disk.
 
-<img src="../assets/macos-guest.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="800">
+<img src="../../examples/32-macos/screenshot.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="800">
 
 ```bash
 vz image pull ipsw macos         # about 26 GB; checks the free space first
