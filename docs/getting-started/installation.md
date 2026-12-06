@@ -14,7 +14,7 @@ This page lists what vz needs, the two ways to install it, and how to check that
 Optional:
 
 - **`qemu-img`** (`brew install qemu`). When it is on your `PATH` (or in `/opt/homebrew/bin` or
-  `/usr/local/bin`), vz uses it to convert qcow2 images (Ubuntu, Fedora, AlmaLinux, Rocky).
+  `/usr/local/bin`), vz uses it to convert qcow2 images (Ubuntu, Fedora, AlmaLinux, Rocky, CentOS, openSUSE, Alpine).
   Without it vz uses its own built-in converter, so this is not required.
 - **An M3 or newer chip**, only if you want nested virtualization (KVM inside a VM).
 

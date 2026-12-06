@@ -157,7 +157,7 @@ vz down                  # shut everything down
 ## Images
 
 <div align="center">
-<img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux, a Debian installer ISO and the macOS restore image, each with the site it is downloaded from" width="866">
+<img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine and OpenWrt, a Fedora Workstation disk, installer ISOs for nine systems and the macOS restore image, each with the site it is downloaded from" width="866">
 </div>
 
 `vz image pull` downloads from each distribution's own servers, not from a vz mirror:
