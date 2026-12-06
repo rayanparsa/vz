@@ -18,7 +18,11 @@ import Testing
         #expect(catalog.image(ImageReference(.disk, "ubuntu"))?.reference.name == "ubuntu-26.04")
         #expect(catalog.image(ImageReference(.disk, "fedora"))?.reference.name == "fedora-44")
         #expect(catalog.image(ImageReference(.iso, "debian"))?.reference == ImageReference(.iso, "debian-13"))
-        #expect(catalog.image(ImageReference(.iso, "fedora")) == nil)
+        #expect(catalog.image(ImageReference(.iso, "fedora"))?.reference.name == "fedora-44")
+        #expect(catalog.image(ImageReference(.iso, "ubuntu"))?.reference.name == "ubuntu-26.04-server")
+        #expect(catalog.image(ImageReference(.disk, "centos"))?.reference.name == "centos-stream-10")
+        #expect(catalog.image(ImageReference(.disk, "tumbleweed"))?.reference.name == "opensuse-tumbleweed")
+        #expect(catalog.image(ImageReference(.disk, "openwrt"))?.reference.name == "openwrt-25.12")
         #expect(catalog.image(ImageReference(.disk, "gentoo")) == nil)
         #expect(catalog.image(ImageReference(.ipsw, "macos"))?.fileName == "macos-arm64.ipsw")
 
@@ -32,7 +36,9 @@ import Testing
     @Test func completionNames() {
         let disks = catalog.names(.disk)
         #expect(disks.contains("debian-13") && disks.contains("debian") && disks.contains("ubuntu"))
-        #expect(catalog.names(.iso) == ["debian-13", "debian"])
+        let isos = catalog.names(.iso)
+        #expect(isos.prefix(2) == ["debian-13", "debian"])
+        #expect(isos.contains("ubuntu-26.04-desktop") && isos.contains("kali") && isos.contains("alpine"))
         #expect(catalog.names(.ipsw).contains("macos"))
     }
 
@@ -53,6 +59,48 @@ import Testing
         #expect(netinst.artifact.source is NewestListedFile)
         #expect(netinst.artifact.unpacker is KeepAsIs)
         #expect(netinst.artifact.fileName == "debian-13-netinst-arm64.iso")
+
+        let openwrt = try #require(catalog.image(ImageReference(.disk, "openwrt-25.12")) as? any DownloadImageMaker)
+        #expect(
+            try openwrt.artifact.source.resolve(checksumList: "").name
+                == "openwrt-25.12.6-armsr-armv8-generic-ext4-combined-efi.img.gz"
+        )
+        #expect(openwrt.artifact.unpacker is GzipToRaw)
+        #expect(openwrt.fileName == "openwrt-25.12-armsr-arm64.raw")
+
+        let alpine = try #require(catalog.image(ImageReference(.disk, "alpine")) as? any DownloadImageMaker)
+        #expect(alpine.artifact.checksums.lastPathComponent == "alpine-3.25.0-aarch64-cloudinit-r0.qcow2.sha512")
+        #expect(alpine.artifact.digest == .sha512)
+        #expect(alpine.fileName == "alpine-3.25-cloud-arm64.raw")
+
+        // Point releases come from the checksum list; local names have none.
+        let desktop = try #require(
+            catalog.image(ImageReference(.iso, "ubuntu-26.04-desktop")) as? any DownloadImageMaker
+        )
+        let ubuntuList = """
+            c2af *ubuntu-26.04-desktop-arm64.iso
+            c54d *ubuntu-26.04.1-desktop-arm64.iso
+            af78 *ubuntu-26.04.1-live-server-arm64.iso
+            2162 *ubuntu-26.04.1-live-server-arm64+largemem.iso
+            """
+        #expect(
+            try desktop.artifact.source.resolve(checksumList: ubuntuList).name == "ubuntu-26.04.1-desktop-arm64.iso"
+        )
+        #expect(desktop.fileName == "ubuntu-26.04-desktop-arm64.iso")
+        let server = try #require(catalog.image(ImageReference(.iso, "ubuntu")) as? any DownloadImageMaker)
+        #expect(
+            try server.artifact.source.resolve(checksumList: ubuntuList).name == "ubuntu-26.04.1-live-server-arm64.iso"
+        )
+
+        let kali = try #require(catalog.image(ImageReference(.iso, "kali")) as? any DownloadImageMaker)
+        let kaliList = """
+            a986  kali-linux-2026.3-installer-netinst-arm64.iso
+            c4a7  kali-linux-2026.3-installer-arm64.iso
+            """
+        #expect(
+            try kali.artifact.source.resolve(checksumList: kaliList).name
+                == "kali-linux-2026.3-installer-netinst-arm64.iso"
+        )
 
         // macOS fetches through Virtualization, not a checksum list.
         let macos = try #require(catalog.image(ImageReference(.ipsw, "macos")))

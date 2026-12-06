@@ -66,8 +66,21 @@ public enum StandardImages {
         FedoraCloudDisk(version: 44, compose: "1.7", aliases: ["fedora"]),
         AlmaLinuxCloudDisk(version: 10, aliases: ["almalinux"]),
         RockyCloudDisk(version: 10, aliases: ["rocky"]),
+        CentOSStreamCloudDisk(version: 10, aliases: ["centos"]),
+        OpenSUSETumbleweedCloudDisk(aliases: ["opensuse", "tumbleweed"]),
+        AlpineCloudDisk(release: "3.25.0", aliases: ["alpine"]),
+        OpenWrtDisk(release: "25.12.6", aliases: ["openwrt"]),
+        FedoraWorkstationDisk(version: 44, compose: "1.7"),
         // Installer ISOs
         DebianNetinst(version: 13, codename: "trixie", aliases: ["debian"]),
+        UbuntuInstaller(version: "26.04", edition: .desktop, aliases: ["ubuntu-desktop"]),
+        UbuntuInstaller(version: "26.04", edition: .server, aliases: ["ubuntu"]),
+        FedoraInstaller(version: 44, compose: "1.7", edition: .workstation, aliases: ["fedora-workstation"]),
+        FedoraInstaller(version: 44, compose: "1.7", edition: .netinst, aliases: ["fedora"]),
+        RockyMinimalISO(version: 10, aliases: ["rocky"]),
+        AlmaLinuxMinimalISO(version: 10, aliases: ["almalinux"]),
+        AlpineVirtISO(release: "3.25.0", aliases: ["alpine"]),
+        KaliNetinst(),
         // macOS restore images (for platform: apple)
         MacOSImage(),
     ]
