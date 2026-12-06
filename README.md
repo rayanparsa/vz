@@ -130,7 +130,7 @@ vz down                  # shut everything down
 
 - A [memory balloon](docs/guides/managing-labs.md#memory-balloon), [Rosetta](docs/guides/storage.md#rosetta), [nested virtualization](docs/guides/managing-labs.md#nested-virtualization)
   (M3 and newer) and [Secure Boot](docs/guides/managing-labs.md#secure-boot).
-- [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`, experimental).
+- [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`).
 
 **Automation**
 

@@ -88,7 +88,7 @@ A VM. platform picks the machine type (generic by default). Generic nodes boot w
 | Field | Type | Required | Default | Description |
 |---|---|---|---|---|
 | `name` | [name](#name) | yes |  | Node name. Also the guest hostname cloud-init sets, and the name vz node commands take. |
-| `platform` | `generic` \\| `apple` |  | `generic` | Machine type. generic: Apple's generic Arm machine with UEFI firmware and the virtio serial console; it boots whatever the disks hold (Linux, an installer ISO, your own OS). apple: Apple's Mac machine for macOS; list a .ipsw restore image under disks and macOS installs onto the first other disk on the first start. Experimental. |
+| `platform` | `generic` \\| `apple` |  | `generic` | Machine type. generic: Apple's generic Arm machine with UEFI firmware and the virtio serial console; it boots whatever the disks hold (Linux, an installer ISO, your own OS). apple: Apple's Mac machine for macOS; list a .ipsw restore image under disks and macOS installs onto the first other disk on the first start. |
 | `cpus` | integer, at least 1 |  | `1` | VZVirtualMachineConfiguration.cpuCount |
 | `memory` | [size](#size) |  | `1GiB` | VZVirtualMachineConfiguration.memorySize |
 | `nestedVirtualization` | boolean |  | `false` | VZGenericPlatformConfiguration.isNestedVirtualizationEnabled. Requires M3 or newer. Generic platform only. |

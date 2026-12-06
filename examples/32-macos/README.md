@@ -3,10 +3,6 @@
 A macOS VM on the `apple` platform, installed from Apple's restore image, with an account and
 SSH set up on its first boot.
 
-> [!WARNING]
-> macOS guests are experimental. Everything up to the install is tested, but a full install has
-> not been run end to end yet. Please report what happens.
-
 ## What you practice
 
 - `platform: apple`: Apple's Mac machine instead of the generic UEFI one
@@ -47,7 +43,7 @@ vz image pull ipsw macos    # the newest macOS this Mac can run
 
 ```bash
 cd examples/32-macos
-vz validate                 # one warning: macOS guests are experimental
+vz validate
 vz up                       # returns once the install has started
 vz node ls                  # "installing N%", 20 to 30 minutes, then "running"
 vz node display mac         # watch it, or log in on the screen

@@ -21,11 +21,6 @@ public struct MacOSImage: ImageMaker {
     public var title: String { "macOS, the newest this Mac supports" }
     public var notes: String { "installs on the first start" }
     public var fileName: String { "macos-arm64.ipsw" }
-    /// Until a full install has passed on this version of vz.
-    public var support: Support {
-        .experimental("the macOS install has not been tested end to end yet")
-    }
-
     /// Free space kept on top of the download.
     static let margin: Int64 = 2 << 30
     /// Assumed when the server does not say: macOS 27 restore images are about 26 GB.

@@ -52,7 +52,7 @@ Every lab README says which images to pull first (`vz image pull disk debian-13`
 |---|---|---|---|
 | [11 Five distributions](11-multi-distro/) | Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux side by side on one switch. | 5 |  |
 | [31 Hello OS](31-hello-os/) | A tiny OS written in Rust that prints `hi` on the console, booted from a disk you build yourself. | 1 | Rust |
-| [32 macOS](32-macos/) | A macOS VM on the apple platform, installed from Apple's restore image, with SSH set up on its first boot. Experimental. | 1 |  |
+| [32 macOS](32-macos/) | A macOS VM on the apple platform, installed from Apple's restore image, with SSH set up on its first boot. | 1 |  |
 
 ## Links and routing
 

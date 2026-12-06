@@ -31,13 +31,7 @@ public struct ApplePlatform: Platform {
     static let installTarget = "{ path: macos.asif, size: 80GiB }"
 
     public func validate(_ node: Node, at path: String, in lab: LoadedLab) -> [ValidationIssue] {
-        var issues = [
-            ValidationIssue(
-                .warning,
-                "\(path).platform",
-                "macOS guests are experimental: the install has not been tested end to end yet"
-            )
-        ]
+        var issues: [ValidationIssue] = []
         func error(_ key: String, _ message: String) {
             issues.append(ValidationIssue(.error, "\(path).\(key)", message))
         }

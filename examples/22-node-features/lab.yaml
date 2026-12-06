@@ -58,7 +58,7 @@ nodes:
     interfaces:
       - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:22:04:00" }
 
-  # macOS guest (experimental): platform: apple. Uncomment after
+  # macOS guest: platform: apple. Uncomment after
   # vz image pull ipsw macos. The first start installs onto macos.asif.
   # No serial console: vz node display mac. One Mac runs at most two of these.
   # - name: mac

@@ -96,7 +96,6 @@ Each node's `platform` adds its own rules. The platform table checks the name an
 | `nodes[i].platform` | error | unknown platform '...'; use apple or generic | Use a known platform, or remove the key for `generic`. |
 | `nodes` | error | N apple nodes (...); one Mac runs at most 2 at a time | Apple's license allows two macOS VMs per Mac. |
 | `nodes[i].disks[j]` | error | a .ipsw restore image installs macOS; it needs platform: apple | `generic`: remove the `.ipsw`, or set `platform: apple`. |
-| `nodes[i].platform` | warning | macOS guests are experimental: the install has not been tested end to end yet | `apple`: shown for every macOS node. |
 | `nodes[i].rosetta` | error | the Rosetta share is for Linux guests; macOS has Rosetta built in | `apple`: remove `rosetta`. |
 | `nodes[i].nestedVirtualization` | error | nested virtualization needs platform: generic | `apple`: remove it. |
 | `nodes[i].secureBoot` | error | secureBoot is a UEFI setting; macOS boots with Apple's own secure boot | `apple`: remove it. |

@@ -166,7 +166,6 @@ Rules for `apple` (checked by `vz validate`):
 - macOS installs onto the first disk that is not a `.ipsw`. It must be writable and must not use `overlay`, for example `{ path: macos.asif, size: 80GiB }`.
 - `rosetta`, `nestedVirtualization`, `secureBoot` and `clipboard` are errors. `displays: []` is an error: the installer and the login window need a screen. `consoleLog` is a warning: macOS writes nothing there.
 - One Mac runs at most 2 `apple` nodes at a time.
-- It is experimental: every `apple` node gets a warning until a full install has been tested.
 
 A `.ipsw` under `disks` on a `generic` node is an error.
 

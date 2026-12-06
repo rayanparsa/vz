@@ -143,7 +143,7 @@ let account = """
 
         let issues = platform.validate(node, at: "nodes[0]", in: lab)
         #expect(issues.errors.isEmpty, "\(issues)")
-        #expect(issues.warnings.map(\.path) == ["nodes[0].platform"], "only the experimental warning")
+        #expect(issues.warnings.isEmpty, "\(issues)")
     }
 
     @Test func withoutInitSetupAssistantRuns() throws {
