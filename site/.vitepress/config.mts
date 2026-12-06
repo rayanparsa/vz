@@ -1,4 +1,5 @@
 // The site is built from the repository's own Markdown: docs/ and examples/.
+import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { defineConfig } from 'vitepress'
@@ -49,7 +50,7 @@ function githubLinks(md: any) {
 }
 
 // Placeholders like <node> or disk<N> are text on GitHub but would be Vue elements here.
-const htmlTags = /^<\/?(a|b|br|code|details|div|em|i|img|kbd|p|picture|source|span|strong|sub|summary|sup|table|td|th|tr)\b/i
+const htmlTags = /^<\/?(a|b|br|code|details|div|em|h[1-6]|i|img|kbd|p|picture|source|span|strong|sub|summary|sup|table|td|th|tr)\b/i
 function placeholders(md: any) {
   md.core.ruler.push('placeholders', (state: any) => {
     const walk = (tokens: any[]) => {
@@ -64,10 +65,22 @@ function placeholders(md: any) {
   })
 }
 
+// The newest release tag, for the nav. The pages workflow fetches tags; a checkout without them says "Releases".
+function latestTag(): string {
+  try {
+    return execFileSync('git', ['describe', '--tags', '--abbrev=0', '--match', 'v*'], { cwd: root, encoding: 'utf8' }).trim()
+  } catch {
+    return 'Releases'
+  }
+}
+const version = latestTag()
+
+const description = 'Real VMs, switches and cables from one YAML file. Native on Apple silicon, with no QEMU, root or daemon.'
+
 export default withMermaid(
   defineConfig({
     title: 'vz',
-    description: 'Declarative VM and network labs on macOS',
+    description,
     base: '/vz/',
     srcDir: '..',
     srcExclude: ['README.md', 'AGENTS.md', 'CODE_OF_CONDUCT.md', 'SECURITY.md', '.github/**', 'Sources/**', 'Tests/**', '**/node_modules/**'],
@@ -79,10 +92,24 @@ export default withMermaid(
     },
     // The Markdown lives outside site/, where Node cannot find site/node_modules.
     vite: {
+      publicDir: path.resolve(__dirname, '../public'),
       resolve: {
         alias: [{ find: /^vue($|\/.*)/, replacement: path.resolve(__dirname, '../node_modules/vue') + '$1' }],
       },
     },
+    head: [
+      ['link', { rel: 'icon', type: 'image/svg+xml', href: '/vz/favicon.svg' }],
+      ['link', { rel: 'apple-touch-icon', href: '/vz/apple-touch-icon.png' }],
+      ['meta', { name: 'theme-color', content: '#0f0f11' }],
+      ['meta', { property: 'og:type', content: 'website' }],
+      ['meta', { property: 'og:site_name', content: 'vz' }],
+      ['meta', { property: 'og:title', content: 'vz: network labs on your Mac, from one YAML file' }],
+      ['meta', { property: 'og:description', content: description }],
+      ['meta', { property: 'og:image', content: 'https://rayanparsa.github.io/vz/og.png' }],
+      ['meta', { property: 'og:image:width', content: '1280' }],
+      ['meta', { property: 'og:image:height', content: '640' }],
+      ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
+    ],
     cleanUrls: true,
     lastUpdated: true,
     markdown: {
@@ -96,7 +123,7 @@ export default withMermaid(
         { text: 'Quick start', link: '/docs/getting-started/quick-start' },
         { text: 'Docs', link: '/docs/' },
         { text: 'Examples', link: '/examples/' },
-        { text: 'v1.0.0', link: `${repo}/releases/latest` },
+        { text: version, link: `${repo}/releases/latest` },
       ],
       sidebar: {
         '/docs/': [
@@ -113,6 +140,10 @@ export default withMermaid(
       editLink: { pattern: `${repo}/edit/main/:path` },
       search: { provider: 'local' },
       outline: [2, 3],
+      footer: {
+        message: `Apache-2.0 · Built on Apple's Virtualization, vmnet and DiskImageKit`,
+        copyright: `<a href="${repo}/releases">Releases</a> · <a href="${repo}/security/policy">Security</a> · <a href="${repo}">GitHub</a>`,
+      },
     },
   }),
 )
