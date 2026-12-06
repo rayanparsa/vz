@@ -3,6 +3,8 @@
 A macOS VM on the `apple` platform, installed from Apple's restore image, with an account and
 SSH set up on its first boot.
 
+<img src="../../docs/assets/macos-guest.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="800">
+
 ## What you practice
 
 - `platform: apple`: Apple's Mac machine instead of the generic UEFI one

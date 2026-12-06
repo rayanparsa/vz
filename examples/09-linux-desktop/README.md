@@ -2,6 +2,8 @@
 
 A Debian Xfce desktop in a window, with sound and a shared clipboard.
 
+<img src="../../docs/assets/debian-desktop.jpg" alt="vz node display of a Debian 13 Xfce desktop with a terminal showing the Debian version, the arm64 kernel and the memory" width="800">
+
 ## What you practice
 
 - `displays`, `sound` and `clipboard`

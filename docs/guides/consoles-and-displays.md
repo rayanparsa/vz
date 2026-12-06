@@ -113,6 +113,8 @@ Open the window:
 vz node display desktop
 ```
 
+<img src="../assets/fedora-desktop.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview, from the Fedora desktop example" width="800">
+
 The window belongs to the background lab process, because a running VM cannot move to another
 process. Closing it does not stop the VM; run the command again to bring it back.
 
