@@ -26,6 +26,8 @@ public protocol MachinePart {
 /// not a missing value: it explains what to use instead.
 @MainActor
 public protocol ConsolePart: MachinePart {
+    /// False when attaching always fails, so the CLI can suggest something else.
+    var isAvailable: Bool { get }
     /// The console of a running node. Throws when the node has none.
     func multiplexer() throws -> ConsoleMultiplexer
     /// Called once the VM exists, and when the lab stops.
@@ -45,13 +47,15 @@ public protocol DisplayPart: MachinePart {
 ///   isNeeded()     after the VM exists; false once installed
 ///   install()      with the stopped VM, in the background; reports progress
 ///   firstStart()   starts the VM after the install (may pass start options)
+/// A first start that failed is tried again on the next start: needsFirstStart().
 @MainActor
 public protocol InstallStep {
     func prepare(for node: Node, in lab: LoadedLab) async throws
     func isNeeded(_ state: NodeStateDirectory) -> Bool
     func install(_ vm: VZVirtualMachine, state: NodeStateDirectory, progress: @escaping @MainActor (Double) -> Void)
         async throws
-    func firstStart(_ vm: VZVirtualMachine) async throws
+    func needsFirstStart(_ state: NodeStateDirectory) -> Bool
+    func firstStart(_ vm: VZVirtualMachine, state: NodeStateDirectory) async throws
 }
 
 /// The platform-specific half of a machine, chosen by the node's platform.

@@ -3,9 +3,7 @@
 A macOS VM on the `apple` platform, installed from Apple's restore image, with an account and
 SSH set up on its first boot.
 
-> [!WARNING]
-> macOS guests are experimental. Everything up to the install is tested, but a full install has
-> not been run end to end yet. Please report what happens.
+<img src="./screenshot.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="800">
 
 ## What you practice
 
@@ -30,7 +28,7 @@ flowchart LR
 
 | Node | Disks | CPUs / memory | Addresses | Role |
 |---|---|---|---|---|
-| `mac` | `macos-arm64.ipsw` installer, empty 80GiB disk | 4 / 8GiB | mgmt 10.132.0.11 | macOS, login `lab` / `lab` |
+| `mac` | `macos-arm64.ipsw` installer, empty 80GiB disk | 4 / 8GiB | mgmt 10.132.0.11 | macOS, login `lab` / `labpass` |
 
 ## Before you start
 
@@ -47,11 +45,11 @@ vz image pull ipsw macos    # the newest macOS this Mac can run
 
 ```bash
 cd examples/32-macos
-vz validate                 # one warning: macOS guests are experimental
+vz validate
 vz up                       # returns once the install has started
-vz node ls                  # "installing N%", 20 to 30 minutes, then "running"
+vz node ls                  # "installing N%" for a few minutes (about 4 on an M3 Pro), then "running"
 vz node display mac         # watch it, or log in on the screen
-ssh lab@10.132.0.11             # password: lab
+ssh lab@10.132.0.11             # password: labpass
 ```
 
 ## Try it

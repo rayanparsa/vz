@@ -31,13 +31,7 @@ public struct ApplePlatform: Platform {
     static let installTarget = "{ path: macos.asif, size: 80GiB }"
 
     public func validate(_ node: Node, at path: String, in lab: LoadedLab) -> [ValidationIssue] {
-        var issues = [
-            ValidationIssue(
-                .warning,
-                "\(path).platform",
-                "macOS guests are experimental: the install has not been tested end to end yet"
-            )
-        ]
+        var issues: [ValidationIssue] = []
         func error(_ key: String, _ message: String) {
             issues.append(ValidationIssue(.error, "\(path).\(key)", message))
         }
@@ -59,6 +53,9 @@ public struct ApplePlatform: Platform {
         }
         if node.displays.isEmpty {
             error("displays", "macOS needs a display for its installer and login window")
+        } else if node.displays.count > 1 {
+            // VZMacGraphicsDeviceConfiguration has one display port; Virtualization refuses more at start.
+            error("displays", "the Mac machine has one display port: list one display, not \(node.displays.count)")
         }
         if node.consoleLog {
             warning("consoleLog", "macOS writes nothing to \(Product.name)'s serial console")
@@ -163,6 +160,8 @@ struct MacFirstBoot: Equatable {
 
     static let supportedKeys: Set<String> = ["users", "chpasswd", "ssh_pwauth"]
     static let supportedUserKeys: Set<String> = ["name", "gecos", "plain_text_passwd", "lock_passwd"]
+    /// Shorter passwords make Virtualization refuse the first start.
+    static let minimumPasswordLength = 4
 
     static func read(_ url: URL) throws -> MacFirstBoot {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
@@ -212,6 +211,11 @@ struct MacFirstBoot: Equatable {
         guard let password = user["plain_text_passwd"] as? String ?? chpasswd(root, for: name), !password.isEmpty
         else {
             throw Failure("macOS needs a password for user \(name): set plain_text_passwd")
+        }
+        guard password.count >= minimumPasswordLength else {
+            throw Failure(
+                "macOS needs a password of at least \(minimumPasswordLength) characters for user \(name): change plain_text_passwd"
+            )
         }
         result.account = MacAccount(
             username: name,

@@ -113,7 +113,7 @@ compression. Snapshots are ignored: the active image is converted.
 | `almalinux-10` | disk | `almalinux` | AlmaLinux 10 GenericCloud | RHEL family; qcow2, converted | tested | `almalinux-10-cloud-arm64.raw` |
 | `rocky-10` | disk | `rocky` | Rocky Linux 10 GenericCloud | RHEL family; qcow2, converted | tested | `rocky-10-cloud-arm64.raw` |
 | `debian-13` | iso | `debian` | Debian 13 trixie netinst | installer; use node display | tested | `debian-13-netinst-arm64.iso` |
-| `macos` | ipsw | | macOS, the newest this Mac supports | installs on the first start | experimental | `macos-arm64.ipsw` |
+| `macos` | ipsw | | macOS, the newest this Mac supports | installs on the first start | tested | `macos-arm64.ipsw` |
 
 "Tested" means the image boots to a login prompt under vz. `vz image ls` is always the
 current list for your build.
@@ -153,8 +153,9 @@ install. The second disk is the empty disk the installer writes to.
 
 macOS runs on Apple's Mac machine, so its node says `platform: apple`. Apple publishes no ready
 macOS disk, only a restore image (IPSW). It works like an installer ISO: list it under `disks`,
-next to an empty disk, and the first `vz up` installs macOS onto that disk. It is
-experimental: the full install has not been tested end to end yet.
+next to an empty disk, and the first `vz up` installs macOS onto that disk.
+
+<img src="../../examples/32-macos/screenshot.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="800">
 
 ```bash
 vz image pull ipsw macos         # about 26 GB; checks the free space first
@@ -181,7 +182,7 @@ the Mac and turns it into the account macOS creates on its first boot, without S
 ```yaml
 #cloud-config
 users:
-  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+  - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
 ssh_pwauth: true               # Remote Login (SSH); on unless false
 ```
 
@@ -189,14 +190,14 @@ Then:
 
 ```bash
 vz up                      # returns once the install has started
-vz node ls                 # "installing N%" for 20 to 30 minutes, then "running"
+vz node ls                 # "installing N%" for a few minutes (about 4 on an M3 Pro), then "running"
 vz node display mac        # the macOS screen
 ssh lab@<address from node ls>
 ```
 
 - There is no serial console: use `vz node display` or SSH.
 - Without `init`, macOS runs Setup Assistant on the display.
-- Only the first user, its password, its full name (`gecos`) and `ssh_pwauth` are used.
+- Only the first user, its password (at least 4 characters), its full name (`gecos`) and `ssh_pwauth` are used.
   `vz validate` warns about anything else in the file.
 - Once macOS is installed, the node starts without the `.ipsw`; you may remove it.
 - `vz node reset` deletes the installed system's Mac files, so the next `up` installs again.

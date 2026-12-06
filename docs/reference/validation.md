@@ -96,17 +96,17 @@ Each node's `platform` adds its own rules. The platform table checks the name an
 | `nodes[i].platform` | error | unknown platform '...'; use apple or generic | Use a known platform, or remove the key for `generic`. |
 | `nodes` | error | N apple nodes (...); one Mac runs at most 2 at a time | Apple's license allows two macOS VMs per Mac. |
 | `nodes[i].disks[j]` | error | a .ipsw restore image installs macOS; it needs platform: apple | `generic`: remove the `.ipsw`, or set `platform: apple`. |
-| `nodes[i].platform` | warning | macOS guests are experimental: the install has not been tested end to end yet | `apple`: shown for every macOS node. |
 | `nodes[i].rosetta` | error | the Rosetta share is for Linux guests; macOS has Rosetta built in | `apple`: remove `rosetta`. |
 | `nodes[i].nestedVirtualization` | error | nested virtualization needs platform: generic | `apple`: remove it. |
 | `nodes[i].secureBoot` | error | secureBoot is a UEFI setting; macOS boots with Apple's own secure boot | `apple`: remove it. |
 | `nodes[i].clipboard` | error | clipboard sharing needs a SPICE agent in the guest, and macOS has none | `apple`: remove it. |
 | `nodes[i].displays` | error | macOS needs a display for its installer and login window | `apple`: remove `displays: []`. |
+| `nodes[i].displays` | error | the Mac machine has one display port: list one display, not N | `apple`: keep one entry under `displays`. |
 | `nodes[i].consoleLog` | warning | macOS writes nothing to vz's serial console | `apple`: remove `consoleLog`; use `vz node display`. |
 | `nodes[i].disks` | error | list one restore image (.ipsw), not N | `apple`: keep one `.ipsw`. |
 | `nodes[i].disks` | error | macOS needs a disk to install onto: add a writable disk with a size, for example { path: macos.asif, size: 80GiB } | `apple`: add that disk. |
 | `nodes[i].disks[j]` | error | macOS installs onto the first disk that is not a .ipsw: make it writable, without overlay, for example { path: macos.asif, size: 80GiB } | `apple`: remove `overlay` and `readOnly` from that disk, or put another disk first. |
-| `nodes[i].init` | error | for platform apple, init must be a #cloud-config file / not valid YAML / the first user under users needs a name / macOS needs a password for user ...: set plain_text_passwd / cannot read ... | `apple`: fix the user-data file. See [init](lab-file.md#init). |
+| `nodes[i].init` | error | for platform apple, init must be a #cloud-config file / not valid YAML / the first user under users needs a name / macOS needs a password for user ...: set plain_text_passwd / macOS needs a password of at least 4 characters for user ...: change plain_text_passwd / cannot read ... | `apple`: fix the user-data file. See [init](lab-file.md#init). |
 | `nodes[i].init` | warning | macOS uses only users and ssh_pwauth from init; ignored: ... | `apple`: other cloud-config keys do nothing on macOS. |
 | `nodes[i].init` | warning | macOS creates only the first user, ... / macOS ignores these keys of user ...: ... / ssh_pwauth needs a user under users; without one, Setup Assistant runs | `apple`: informational. |
 

@@ -1,0 +1,25 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
+# 33 Ubuntu desktop: An Ubuntu 26.04 GNOME desktop in a window, installed on the cloud image at first boot.
+# See README.md in this folder.
+schemaVersion: 27
+name: ubuntu-desktop
+
+nodes:
+  - name: desktop
+    cpus: 4
+    memory: 6GiB
+    consoleLog: true
+    displays: [{ width: 1920, height: 1080 }]
+    sound: { output: true }
+    disks:
+      - { path: ~/.vz/images/ubuntu-26.04-server-cloudimg-arm64.raw, overlay: true, size: 32GiB }
+    init: ./init/desktop
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:33:01:00" }
+
+switches:
+  mgmt:
+    nat4: true
+    ipv4Subnet: 10.133.0.0/24
+    dhcpReservations:
+      - { mac: "52:54:00:33:01:00", ipv4: 10.133.0.11 }

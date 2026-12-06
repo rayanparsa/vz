@@ -42,7 +42,7 @@ let macNode = """
 let account = """
     #cloud-config
     users:
-      - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+      - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
     ssh_pwauth: false
     """
 
@@ -139,11 +139,11 @@ let account = """
 
         let install = try #require(plan.install as? MacOSInstall)
         #expect(install.restoreImage == lab.directory.appendingPathComponent("images/macos.ipsw").standardizedFileURL)
-        #expect(install.account == MacAccount(username: "lab", password: "lab", fullName: "Lab User", ssh: false))
+        #expect(install.account == MacAccount(username: "lab", password: "labpass", fullName: "Lab User", ssh: false))
 
         let issues = platform.validate(node, at: "nodes[0]", in: lab)
         #expect(issues.errors.isEmpty, "\(issues)")
-        #expect(issues.warnings.map(\.path) == ["nodes[0].platform"], "only the experimental warning")
+        #expect(issues.warnings.isEmpty, "\(issues)")
     }
 
     @Test func withoutInitSetupAssistantRuns() throws {
@@ -174,6 +174,20 @@ let account = """
             ]
         )
         #expect(issues.warnings.contains { $0.path == "nodes[0].consoleLog" })
+    }
+
+    /// Virtualization refuses to start a Mac machine with more displays than its one display port.
+    @Test func oneDisplayOnly() throws {
+        let lab = try loadLab(
+            """
+              - name: mac
+                platform: apple
+                displays: [{ width: 1920, height: 1080 }, { width: 1280, height: 800 }]
+                disks: [{ path: m.ipsw }, { path: macos.asif, size: 80GiB }]
+            """
+        )
+        let issues = platform.validate(lab.lab.nodes[0], at: "nodes[0]", in: lab)
+        #expect(errors(issues)["nodes[0].displays"]?.contains("one display port") == true)
     }
 
     @Test func needsOneInstallerAndADiskToInstallOnto() throws {
@@ -223,14 +237,24 @@ let account = """
         }
     }
 
+    /// Virtualization refuses the first start with a shorter password.
+    @Test func passwordNeedsFourCharacters() throws {
+        #expect(throws: MacFirstBoot.Failure.self) {
+            _ = try MacFirstBoot.parse("#cloud-config\nusers:\n  - { name: lab, plain_text_passwd: lab }\n")
+        }
+        #expect(
+            try MacFirstBoot.parse("#cloud-config\nusers:\n  - { name: lab, plain_text_passwd: labs }\n").account != nil
+        )
+    }
+
     @Test func onlyTheFirstUserIsCreated() throws {
         let result = try MacFirstBoot.parse(
             """
             #cloud-config
             users:
               - default
-              - { name: a, plain_text_passwd: x }
-              - { name: b, plain_text_passwd: y }
+              - { name: a, plain_text_passwd: apass }
+              - { name: b, plain_text_passwd: bpass }
             """
         )
         #expect(result.account?.username == "a")

@@ -194,7 +194,7 @@ Details:
 - **`node display`.** The window is opened by the lab process. Fails if the node has `displays: []`.
 - **`node logs`.** Needs `consoleLog: true` on the node. A new log file starts each time `vz up` starts the node (a reboot inside the guest keeps the same file). `--boot 0` is the latest file, `--boot 1` the one before, and so on. `--follow` keeps printing new output until you press <kbd>Ctrl</kbd>+<kbd>C</kbd>. It has no short form, because `-f` is the lab file.
 - **`node memory`.** The size uses `B`, `KiB`, `MiB`, `GiB` or `TiB`. It must be a multiple of 1MiB, at least the Virtualization framework minimum, and at most the node's `memory`. The guest needs a balloon driver (virtio_balloon in Linux).
-- **`node reset`.** Asks for confirmation unless `--yes`. Besides disk layers and the seed, it deletes the files the node's platform names: `efi-vars.fd` on `generic`; `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage` and `macos-installed` on `apple`. On the next `vz up` a `generic` node starts again from its clean base image with new UEFI variables, so cloud-init runs again, and an `apple` node installs macOS again. On `generic` the machine identifier is kept; console logs are always kept. Disks without `overlay: true` are written in place and are not reset.
+- **`node reset`.** Asks for confirmation unless `--yes`. Besides disk layers and the seed, it deletes the files the node's platform names: `efi-vars.fd` on `generic`; `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage`, `macos-installed` and `macos-first-start` on `apple`. On the next `vz up` a `generic` node starts again from its clean base image with new UEFI variables, so cloud-init runs again, and an `apple` node installs macOS again. On `generic` the machine identifier is kept; console logs are always kept. Disks without `overlay: true` are written in place and are not reset.
 
 ### `vz link`
 
@@ -407,6 +407,7 @@ A lab file that cannot be loaded or has errors prints a validation report instea
       "state": "running",
       "cpus": 1,
       "memory": "1GiB",
+      "console": true,
       "interfaces": [
         {
           "name": "mgmt",
@@ -429,7 +430,8 @@ A lab file that cannot be loaded or has errors prints a validation report instea
 | Field | Notes |
 |---|---|
 | `pid`, `ready` | Set by `up` (and by the internal `ping`). |
-| `nodes[].state` | `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring` or `unknown`. |
+| `nodes[].state` | `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring` or `unknown`; on `apple` also `installing N%`, `install failed` or `first start failed`. |
+| `nodes[].console` | `false` when the node's platform has no serial console (`apple`): use `node display`. |
 | `nodes[].memory` | The configured size as text, for example `1GiB`. |
 | `interfaces[].connected` | `true` when the NIC is plugged in right now. |
 | `interfaces[].reservedIP` | The DHCP reservation for this MAC on its switch, if any. |

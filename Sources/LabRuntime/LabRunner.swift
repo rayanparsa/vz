@@ -37,9 +37,10 @@ public final class LabRunner {
     private var linkEnds: [String: [PortBinding]] = [:]
     private var diskImages: [DiskImage] = []
     private var idleSuppressed = 0
-    /// Nodes being installed (fraction done), and nodes whose install failed.
+    /// Nodes being installed (fraction done), and why an install step failed:
+    /// "install failed" or "first start failed".
     private var installing: [String: Double] = [:]
-    private var installFailed: Set<String> = []
+    private var installFailed: [String: String] = [:]
     private let displays = DisplayHost()
     private lazy var forwarder = LocalForwarder { [weak self] message in
         Task { @MainActor in self?.log(message) }
@@ -124,7 +125,11 @@ public final class LabRunner {
             }
             log("starting \(item.node.name)")
             do {
-                try await vm.start()
+                if let step = item.install, step.needsFirstStart(state) {
+                    try await step.firstStart(vm, state: state)
+                } else {
+                    try await vm.start()
+                }
             } catch {
                 throw RuntimeError.configuration(
                     node: item.node.name,
@@ -179,6 +184,7 @@ public final class LabRunner {
                 state: stateLabel(guest),
                 cpus: guest.node.cpus,
                 memory: guest.node.memory.description,
+                console: guest.console.isAvailable,
                 interfaces: interfaces
             )
         }
@@ -579,13 +585,22 @@ public final class LabRunner {
             }
             do {
                 try await step.install(vm, state: state) { fraction in self?.installing[name] = fraction }
-                self?.installing[name] = nil
-                self?.log("installed \(name); starting it")
-                try await step.firstStart(vm)
             } catch {
                 self?.installing[name] = nil
-                self?.installFailed.insert(name)
+                self?.installFailed[name] = "install failed"
                 self?.log("\(name): install failed: \(error.localizedDescription)")
+                return
+            }
+            self?.installing[name] = nil
+            self?.log("installed \(name); starting it")
+            do {
+                try await step.firstStart(vm, state: state)
+            } catch {
+                self?.installFailed[name] = "first start failed"
+                self?.log(
+                    "\(name): first start failed: \(error.localizedDescription). "
+                        + "The install is kept: fix the cause and run \(Product.name) up again"
+                )
             }
         }
     }
@@ -595,8 +610,8 @@ public final class LabRunner {
         if let fraction = installing[name] {
             return "installing \(Int(fraction * 100))%"
         }
-        if installFailed.contains(name) && !isAlive(guest.vm.state) {
-            return "install failed"
+        if let failure = installFailed[name], !isAlive(guest.vm.state) {
+            return failure
         }
         return label(guest.vm.state)
     }

@@ -57,7 +57,7 @@ import Testing
         // macOS fetches through Virtualization, not a checksum list.
         let macos = try #require(catalog.image(ImageReference(.ipsw, "macos")))
         #expect(!(macos is any DownloadImageMaker))
-        #expect(macos.support != .tested)
+        #expect(macos.support == .tested)
     }
 
     @Test func labFileLinesNameTheFile() throws {

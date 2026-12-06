@@ -22,7 +22,7 @@ desk. The [examples](../examples/README.md) show the range.
   routing daemons, change sysctls or run Kubernetes.
 
 vz is not a general desktop virtualization app, and it does not run Windows guests.
-A macOS guest is experimental: set `platform: apple` on the node. See [Images](guides/images.md#macos-guests).
+For a macOS guest, set `platform: apple` on the node. See [Images](guides/images.md#macos-guests).
 
 ### Does it need root or `sudo`?
 
@@ -37,11 +37,14 @@ No. It needs Apple silicon and macOS 27, because it uses APIs that are new in ma
 arm64 systems that boot with UEFI. Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux disks are
 tested and can be pulled with `vz image pull`. Any other arm64 UEFI disk or installer ISO can be listed under `disks`.
 
-A macOS guest is experimental. Set `platform: apple` on the node and list the IPSW from
+macOS 27 guests work too. Set `platform: apple` on the node and list the IPSW from
 `vz image pull ipsw macos` under `disks`, next to an empty disk; the first start installs
 macOS. There is no serial console: use `vz node display`. One Mac runs at most two of these
 nodes. See [macOS guests](guides/images.md#macos-guests) and
 [`platform`](reference/lab-file.md#platform).
+
+Windows 11 does not boot: Apple's generic machine lacks what Windows needs before it reaches
+Setup. See [issue #27](https://github.com/rayanparsa/vz/issues/27).
 
 ### Can I run x86_64 programs in a guest?
 
@@ -78,7 +81,7 @@ instead: see [Managing labs](guides/managing-labs.md).
 ### Can I run several labs at the same time?
 
 Yes, as long as they have different names and their switch subnets do not overlap. Memory is
-usually the real limit. All 32 examples use distinct subnets and MACs, so any of them can run
+usually the real limit. All 34 examples use distinct subnets and MACs, so any of them can run
 together. `vz ls` lists what is running.
 
 ### Can I start only some nodes?

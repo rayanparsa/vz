@@ -164,9 +164,8 @@ Rules for `apple` (checked by `vz validate`):
 
 - List one `.ipsw` restore image under `disks`. It is read by the installer and never attached to the VM; it keeps its index, so other disks keep theirs. Once macOS is installed, the node also starts without it.
 - macOS installs onto the first disk that is not a `.ipsw`. It must be writable and must not use `overlay`, for example `{ path: macos.asif, size: 80GiB }`.
-- `rosetta`, `nestedVirtualization`, `secureBoot` and `clipboard` are errors. `displays: []` is an error: the installer and the login window need a screen. `consoleLog` is a warning: macOS writes nothing there.
+- `rosetta`, `nestedVirtualization`, `secureBoot` and `clipboard` are errors. `displays: []` is an error: the installer and the login window need a screen. More than one display is an error: the Mac machine has one display port. `consoleLog` is a warning: macOS writes nothing there.
 - One Mac runs at most 2 `apple` nodes at a time.
-- It is experimental: every `apple` node gets a warning until a full install has been tested.
 
 A `.ipsw` under `disks` on a `generic` node is an error.
 
@@ -188,14 +187,14 @@ On `apple`, `init` is the same kind of `#cloud-config` user-data file (or a fold
 ```yaml
 #cloud-config
 users:
-  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+  - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
 ssh_pwauth: true
 ```
 
 | cloud-config | macOS |
 |---|---|
 | first entry of `users`: `name` | the account's user name |
-| `plain_text_passwd`, or a `type: text` password for that name under `chpasswd.users` | its password (required) |
+| `plain_text_passwd`, or a `type: text` password for that name under `chpasswd.users` | its password (required, at least 4 characters) |
 | `gecos` | the full name on the login window (default: the user name) |
 | `ssh_pwauth` | Remote Login (SSH): on unless it is `false` |
 
@@ -274,6 +273,7 @@ sound: { output: true, input: false }
 | `sound.input` | boolean | `false` | The Mac's default input (microphone) is the guest's input. |
 
 - Each display is one scanout of a virtio graphics device: 2D only, no GPU acceleration. A display also adds a USB keyboard and pointer. Open it with `vz node display <node>`. An `apple` node uses Mac graphics, a Mac keyboard and a trackpad instead, and opens the same way.
+- List one display. A `generic` node accepts several, but each is a separate graphics device (Virtualization allows one scanout per device): Linux sees one GPU per display, desktops drive only the first, and the window shows only the first. An `apple` node takes exactly one display.
 - Without the `displays` key a node gets one 1280x800 display, so `node display` works without planning ahead. `displays: []` turns graphics off.
 - Some images have no graphics driver. The `debian-13` cloud kernel has none; use `debian-13-generic` for a desktop.
 - `sound` with both `output` and `input` false adds nothing, and vz warns.

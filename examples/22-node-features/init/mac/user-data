@@ -3,5 +3,5 @@
 # vz reads this file on the Mac: macOS creates the first user on its
 # first boot, and ssh_pwauth turns Remote Login on. Other keys are ignored.
 users:
-  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+  - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
 ssh_pwauth: true

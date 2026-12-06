@@ -192,7 +192,9 @@ struct Status: AsyncParsableCommand {
         var owners: [Int] = []
         for (index, node) in listed.enumerated() {
             for (position, interface) in node.interfaces.enumerated() {
-                let warnings = Self.notes(node.name, interface)
+                // Addresses only mean something once the guest runs (not while installing).
+                let live = node.state == "running" || node.state == "paused"
+                let warnings = live ? Self.notes(node.name, interface) : []
                 notes.append(contentsOf: warnings)
                 var address = interface.ip ?? ""
                 if !warnings.isEmpty { address = (address + " " + Glyph.warn).yellow }

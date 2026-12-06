@@ -1,6 +1,6 @@
 # Writing examples
 
-How to add a lab to [`examples/`](../../examples/) so it looks and works like the other thirty. Examples are documentation that runs: users copy them with `vz init --example`, and they ship inside every release.
+How to add a lab to [`examples/`](../../examples/) so it looks and works like the others. Examples are documentation that runs: users copy them with `vz init --example`, and they ship inside every release.
 
 ## Folder layout
 
@@ -13,12 +13,14 @@ examples/NN-short-name/
 │       ├── user-data
 │       └── network-config
 ├── .gitignore          # only when the lab creates disk files: *.asif
+├── screenshot.jpg      # only for labs with a display: what vz node display shows
 └── ansible/ terraform/ k8s/ ...   # only when the lab uses those tools
 ```
 
 - `NN` is the next free two-digit number. `vz init --example` accepts the whole folder name, the number (`14`) or the part after the number (`ospf-triangle`).
 - Every folder with a `lab.yaml` is an example. Keep scratch folders out of `examples/`.
 - Disks the lab creates (`size:` without `overlay`) are written next to `lab.yaml`. Ignore them with a `.gitignore` that lists `*.asif`.
+- Keep everything the README uses inside the folder, screenshots included: `vz init --example` copies the folder and releases ship it, so a link to `../../docs/` breaks there.
 
 ## Conventions
 
@@ -32,7 +34,7 @@ These are the rules from [`examples/README.md`](../../examples/README.md). They 
 | MAC addresses | `52:54:00:NN:<node>:<nic>`: node numbers from `01`, NIC numbers from `00` |
 | DHCP | A reservation for every switch NIC, so the README can name its address before `vz up` |
 | `mgmt` NIC | Every node's first NIC, on the NAT switch: SSH and package downloads. Exercise traffic uses the other NICs |
-| Login | `lab` / `lab` on the console and over SSH, with passwordless `sudo` |
+| Login | `lab` / `lab` on the console and over SSH, with passwordless `sudo`. macOS nodes use `lab` / `labpass`: macOS needs 4 or more characters |
 | Disk | `~/.vz/images/debian-13-genericcloud-arm64.raw` with `overlay: true`, unless the lab is about something else. `debian-13-generic-arm64.raw` when it needs a display or VirtioFS |
 
 ## lab.yaml

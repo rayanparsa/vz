@@ -11,7 +11,7 @@
 //       ├── cidata.iso
 //       ├── console-<yyyyMMdd-HHmmss>.log
 //       └── platform files: efi-vars.fd and machine-id (generic),
-//           mac-* and macos-installed (apple)
+//           mac-*, macos-installed and macos-first-start (apple)
 
 import Foundation
 

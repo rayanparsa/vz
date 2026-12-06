@@ -267,7 +267,7 @@ Rosetta must be installed on the Mac (`softwareupdate --install-rosetta`); other
 | `<state>/<node>/disk<N>.overlay.asif` | yes | yes |
 | `<state>/<node>/disk<N>.cache.asif` | yes | yes |
 | `<state>/<node>/cidata.iso` | yes | yes |
-| platform files (`efi-vars.fd`, or `mac-*` and `macos-installed` on `apple`) | yes | yes |
+| platform files (`efi-vars.fd`, or `mac-*`, `macos-installed` and `macos-first-start` on `apple`) | yes | yes |
 | disk files at a `path` (base images, created disks) | no | no |
 
 See [Files and environment](../reference/files-and-environment.md) for the whole layout.

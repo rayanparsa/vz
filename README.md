@@ -13,7 +13,7 @@ Describe virtual machines, switches and cables in one YAML file.<br>
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
-[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [34 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
 
 <sub>Built on Apple's <a href="https://developer.apple.com/documentation/virtualization">
 Virtualization</a> · <a href="https://developer.apple.com/documentation/vmnet">
@@ -126,11 +126,22 @@ vz down                  # shut everything down
   shared [clipboard](docs/guides/consoles-and-displays.md#clipboard)
   and [sound](docs/guides/consoles-and-displays.md#sound).
 
+<table>
+  <tr>
+    <td><img src="examples/32-macos/screenshot.jpg" alt="vz node display of a macOS 27 guest: System Settings shows About with macOS Golden Gate 27.2.1, an Apple M3 Pro (Virtual) chip, 8 GB of memory and an Apple Virtual Display at 1920 by 1080" width="420"><br><a href="examples/32-macos/">macOS 27</a> (<code>platform: apple</code>)</td>
+    <td><img src="examples/33-ubuntu-desktop/screenshot.jpg" alt="vz node display of Ubuntu 26.04.1 LTS with GNOME, showing the Welcome to Ubuntu screen" width="420"><br><a href="examples/33-ubuntu-desktop/">Ubuntu 26.04 GNOME</a></td>
+  </tr>
+  <tr>
+    <td><img src="examples/34-fedora-desktop/screenshot.jpg" alt="vz node display of Fedora 44 with GNOME 50 in the activities overview" width="420"><br><a href="examples/34-fedora-desktop/">Fedora 44 GNOME</a></td>
+    <td><img src="examples/09-linux-desktop/screenshot.jpg" alt="vz node display of a Debian 13 Xfce desktop with a terminal showing the Debian version, the arm64 kernel and the memory" width="420"><br><a href="examples/09-linux-desktop/">Debian 13 Xfce</a></td>
+  </tr>
+</table>
+
 **Hardware you can toggle**
 
 - A [memory balloon](docs/guides/managing-labs.md#memory-balloon), [Rosetta](docs/guides/storage.md#rosetta), [nested virtualization](docs/guides/managing-labs.md#nested-virtualization)
   (M3 and newer) and [Secure Boot](docs/guides/managing-labs.md#secure-boot).
-- [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`, experimental).
+- [macOS guests](docs/guides/images.md#macos-guests) on Apple's Mac machine (`platform: apple`).
 
 **Automation**
 
@@ -260,7 +271,7 @@ All documentation lives in [`docs/`](docs/README.md). Pick a starting point:
 
 ## Examples
 
-[`examples/`](examples/README.md) holds 32 ready-to-run labs.
+[`examples/`](examples/README.md) holds 34 ready-to-run labs.
 
 ```bash
 vz init --example ospf-triangle  # copy any example into an empty folder, by number or name

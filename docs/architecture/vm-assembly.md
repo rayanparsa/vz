@@ -56,7 +56,7 @@ These are in [`MachinePart.swift`](../../Sources/LabRuntime/Machine/MachinePart.
 
 [`MachineAssembly`](../../Sources/LabRuntime/Machine/MachineAssembly.swift) collects device lists (storage, USB, shares, NICs, serial ports, graphics, keyboards, pointers, console devices, audio) because Virtualization takes each list whole. `finish()` writes them into the configuration, adds an XHCI USB controller when a USB disk or a passthrough device needs one, and calls `validate()`.
 
-When a plan has an `install` step, [`LabRunner`](../../Sources/LabRuntime/LabRunner.swift) calls `prepare` before building the VM. If `isNeeded` is true after the VM exists, it runs `install` in the background instead of starting the VM (status `installing N%`, or `install failed`), then `firstStart`. `vz up` counts an installing node as started.
+When a plan has an `install` step, [`LabRunner`](../../Sources/LabRuntime/LabRunner.swift) calls `prepare` before building the VM. If `isNeeded` is true after the VM exists, it runs `install` in the background instead of starting the VM (status `installing N%`, or `install failed`), then `firstStart` (status `first start failed` if that fails). While `needsFirstStart` is true, every later start calls `firstStart` instead of a plain start, so a failed first start can be fixed and retried without installing again. `vz up` counts an installing node as started.
 
 ### Lab hardware parts
 
@@ -114,8 +114,8 @@ MachinePlan(
 
 - **Plan:** `MacPlatformBoot`, `NoConsole`, `MacGraphicsDisplay` (or `NoDisplay`), no setup parts (no seed disk), and `MacOSInstall` with the `.ipsw` found under `disks` (resolved against the lab file; `nil` when the node lists none, which is fine once macOS is installed).
 - **Account:** `init` is read on the Mac by `MacFirstBoot`: the first user's `name`, `plain_text_passwd` (or a text password under `chpasswd.users`) and `gecos`, and `ssh_pwauth` for Remote Login (on unless `false`). Other keys become warnings.
-- **Validation:** rejects `rosetta`, `nestedVirtualization`, `secureBoot`, `clipboard` and `displays: []`; warns about `consoleLog`; wants one `.ipsw` and a writable, non-overlay first other disk to install onto; adds the experimental warning.
-- **Host limit and reset:** `hostLimit` is 2; `resetFileNames` are `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage` and `macos-installed`, so a reset installs again.
+- **Validation:** rejects `rosetta`, `nestedVirtualization`, `secureBoot`, `clipboard` and `displays: []`; warns about `consoleLog`; wants one `.ipsw` and a writable, non-overlay first other disk to install onto.
+- **Host limit and reset:** `hostLimit` is 2; `resetFileNames` are `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage`, `macos-installed` and `macos-first-start`, so a reset installs again.
 
 Adding a machine type is covered in [Adding a platform](../development/adding-a-platform.md).
 
