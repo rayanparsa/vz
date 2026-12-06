@@ -81,7 +81,7 @@ public struct MacOSImage: ImageMaker {
             "memory: 8GiB",
             "disks: [{ path: \(path) }, { path: macos.asif, size: 80GiB }]",
             "init: user-data, a #cloud-config with users: [{ name: lab, plain_text_passwd: labpass }] (Remote Login is on)",
-            "The first \(Product.name) up installs macOS (20 to 30 minutes): watch \(Product.name) node ls, then \(Product.name) node display <node>",
+            "The first \(Product.name) up installs macOS (a few minutes): watch \(Product.name) node ls, then \(Product.name) node display <node>",
         ]
     }
 }

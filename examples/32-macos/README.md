@@ -47,7 +47,7 @@ vz image pull ipsw macos    # the newest macOS this Mac can run
 cd examples/32-macos
 vz validate
 vz up                       # returns once the install has started
-vz node ls                  # "installing N%", 20 to 30 minutes, then "running"
+vz node ls                  # "installing N%" for a few minutes (about 4 on an M3 Pro), then "running"
 vz node display mac         # watch it, or log in on the screen
 ssh lab@10.132.0.11             # password: labpass
 ```

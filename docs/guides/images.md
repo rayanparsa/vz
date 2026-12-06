@@ -190,7 +190,7 @@ Then:
 
 ```bash
 vz up                      # returns once the install has started
-vz node ls                 # "installing N%" for 20 to 30 minutes, then "running"
+vz node ls                 # "installing N%" for a few minutes (about 4 on an M3 Pro), then "running"
 vz node display mac        # the macOS screen
 ssh lab@<address from node ls>
 ```
