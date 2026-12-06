@@ -65,7 +65,7 @@ flowchart LR
     resolve --> cached{"Verified copy in<br/>~/.vz/cache?"}
     cached -- yes --> unpack
     cached -- no --> download["Download to<br/>*.partial"] --> verify["Check SHA-256<br/>or SHA-512"] --> unpack
-    unpack["Unpack<br/>(tar.xz, qcow2, xz, or as is)"] --> final["~/.vz/images/<file>"]
+    unpack["Unpack<br/>(tar.xz, qcow2, xz, gzip, or as is)"] --> final["~/.vz/images/<file>"]
 ```
 
 1. **Checksum list.** vz reads the list the distribution publishes next to the image
@@ -77,8 +77,10 @@ flowchart LR
 
    | Source format | Result | How |
    |---|---|---|
-   | `tar.xz` with a raw disk inside (Debian) | sparse `.raw` | `/usr/bin/tar` streams the member out |
-   | `qcow2` (Ubuntu, Fedora, AlmaLinux, Rocky) | sparse `.raw` | `qemu-img convert` when it is installed, otherwise vz's built-in converter |
+   | `tar.xz` with a raw disk inside (Debian, Kali) | sparse `.raw` | `/usr/bin/tar` streams the member out |
+   | `qcow2` (Ubuntu, Fedora, AlmaLinux, Rocky, CentOS, openSUSE, Alpine) | sparse `.raw` | `qemu-img convert` when it is installed, otherwise vz's built-in converter |
+   | `.raw.xz` (Fedora Workstation) | sparse `.raw` | the Compression framework's xz decoder |
+   | `.img.gz` (OpenWrt) | sparse `.raw` | `/usr/bin/gzip` |
    | `.iso` | `.iso` | copied as is (an APFS clone, no second copy of the bytes) |
 
 4. **Write.** The result is written next to its final name and renamed into place, so an
@@ -105,15 +107,28 @@ compression. Snapshots are ignored: the active image is converted.
 | Name | Type | Aliases | Release | Notes | Support | File written |
 |---|---|---|---|---|---|---|
 | `debian-13` | disk | `debian` | Debian 13 trixie cloud | cloud kernel, no displays | tested | `debian-13-genericcloud-arm64.raw` |
-| `debian-13-generic` | disk | | Debian 13 trixie generic | full kernel, displays work | tested | `debian-13-generic-arm64.raw` |
-| `debian-12` | disk | | Debian 12 bookworm cloud | cloud kernel, no displays | tested | `debian-12-genericcloud-arm64.raw` |
-| `ubuntu-24.04` | disk | | Ubuntu 24.04 LTS noble | qcow2, converted to raw | tested | `ubuntu-24.04-server-cloudimg-arm64.raw` |
+| `debian-13-generic` | disk |  | Debian 13 trixie generic | full kernel, displays work | tested | `debian-13-generic-arm64.raw` |
+| `debian-12` | disk |  | Debian 12 bookworm cloud | cloud kernel, no displays | tested | `debian-12-genericcloud-arm64.raw` |
+| `ubuntu-24.04` | disk |  | Ubuntu 24.04 LTS noble | qcow2, converted to raw | tested | `ubuntu-24.04-server-cloudimg-arm64.raw` |
 | `ubuntu-26.04` | disk | `ubuntu` | Ubuntu 26.04 LTS resolute | qcow2, converted to raw | tested | `ubuntu-26.04-server-cloudimg-arm64.raw` |
 | `fedora-44` | disk | `fedora` | Fedora 44 Cloud | qcow2, converted to raw | tested | `fedora-44-cloud-arm64.raw` |
 | `almalinux-10` | disk | `almalinux` | AlmaLinux 10 GenericCloud | RHEL family; qcow2, converted | tested | `almalinux-10-cloud-arm64.raw` |
 | `rocky-10` | disk | `rocky` | Rocky Linux 10 GenericCloud | RHEL family; qcow2, converted | tested | `rocky-10-cloud-arm64.raw` |
+| `centos-stream-10` | disk | `centos` | CentOS Stream 10 GenericCloud | RHEL upstream; qcow2, converted | tested | `centos-stream-10-cloud-arm64.raw` |
+| `opensuse-tumbleweed` | disk | `opensuse`, `tumbleweed` | openSUSE Tumbleweed Minimal-VM | rolling; qcow2, converted | tested | `opensuse-tumbleweed-cloud-arm64.raw` |
+| `alpine-3.25` | disk | `alpine` | Alpine Linux 3.25 cloud | tiny; log in over SSH, no console prompt | tested | `alpine-3.25-cloud-arm64.raw` |
+| `openwrt-25.12` | disk | `openwrt` | OpenWrt 25.12 armsr | router OS; no cloud-init, uci on the console | tested | `openwrt-25.12-armsr-arm64.raw` |
+| `fedora-44-workstation` | disk |  | Fedora 44 Workstation | GNOME preinstalled; set up on the display | tested | `fedora-44-workstation-arm64.raw` |
 | `debian-13` | iso | `debian` | Debian 13 trixie netinst | installer; use node display | tested | `debian-13-netinst-arm64.iso` |
-| `macos` | ipsw | | macOS, the newest this Mac supports | installs on the first start | tested | `macos-arm64.ipsw` |
+| `ubuntu-26.04-desktop` | iso | `ubuntu-desktop` | Ubuntu 26.04 LTS Desktop | GNOME installer; use node display | tested | `ubuntu-26.04-desktop-arm64.iso` |
+| `ubuntu-26.04-server` | iso | `ubuntu` | Ubuntu 26.04 LTS Server | installer; use node display | tested | `ubuntu-26.04-server-arm64.iso` |
+| `fedora-44-workstation` | iso | `fedora-workstation` | Fedora 44 Workstation Live | installer; use node display | tested | `fedora-44-workstation-arm64.iso` |
+| `fedora-44` | iso | `fedora` | Fedora 44 netinst | installer; use node display | tested | `fedora-44-arm64.iso` |
+| `rocky-10` | iso | `rocky` | Rocky Linux 10 minimal | installer; use node display | tested | `rocky-10-minimal-arm64.iso` |
+| `almalinux-10` | iso | `almalinux` | AlmaLinux 10 minimal | installer; use node display | tested | `almalinux-10-minimal-arm64.iso` |
+| `alpine-3.25` | iso | `alpine` | Alpine Linux 3.25 virt | installer; setup-alpine on the console | tested | `alpine-3.25-virt-arm64.iso` |
+| `kali` | iso |  | Kali Linux netinst | installer; use node display | tested | `kali-netinst-arm64.iso` |
+| `macos` | ipsw |  | macOS, the newest this Mac supports | installs on the first start | tested | `macos-arm64.ipsw` |
 
 "Tested" means the image boots to a login prompt under vz. `vz image ls` is always the
 current list for your build.
@@ -124,8 +139,38 @@ current list for your build.
 > [shared folders example](../../examples/06-shared-folders/) uses the generic kernel for its
 > virtiofs driver.
 
-The Debian netinst ISO always downloads the newest point release in the checksum list, but the
-local file name has no point release in it, so lab files keep working after an update.
+The Debian, Ubuntu and Kali ISOs always download the newest point release in the checksum list,
+but the local file name has no point release in it, so lab files keep working after an update.
+
+### A desktop without waiting
+
+The cloud disks have no desktop: examples [33](../../examples/33-ubuntu-desktop/) and
+[34](../../examples/34-fedora-desktop/) install GNOME with cloud-init on the first boot, which takes
+5 to 10 minutes. For a desktop right away, use `fedora-44-workstation`: GNOME is preinstalled, and
+GNOME's own first-run setup creates the user on the display, since this image has no cloud-init.
+
+<img src="../assets/fedora-workstation.jpg" alt="vz node display of the fedora-44-workstation disk on its first boot: GNOME Initial Setup asks for the full name and user name" width="800">
+
+```yaml
+nodes:
+  - name: ws
+    cpus: 4
+    memory: 6GiB
+    displays: [{ width: 1920, height: 1080 }]
+    disks: [{ path: ~/.vz/images/fedora-44-workstation-arm64.raw, overlay: true, size: 32GiB }]
+```
+
+To install a desktop the way you would on a PC, use an installer ISO such as
+`ubuntu-26.04-desktop` or `fedora-44-workstation` with an empty disk, as in
+[Use a pulled file](#use-a-pulled-file). Give the node 4 GiB of memory or more and a 20 GiB disk.
+
+<img src="../assets/fedora-workstation-live.jpg" alt="vz node display of the Fedora 44 Workstation Live ISO: GNOME offers Install Fedora Linux or Not Now" width="800">
+
+### OpenWrt
+
+`openwrt-25.12` is the OpenWrt router OS for Arm SystemReady machines (UEFI and virtio). It ignores
+`init`: configure it on its console (`vz node console`) with `uci`. Its first NIC takes a DHCP
+address.
 
 ## Use a pulled file
 

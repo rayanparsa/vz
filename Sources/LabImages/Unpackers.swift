@@ -7,6 +7,7 @@
 //   TarXZMember   one raw disk inside a tar.xz archive (Debian)
 //   QCOW2ToRaw    a qcow2 disk, converted to sparse raw (Ubuntu, Fedora, ...)
 //   XZToRaw       a raw disk compressed with xz
+//   GzipToRaw     a raw disk compressed with gzip (OpenWrt)
 //   KeepAsIs      used as downloaded (installer ISOs)
 
 import Compression
@@ -174,6 +175,29 @@ public struct XZToRaw: Unpacker {
     }
 }
 
+// MARK: - gzip
+
+/// A raw disk compressed with gzip, streamed through /usr/bin/gzip.
+public struct GzipToRaw: Unpacker {
+    public var verb: String { "Unpacking" }
+
+    public init() {}
+
+    public func unpack(_ download: URL, to destination: URL, progress: @escaping UnpackProgress) throws {
+        let tool = try PipedTool("/usr/bin/gzip", ["-d", "-c", download.path])
+        let file = try WriteFile(destination, size: 0)
+        defer { file.close() }
+        let writer = SparseWriter(file) { progress($0, nil) }
+        while let chunk = try tool.output.read(upToCount: SparseWriter.blockSize), !chunk.isEmpty {
+            try chunk.withUnsafeBytes { try writer.append($0) }
+        }
+        // OpenWrt appends a signature after the gzip stream: gzip warns ("trailing garbage
+        // ignored") and exits 2, but the disk is complete.
+        try tool.finish(name: "gzip", accepting: [0, 2])
+        guard try writer.finish() > 0 else { throw UnpackFailure("\(download.lastPathComponent) is empty") }
+    }
+}
+
 // MARK: - as is
 
 /// Used as downloaded. On APFS the copy is a clone: no second copy of the bytes.
@@ -215,10 +239,10 @@ final class PipedTool: @unchecked Sendable {
     }
 
     /// Waits for the tool and throws its stderr when it failed.
-    func finish(name: String) throws {
+    func finish(name: String, accepting statuses: Set<Int32> = [0]) throws {
         process.waitUntilExit()
         drained.wait()
-        guard process.terminationStatus == 0 else {
+        guard statuses.contains(process.terminationStatus) else {
             let text = String(decoding: messages.withLock { $0 }, as: UTF8.self)
             throw UnpackFailure(
                 "\(name) failed (\(process.terminationStatus)): \(text.trimmingCharacters(in: .whitespacesAndNewlines))"
