@@ -42,7 +42,7 @@ let macNode = """
 let account = """
     #cloud-config
     users:
-      - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+      - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
     ssh_pwauth: false
     """
 
@@ -139,7 +139,7 @@ let account = """
 
         let install = try #require(plan.install as? MacOSInstall)
         #expect(install.restoreImage == lab.directory.appendingPathComponent("images/macos.ipsw").standardizedFileURL)
-        #expect(install.account == MacAccount(username: "lab", password: "lab", fullName: "Lab User", ssh: false))
+        #expect(install.account == MacAccount(username: "lab", password: "labpass", fullName: "Lab User", ssh: false))
 
         let issues = platform.validate(node, at: "nodes[0]", in: lab)
         #expect(issues.errors.isEmpty, "\(issues)")
@@ -223,14 +223,24 @@ let account = """
         }
     }
 
+    /// Virtualization refuses the first start with a shorter password.
+    @Test func passwordNeedsFourCharacters() throws {
+        #expect(throws: MacFirstBoot.Failure.self) {
+            _ = try MacFirstBoot.parse("#cloud-config\nusers:\n  - { name: lab, plain_text_passwd: lab }\n")
+        }
+        #expect(
+            try MacFirstBoot.parse("#cloud-config\nusers:\n  - { name: lab, plain_text_passwd: labs }\n").account != nil
+        )
+    }
+
     @Test func onlyTheFirstUserIsCreated() throws {
         let result = try MacFirstBoot.parse(
             """
             #cloud-config
             users:
               - default
-              - { name: a, plain_text_passwd: x }
-              - { name: b, plain_text_passwd: y }
+              - { name: a, plain_text_passwd: apass }
+              - { name: b, plain_text_passwd: bpass }
             """
         )
         #expect(result.account?.username == "a")

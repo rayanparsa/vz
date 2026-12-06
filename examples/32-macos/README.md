@@ -30,7 +30,7 @@ flowchart LR
 
 | Node | Disks | CPUs / memory | Addresses | Role |
 |---|---|---|---|---|
-| `mac` | `macos-arm64.ipsw` installer, empty 80GiB disk | 4 / 8GiB | mgmt 10.132.0.11 | macOS, login `lab` / `lab` |
+| `mac` | `macos-arm64.ipsw` installer, empty 80GiB disk | 4 / 8GiB | mgmt 10.132.0.11 | macOS, login `lab` / `labpass` |
 
 ## Before you start
 
@@ -51,7 +51,7 @@ vz validate                 # one warning: macOS guests are experimental
 vz up                       # returns once the install has started
 vz node ls                  # "installing N%", 20 to 30 minutes, then "running"
 vz node display mac         # watch it, or log in on the screen
-ssh lab@10.132.0.11             # password: lab
+ssh lab@10.132.0.11             # password: labpass
 ```
 
 ## Try it

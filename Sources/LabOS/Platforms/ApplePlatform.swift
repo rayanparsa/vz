@@ -163,6 +163,8 @@ struct MacFirstBoot: Equatable {
 
     static let supportedKeys: Set<String> = ["users", "chpasswd", "ssh_pwauth"]
     static let supportedUserKeys: Set<String> = ["name", "gecos", "plain_text_passwd", "lock_passwd"]
+    /// Shorter passwords make Virtualization refuse the first start.
+    static let minimumPasswordLength = 4
 
     static func read(_ url: URL) throws -> MacFirstBoot {
         guard let text = try? String(contentsOf: url, encoding: .utf8) else {
@@ -212,6 +214,11 @@ struct MacFirstBoot: Equatable {
         guard let password = user["plain_text_passwd"] as? String ?? chpasswd(root, for: name), !password.isEmpty
         else {
             throw Failure("macOS needs a password for user \(name): set plain_text_passwd")
+        }
+        guard password.count >= minimumPasswordLength else {
+            throw Failure(
+                "macOS needs a password of at least \(minimumPasswordLength) characters for user \(name): change plain_text_passwd"
+            )
         }
         result.account = MacAccount(
             username: name,

@@ -219,7 +219,7 @@ enum Term {
             return (Glyph.half.yellow, state.yellow)
         case "stopped":
             return (Glyph.hollow.dim, state.dim)
-        case "error", "install failed":
+        case "error", "install failed", "first start failed":
             return (Glyph.dot.red, state.red)
         default:
             if state.hasPrefix("installing") { return (Glyph.half.cyan, state.cyan) }

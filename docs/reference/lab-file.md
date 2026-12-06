@@ -188,14 +188,14 @@ On `apple`, `init` is the same kind of `#cloud-config` user-data file (or a fold
 ```yaml
 #cloud-config
 users:
-  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+  - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
 ssh_pwauth: true
 ```
 
 | cloud-config | macOS |
 |---|---|
 | first entry of `users`: `name` | the account's user name |
-| `plain_text_passwd`, or a `type: text` password for that name under `chpasswd.users` | its password (required) |
+| `plain_text_passwd`, or a `type: text` password for that name under `chpasswd.users` | its password (required, at least 4 characters) |
 | `gecos` | the full name on the login window (default: the user name) |
 | `ssh_pwauth` | Remote Login (SSH): on unless it is `false` |
 

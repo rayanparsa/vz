@@ -32,7 +32,7 @@ These are the rules from [`examples/README.md`](../../examples/README.md). They 
 | MAC addresses | `52:54:00:NN:<node>:<nic>`: node numbers from `01`, NIC numbers from `00` |
 | DHCP | A reservation for every switch NIC, so the README can name its address before `vz up` |
 | `mgmt` NIC | Every node's first NIC, on the NAT switch: SSH and package downloads. Exercise traffic uses the other NICs |
-| Login | `lab` / `lab` on the console and over SSH, with passwordless `sudo` |
+| Login | `lab` / `lab` on the console and over SSH, with passwordless `sudo`. macOS nodes use `lab` / `labpass`: macOS needs 4 or more characters |
 | Disk | `~/.vz/images/debian-13-genericcloud-arm64.raw` with `overlay: true`, unless the lab is about something else. `debian-13-generic-arm64.raw` when it needs a display or VirtioFS |
 
 ## lab.yaml

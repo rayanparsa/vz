@@ -257,6 +257,7 @@ struct Up: AsyncParsableCommand {
 
     static func hasFailed(_ node: NodeReport) -> Bool {
         node.state == "stopped" || node.state == "error" || node.state == "install failed"
+            || node.state == "first start failed"
     }
 
     /// One step per node: a spinner while it starts, ✓ with its state and first address once up.

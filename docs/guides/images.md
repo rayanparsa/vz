@@ -181,7 +181,7 @@ the Mac and turns it into the account macOS creates on its first boot, without S
 ```yaml
 #cloud-config
 users:
-  - { name: lab, gecos: Lab User, plain_text_passwd: lab }
+  - { name: lab, gecos: Lab User, plain_text_passwd: labpass }
 ssh_pwauth: true               # Remote Login (SSH); on unless false
 ```
 
@@ -196,7 +196,7 @@ ssh lab@<address from node ls>
 
 - There is no serial console: use `vz node display` or SSH.
 - Without `init`, macOS runs Setup Assistant on the display.
-- Only the first user, its password, its full name (`gecos`) and `ssh_pwauth` are used.
+- Only the first user, its password (at least 4 characters), its full name (`gecos`) and `ssh_pwauth` are used.
   `vz validate` warns about anything else in the file.
 - Once macOS is installed, the node starts without the `.ipsw`; you may remove it.
 - `vz node reset` deletes the installed system's Mac files, so the next `up` installs again.

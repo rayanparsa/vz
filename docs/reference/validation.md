@@ -106,7 +106,7 @@ Each node's `platform` adds its own rules. The platform table checks the name an
 | `nodes[i].disks` | error | list one restore image (.ipsw), not N | `apple`: keep one `.ipsw`. |
 | `nodes[i].disks` | error | macOS needs a disk to install onto: add a writable disk with a size, for example { path: macos.asif, size: 80GiB } | `apple`: add that disk. |
 | `nodes[i].disks[j]` | error | macOS installs onto the first disk that is not a .ipsw: make it writable, without overlay, for example { path: macos.asif, size: 80GiB } | `apple`: remove `overlay` and `readOnly` from that disk, or put another disk first. |
-| `nodes[i].init` | error | for platform apple, init must be a #cloud-config file / not valid YAML / the first user under users needs a name / macOS needs a password for user ...: set plain_text_passwd / cannot read ... | `apple`: fix the user-data file. See [init](lab-file.md#init). |
+| `nodes[i].init` | error | for platform apple, init must be a #cloud-config file / not valid YAML / the first user under users needs a name / macOS needs a password for user ...: set plain_text_passwd / macOS needs a password of at least 4 characters for user ...: change plain_text_passwd / cannot read ... | `apple`: fix the user-data file. See [init](lab-file.md#init). |
 | `nodes[i].init` | warning | macOS uses only users and ssh_pwauth from init; ignored: ... | `apple`: other cloud-config keys do nothing on macOS. |
 | `nodes[i].init` | warning | macOS creates only the first user, ... / macOS ignores these keys of user ...: ... / ssh_pwauth needs a user under users; without one, Setup Assistant runs | `apple`: informational. |
 

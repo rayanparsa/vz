@@ -12,6 +12,7 @@
 //   mac-machine-id       this Mac's identity
 //   mac-aux-storage      its NVRAM
 //   macos-installed      written when the install has finished
+//   macos-first-start    written when the first start (creating the account) has succeeded
 
 import Foundation
 import LabCore
@@ -31,9 +32,12 @@ extension NodeStateDirectory {
     /// Written when the installer has finished.
     public var macInstalled: URL { root.appendingPathComponent("macos-installed") }
 
+    /// Written when the first start after the install has succeeded.
+    public var macFirstStarted: URL { root.appendingPathComponent("macos-first-start") }
+
     /// Everything above: `vz node reset` deletes these, so the next start installs again.
     public static let macFileNames: Set<String> = [
-        "mac-hardware-model", "mac-machine-id", "mac-aux-storage", "macos-installed",
+        "mac-hardware-model", "mac-machine-id", "mac-aux-storage", "macos-installed", "macos-first-start",
     ]
 }
 
@@ -159,6 +163,7 @@ public struct MacOSInstall: InstallStep {
             )
             try info.hardwareModel.write(to: state.macHardwareModel)
             try? FileManager.default.removeItem(at: state.macInstalled)
+            try? FileManager.default.removeItem(at: state.macFirstStarted)
         } catch {
             throw RuntimeError.configuration(
                 node: node.name,
@@ -188,25 +193,34 @@ public struct MacOSInstall: InstallStep {
         }
         defer { watcher.cancel() }
         try await installer.install()
+        // The installer can return with the VM still running; the first start needs it stopped.
+        if vm.state != .stopped {
+            try await vm.stop()
+        }
         progress(1)
         try Data().write(to: state.macInstalled)
     }
 
+    public func needsFirstStart(_ state: NodeStateDirectory) -> Bool {
+        !FileManager.default.fileExists(atPath: state.macFirstStarted.path)
+    }
+
     /// The first boot after the install. With an account, macOS creates it
     /// instead of running Setup Assistant.
-    public func firstStart(_ vm: VZVirtualMachine) async throws {
-        guard let account else {
+    public func firstStart(_ vm: VZVirtualMachine, state: NodeStateDirectory) async throws {
+        if let account {
+            let provisioning = VZMacGuestProvisioningOptions()
+            provisioning.username = account.username
+            provisioning.password = account.password
+            provisioning.fullName = account.fullName ?? account.username
+            provisioning.enablesRemoteLogin = account.ssh
+            let options = VZMacOSVirtualMachineStartOptions()
+            try options.setGuestProvisioning(provisioning)
+            try await vm.start(options: options)
+        } else {
             try await vm.start()
-            return
         }
-        let provisioning = VZMacGuestProvisioningOptions()
-        provisioning.username = account.username
-        provisioning.password = account.password
-        provisioning.fullName = account.fullName ?? account.username
-        provisioning.enablesRemoteLogin = account.ssh
-        let options = VZMacOSVirtualMachineStartOptions()
-        try options.setGuestProvisioning(provisioning)
-        try await vm.start(options: options)
+        try Data().write(to: state.macFirstStarted)
     }
 }
 

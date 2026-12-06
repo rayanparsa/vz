@@ -77,6 +77,7 @@ Each lab has one state directory. It is chosen in this order:
     ├── mac-machine-id               the Mac's machine identifier (apple)
     ├── mac-aux-storage              the Mac's NVRAM (apple)
     ├── macos-installed              written when the macOS install has finished (apple)
+    ├── macos-first-start            written when the first start after the install has succeeded (apple)
     ├── disk<N>.overlay.asif         private writes to disk N (overlay: true)
     ├── disk<N>.cache.asif           cache layer of disk N (cache: true)
     ├── cidata.iso                   cloud-init seed built from init:
@@ -92,7 +93,7 @@ Each lab has one state directory. It is chosen in this order:
 | `lab.log` | Emptied at every `vz up`. Read it when `up` fails or a node misbehaves. |
 | `disk<N>.*` | `N` is the disk's position in the node's `disks:` list, starting at 0. Reordering disks changes which overlay belongs to which disk. |
 | `cidata.iso` | Rebuilt each time `vz up` starts the node. Only on `generic`: an `apple` node reads `init` on the Mac instead. |
-| `mac-*`, `macos-installed` | `apple` only. While `macos-installed` is missing, `vz up` installs macOS from the `.ipsw` under `disks`. |
+| `mac-*`, `macos-installed`, `macos-first-start` | `apple` only. While `macos-installed` is missing, `vz up` installs macOS from the `.ipsw` under `disks`. While `macos-first-start` is missing, `vz up` starts macOS with the `init` account, so a failed first start is retried without installing again. |
 | `console-*.log` | A new file each time `vz up` starts the node. `vz node logs --boot 0` is the newest. |
 
 > [!CAUTION]
@@ -102,7 +103,7 @@ Each lab has one state directory. It is chosen in this order:
 
 | Command | Deletes | Keeps |
 |---|---|---|
-| `vz node reset <nodes>` | in each node folder: `cidata.iso`, every `*.overlay.*` and `*.cache.*` file, and the platform's files: `efi-vars.fd` on `generic`; `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage` and `macos-installed` on `apple` | `machine-id` (`generic`), console logs, everything outside the node folder |
+| `vz node reset <nodes>` | in each node folder: `cidata.iso`, every `*.overlay.*` and `*.cache.*` file, and the platform's files: `efi-vars.fd` on `generic`; `mac-hardware-model`, `mac-machine-id`, `mac-aux-storage`, `macos-installed` and `macos-first-start` on `apple` | `machine-id` (`generic`), console logs, everything outside the node folder |
 | `vz destroy` | the whole state directory, and the lab's entry in `~/.vz/labs/` | base images, disks created next to the lab file, shared folders |
 
 `node reset` refuses while the lab runs. `destroy` stops the lab first.
