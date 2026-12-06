@@ -72,7 +72,7 @@ Fields that an operation does not use are ignored. The CLI encodes with sorted k
 | `nodes` | array of `NodeReport` | Node status (see below) |
 | `nodeNames` | array of strings | Nodes started by this lab process, in start order |
 
-A `NodeReport` has `name`, `state`, `cpus`, `memory` (for example `"1GiB"`) and `interfaces`. `state` is one of `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring`, `unknown`.
+A `NodeReport` has `name`, `state`, `cpus`, `memory` (for example `"1GiB"`), `console` (false when the platform has no serial console, so `node console` fails) and `interfaces`. `state` is one of `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring`, `unknown`, and while a platform installs the OS, `installing N%`, `install failed` or `first start failed`.
 
 Each `InterfaceReport` has:
 

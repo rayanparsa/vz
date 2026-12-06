@@ -297,7 +297,8 @@ struct Up: AsyncParsableCommand {
         }
         var next = ["\(Product.name) node ls", "\(Product.name) down"]
         if let first = result.nodeNames?.first ?? result.nodes?.first?.name {
-            next.insert("\(Product.name) node console \(first)", at: 0)
+            let console = result.nodes?.first { $0.name == first }?.console ?? true
+            next.insert("\(Product.name) node \(console ? "console" : "display") \(first)", at: 0)
         }
         let count = Output.plural((result.nodes ?? []).count, "node")
         Term.gap()

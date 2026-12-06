@@ -26,6 +26,8 @@ public protocol MachinePart {
 /// not a missing value: it explains what to use instead.
 @MainActor
 public protocol ConsolePart: MachinePart {
+    /// False when attaching always fails, so the CLI can suggest something else.
+    var isAvailable: Bool { get }
     /// The console of a running node. Throws when the node has none.
     func multiplexer() throws -> ConsoleMultiplexer
     /// Called once the VM exists, and when the lab stops.

@@ -407,6 +407,7 @@ A lab file that cannot be loaded or has errors prints a validation report instea
       "state": "running",
       "cpus": 1,
       "memory": "1GiB",
+      "console": true,
       "interfaces": [
         {
           "name": "mgmt",
@@ -429,7 +430,8 @@ A lab file that cannot be loaded or has errors prints a validation report instea
 | Field | Notes |
 |---|---|
 | `pid`, `ready` | Set by `up` (and by the internal `ping`). |
-| `nodes[].state` | `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring` or `unknown`. |
+| `nodes[].state` | `stopped`, `running`, `paused`, `error`, `starting`, `pausing`, `resuming`, `stopping`, `saving`, `restoring` or `unknown`; on `apple` also `installing N%`, `install failed` or `first start failed`. |
+| `nodes[].console` | `false` when the node's platform has no serial console (`apple`): use `node display`. |
 | `nodes[].memory` | The configured size as text, for example `1GiB`. |
 | `interfaces[].connected` | `true` when the NIC is plugged in right now. |
 | `interfaces[].reservedIP` | The DHCP reservation for this MAC on its switch, if any. |

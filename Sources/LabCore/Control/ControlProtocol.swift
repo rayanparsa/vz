@@ -94,13 +94,23 @@ public struct NodeReport: Codable, Sendable, Equatable {
     public var state: String
     public var cpus: Int
     public var memory: String
+    /// Whether `node console` works: false when the platform has no serial console.
+    public var console: Bool
     public var interfaces: [InterfaceReport]
 
-    public init(name: String, state: String, cpus: Int, memory: String, interfaces: [InterfaceReport]) {
+    public init(
+        name: String,
+        state: String,
+        cpus: Int,
+        memory: String,
+        console: Bool = true,
+        interfaces: [InterfaceReport]
+    ) {
         self.name = name
         self.state = state
         self.cpus = cpus
         self.memory = memory
+        self.console = console
         self.interfaces = interfaces
     }
 }

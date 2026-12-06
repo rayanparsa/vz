@@ -30,6 +30,8 @@ public final class VirtioSerialConsole: ConsolePart {
         self.console = console
     }
 
+    public var isAvailable: Bool { true }
+
     public func multiplexer() throws -> ConsoleMultiplexer {
         guard let console else { throw RuntimeError.io("the console is not set up yet") }
         return console
@@ -47,6 +49,8 @@ public struct NoConsole: ConsolePart {
     public init(hint: String) {
         self.hint = hint
     }
+
+    public var isAvailable: Bool { false }
 
     public func install(into machine: MachineAssembly) throws {}
 

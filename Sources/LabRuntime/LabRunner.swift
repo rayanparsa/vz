@@ -184,6 +184,7 @@ public final class LabRunner {
                 state: stateLabel(guest),
                 cpus: guest.node.cpus,
                 memory: guest.node.memory.description,
+                console: guest.console.isAvailable,
                 interfaces: interfaces
             )
         }
