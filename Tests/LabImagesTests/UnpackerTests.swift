@@ -178,6 +178,38 @@ import Testing
         #expect(throws: UnpackFailure.self) { try XZToRaw().unpack(source, to: destination) { _, _ in } }
     }
 
+    /// OpenWrt ships .img.gz with a signature after the gzip stream: gzip exits 2
+    /// ("trailing garbage ignored") and the disk must still come out whole.
+    @Test func unpacksGzipWithTrailingData() throws {
+        var expected = Data(count: 32 << 20)
+        expected.replaceSubrange(0..<5, with: Data("start".utf8))
+        expected[expected.count - 1] = 0x7f
+
+        let source = try Self.temporary("disk.img")
+        let folder = source.deletingLastPathComponent()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        try expected.write(to: source)
+        let gzip = Process()
+        gzip.executableURL = URL(fileURLWithPath: "/usr/bin/gzip")
+        gzip.arguments = ["-n", source.path]
+        try gzip.run()
+        gzip.waitUntilExit()
+        let compressed = folder.appendingPathComponent("disk.img.gz")
+        let handle = try FileHandle(forWritingTo: compressed)
+        try handle.seekToEnd()
+        try handle.write(contentsOf: Data(repeating: 0x5a, count: 256))
+        try handle.close()
+
+        let destination = folder.appendingPathComponent("disk.raw")
+        var last: UInt64 = 0
+        try GzipToRaw().unpack(compressed, to: destination) { done, _ in last = done }
+        #expect(try Data(contentsOf: destination) == expected)
+        #expect(last == UInt64(expected.count))
+
+        try Data("not gzip".utf8).write(to: compressed)
+        #expect(throws: UnpackFailure.self) { try GzipToRaw().unpack(compressed, to: destination) { _, _ in } }
+    }
+
     @Test func zlibCompressionTypeIsAccepted() throws {
         let (image, expected) = Self.makeImage(incompatible: 1 << 3, compressionType: 0)
         let source = try Self.temporary("in.qcow2")
