@@ -16,7 +16,8 @@ import Virtualization
 public final class DisplayHost: NSObject, NSWindowDelegate {
     private var windows: [String: NSWindow] = [:]
 
-    func open(node: String, vm: VZVirtualMachine) {
+    /// `display` is the guest's first screen: the window opens with its shape.
+    func open(node: String, vm: VZVirtualMachine, display: LabCore.Display) {
         let app = NSApplication.shared
         if let existing = windows[node] {
             app.setActivationPolicy(.regular)
@@ -25,7 +26,8 @@ public final class DisplayHost: NSObject, NSWindowDelegate {
             return
         }
         app.setActivationPolicy(.regular)
-        let size = NSRect(x: 0, y: 0, width: 1280, height: 800)
+        let screen = NSScreen.main?.visibleFrame.size ?? CGSize(width: 1280, height: 800)
+        let size = NSRect(origin: .zero, size: Self.windowSize(for: display, fitting: screen))
         let view = VZVirtualMachineView(frame: size)
         view.capturesSystemKeys = true
         view.adaptor = VZVirtualMachineViewAdaptor(virtualMachine: vm)
@@ -36,6 +38,7 @@ public final class DisplayHost: NSObject, NSWindowDelegate {
             defer: false
         )
         window.title = "\(Product.name) \(node)"
+        window.contentAspectRatio = NSSize(width: display.width, height: display.height)
         window.contentView = view
         window.isReleasedWhenClosed = false
         window.center()
@@ -43,6 +46,15 @@ public final class DisplayHost: NSObject, NSWindowDelegate {
         window.makeKeyAndOrderFront(nil)
         windows[node] = window
         app.activate(ignoringOtherApps: true)
+    }
+
+    /// The display's size in points, shrunk to 90% of the screen when larger,
+    /// so the window has the guest's shape and no black bars.
+    nonisolated static func windowSize(for display: LabCore.Display, fitting screen: CGSize) -> CGSize {
+        let width = Double(display.width)
+        let height = Double(display.height)
+        let scale = min(1, screen.width * 0.9 / width, screen.height * 0.9 / height)
+        return CGSize(width: (width * scale).rounded(), height: (height * scale).rounded())
     }
 
     public func windowWillClose(_ notification: Notification) {

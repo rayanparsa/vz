@@ -55,4 +55,12 @@ import Testing
         #expect(MacRestoreImages.title(version: "27.2.1", major: 27) == "macOS 27.2.1 Golden Gate")
         #expect(MacRestoreImages.title(version: "40.0", major: 40) == "macOS 40.0")
     }
+
+    @Test func displayWindowKeepsTheGuestShape() {
+        let screen = CGSize(width: 1512, height: 945)
+        let fullHD = DisplayHost.windowSize(for: Display(width: 1920, height: 1080), fitting: screen)
+        #expect(fullHD == CGSize(width: 1361, height: 765))
+        let small = DisplayHost.windowSize(for: Display(width: 1024, height: 768), fitting: screen)
+        #expect(small == CGSize(width: 1024, height: 768))
+    }
 }

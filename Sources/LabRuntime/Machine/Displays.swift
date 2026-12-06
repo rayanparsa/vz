@@ -28,7 +28,7 @@ public struct VirtioGraphicsDisplay: DisplayPart {
     }
 
     public func open(node: String, vm: VZVirtualMachine, in host: DisplayHost) throws {
-        host.open(node: node, vm: vm)
+        host.open(node: node, vm: vm, display: displays[0])
     }
 }
 
