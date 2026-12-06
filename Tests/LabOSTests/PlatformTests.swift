@@ -176,6 +176,20 @@ let account = """
         #expect(issues.warnings.contains { $0.path == "nodes[0].consoleLog" })
     }
 
+    /// Virtualization refuses to start a Mac machine with more displays than its one display port.
+    @Test func oneDisplayOnly() throws {
+        let lab = try loadLab(
+            """
+              - name: mac
+                platform: apple
+                displays: [{ width: 1920, height: 1080 }, { width: 1280, height: 800 }]
+                disks: [{ path: m.ipsw }, { path: macos.asif, size: 80GiB }]
+            """
+        )
+        let issues = platform.validate(lab.lab.nodes[0], at: "nodes[0]", in: lab)
+        #expect(errors(issues)["nodes[0].displays"]?.contains("one display port") == true)
+    }
+
     @Test func needsOneInstallerAndADiskToInstallOnto() throws {
         let noTarget = try loadLab("  - { name: mac, platform: apple, disks: [{ path: m.ipsw }] }")
         #expect(

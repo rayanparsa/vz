@@ -101,6 +101,7 @@ Each node's `platform` adds its own rules. The platform table checks the name an
 | `nodes[i].secureBoot` | error | secureBoot is a UEFI setting; macOS boots with Apple's own secure boot | `apple`: remove it. |
 | `nodes[i].clipboard` | error | clipboard sharing needs a SPICE agent in the guest, and macOS has none | `apple`: remove it. |
 | `nodes[i].displays` | error | macOS needs a display for its installer and login window | `apple`: remove `displays: []`. |
+| `nodes[i].displays` | error | the Mac machine has one display port: list one display, not N | `apple`: keep one entry under `displays`. |
 | `nodes[i].consoleLog` | warning | macOS writes nothing to vz's serial console | `apple`: remove `consoleLog`; use `vz node display`. |
 | `nodes[i].disks` | error | list one restore image (.ipsw), not N | `apple`: keep one `.ipsw`. |
 | `nodes[i].disks` | error | macOS needs a disk to install onto: add a writable disk with a size, for example { path: macos.asif, size: 80GiB } | `apple`: add that disk. |

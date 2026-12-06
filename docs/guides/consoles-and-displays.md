@@ -116,6 +116,13 @@ vz node display desktop
 The window belongs to the background lab process, because a running VM cannot move to another
 process. Closing it does not stop the VM; run the command again to bring it back.
 
+Use one display. A `generic` node accepts several, but each becomes its own graphics device,
+because Virtualization allows one screen per virtio graphics device. Linux sees one GPU per
+display (`card0`, `card1`, ...), and a desktop such as Xfce drives only the first. The window
+also shows only the first display: Virtualization has no public API to show the others. A
+macOS node (`platform: apple`) takes exactly one display, because the Mac machine has one
+display port.
+
 > [!IMPORTANT]
 > The `debian-13` and `debian-12` cloud images have a small kernel without the `virtio_gpu`
 > driver, so their screen does not show the running system. Use `debian-13-generic` for

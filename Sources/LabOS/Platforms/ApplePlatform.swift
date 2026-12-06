@@ -53,6 +53,9 @@ public struct ApplePlatform: Platform {
         }
         if node.displays.isEmpty {
             error("displays", "macOS needs a display for its installer and login window")
+        } else if node.displays.count > 1 {
+            // VZMacGraphicsDeviceConfiguration has one display port; Virtualization refuses more at start.
+            error("displays", "the Mac machine has one display port: list one display, not \(node.displays.count)")
         }
         if node.consoleLog {
             warning("consoleLog", "macOS writes nothing to \(Product.name)'s serial console")
