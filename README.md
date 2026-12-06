@@ -13,7 +13,7 @@ Describe virtual machines, switches and cables in one YAML file.<br>
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
-[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [32 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [34 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
 
 <sub>Built on Apple's <a href="https://developer.apple.com/documentation/virtualization">
 Virtualization</a> · <a href="https://developer.apple.com/documentation/vmnet">
@@ -261,7 +261,7 @@ All documentation lives in [`docs/`](docs/README.md). Pick a starting point:
 
 ## Examples
 
-[`examples/`](examples/README.md) holds 32 ready-to-run labs.
+[`examples/`](examples/README.md) holds 34 ready-to-run labs.
 
 ```bash
 vz init --example ospf-triangle  # copy any example into an empty folder, by number or name

@@ -81,7 +81,7 @@ instead: see [Managing labs](guides/managing-labs.md).
 ### Can I run several labs at the same time?
 
 Yes, as long as they have different names and their switch subnets do not overlap. Memory is
-usually the real limit. All 32 examples use distinct subnets and MACs, so any of them can run
+usually the real limit. All 34 examples use distinct subnets and MACs, so any of them can run
 together. `vz ls` lists what is running.
 
 ### Can I start only some nodes?

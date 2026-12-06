@@ -1,6 +1,6 @@
 # Example labs
 
-Thirty-two ready-to-run labs, from a single VM to a BGP data center fabric. Each folder has a
+Thirty-four ready-to-run labs, from a single VM to a BGP data center fabric. Each folder has a
 `lab.yaml`, a `README.md` with a topology diagram and exercises, and the cloud-init files for
 its nodes.
 
@@ -45,6 +45,8 @@ Every lab README says which images to pull first (`vz image pull disk debian-13`
 |---|---|---|---|
 | [09 Linux desktop](09-linux-desktop/) | A Debian Xfce desktop in a window, with sound and a shared clipboard. | 1 |  |
 | [10 Install Debian from the ISO](10-debian-installer/) | Boot the Debian netinst ISO and install onto an empty disk, the way you would on real hardware. | 1 |  |
+| [33 Ubuntu desktop](33-ubuntu-desktop/) | An Ubuntu 26.04 GNOME desktop in a window, installed on the cloud image at first boot. | 1 |  |
+| [34 Fedora desktop](34-fedora-desktop/) | A Fedora 44 GNOME desktop in a window, installed on the cloud image at first boot. | 1 |  |
 
 ## Distributions and images
 

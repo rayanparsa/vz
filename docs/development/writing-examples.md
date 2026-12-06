@@ -1,6 +1,6 @@
 # Writing examples
 
-How to add a lab to [`examples/`](../../examples/) so it looks and works like the other thirty. Examples are documentation that runs: users copy them with `vz init --example`, and they ship inside every release.
+How to add a lab to [`examples/`](../../examples/) so it looks and works like the others. Examples are documentation that runs: users copy them with `vz init --example`, and they ship inside every release.
 
 ## Folder layout
 

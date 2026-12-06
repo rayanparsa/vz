@@ -27,7 +27,7 @@ features:
     details: Every node boots from a private overlay of a shared image. vz node reset gives a clean disk back.
   - title: Made for scripts
     details: Every command speaks --json, exit codes are reliable, and lab files are checked against a JSON Schema.
-  - title: 32 example labs
+  - title: 34 example labs
     details: From one VM to OSPF, BGP, VLANs, WireGuard, k3s and an Ansible control node, all able to run at the same time.
 ---
 

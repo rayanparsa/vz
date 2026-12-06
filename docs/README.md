@@ -43,7 +43,7 @@ Complete and exact. Use these when you need to look something up.
 
 - [Troubleshooting](troubleshooting.md): common error messages and how to fix them.
 - [FAQ](faq.md): short answers to common questions.
-- [Example labs](../examples/README.md): 32 labs to run, read and copy.
+- [Example labs](../examples/README.md): 34 labs to run, read and copy.
 
 ## For contributors
 
