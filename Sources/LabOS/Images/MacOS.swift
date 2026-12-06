@@ -48,16 +48,16 @@ public struct MacOSImage: ImageMaker {
             .volumeAvailableCapacityForImportantUsage ?? 0
         guard free >= size + Self.margin else {
             throw RuntimeError.host(
-                "macOS \(latest.version) is a \(Self.gigabytes(size)) download, and \(folder.path) has \(Self.gigabytes(free)) free. "
+                "\(latest.title) is a \(Self.gigabytes(size)) download, and \(folder.path) has \(Self.gigabytes(free)) free. "
                     + "Installing it later needs about 20 GB more for the VM's disk."
             )
         }
-        events(.preparing("Downloading macOS \(latest.version) (\(latest.build)), \(Self.gigabytes(size))"))
+        events(.preparing("Downloading \(latest.title) (\(latest.build)), \(Self.gigabytes(size))"))
         // The partial file keeps the .ipsw extension: Virtualization reads it by extension.
         let partial = folder.appendingPathComponent(".partial-\(fileName)")
         try? fm.removeItem(at: partial)
         try await fetcher.network.file(latest.url, to: partial) { received, total in
-            events(.downloading(file: "macOS \(latest.version) (\(latest.build))", received: received, total: total))
+            events(.downloading(file: "\(latest.title) (\(latest.build))", received: received, total: total))
         }
         events(.preparing("Checking the restore image"))
         do {

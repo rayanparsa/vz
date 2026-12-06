@@ -50,4 +50,9 @@ import Testing
             try DiskBuilder.openStack(base: base, overlay: overlay, cache: cache, readOnly: false, size: .gibibytes(24))
         }
     }
+
+    @Test func macOSTitle() {
+        #expect(MacRestoreImages.title(version: "27.2.1", major: 27) == "macOS 27.2.1 Golden Gate")
+        #expect(MacRestoreImages.title(version: "40.0", major: 40) == "macOS 40.0")
+    }
 }

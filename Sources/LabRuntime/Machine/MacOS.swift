@@ -145,7 +145,7 @@ public struct MacOSInstall: InstallStep {
             throw RuntimeError.configuration(
                 node: node.name,
                 message:
-                    "macOS \(info.version) needs at least \(info.minimumCPUs) cpus and \(ByteSize(bytes: info.minimumMemory)) of memory"
+                    "\(info.title) needs at least \(info.minimumCPUs) cpus and \(ByteSize(bytes: info.minimumMemory)) of memory"
             )
         }
         guard let model = VZMacHardwareModel(dataRepresentation: info.hardwareModel) else {
@@ -219,6 +219,8 @@ public enum MacRestoreImages {
         public let build: String
         /// For example "26.1".
         public let version: String
+        /// For example "macOS 27.2.1 Golden Gate", like "Debian 13 trixie".
+        public let title: String
         /// The serialized VZMacHardwareModel to install with.
         public let hardwareModel: Data
         public let minimumCPUs: Int
@@ -259,18 +261,29 @@ public enum MacRestoreImages {
         let version =
             v.patchVersion == 0
             ? "\(v.majorVersion).\(v.minorVersion)" : "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+        let title = title(version: version, major: v.majorVersion)
         guard image.isSupported, let requirements = image.mostFeaturefulSupportedConfiguration,
             requirements.hardwareModel.isSupported
         else {
-            throw RuntimeError.host("this Mac cannot run macOS \(version) (\(image.buildVersion)) from \(source)")
+            throw RuntimeError.host("this Mac cannot run \(title) (\(image.buildVersion)) from \(source)")
         }
         return Info(
             url: image.url,
             build: image.buildVersion,
             version: version,
+            title: title,
             hardwareModel: requirements.hardwareModel.dataRepresentation,
             minimumCPUs: requirements.minimumSupportedCPUCount,
             minimumMemory: requirements.minimumSupportedMemorySize
         )
+    }
+
+    /// Apple's restore images carry no marketing name. Add each year's name here.
+    nonisolated static let names = [
+        12: "Monterey", 13: "Ventura", 14: "Sonoma", 15: "Sequoia", 26: "Tahoe", 27: "Golden Gate",
+    ]
+
+    nonisolated static func title(version: String, major: Int) -> String {
+        names[major].map { "macOS \(version) \($0)" } ?? "macOS \(version)"
     }
 }
