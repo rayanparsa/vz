@@ -2,10 +2,10 @@
 
 # vz
 
-**Declarative VM and network labs on macOS.**
+**Network labs on your Mac, from one YAML file.**
 
-Describe virtual machines, switches and cables in one YAML file.<br>
-`vz up` builds them in under a second.
+Real VMs, the switches between them and cables you can pull.<br>
+Native on Apple silicon: `vz up` starts the whole lab in under a second.
 
 [![ci](https://github.com/rayanparsa/vz/actions/workflows/ci.yml/badge.svg)](https://github.com/rayanparsa/vz/actions/workflows/ci.yml)
 [![security](https://github.com/rayanparsa/vz/actions/workflows/security.yml/badge.svg)](https://github.com/rayanparsa/vz/actions/workflows/security.yml)
@@ -32,7 +32,7 @@ vmnet</a> · <a href="https://developer.apple.com/documentation/DiskImageKit">Di
 |                     |                                                                                                                                                                                                                                                                                                                                                                                                        |
 |---------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **One tiny binary** | A single 6 MB native arm64 program written in Swift (a 2 MB download). No QEMU, no Docker, no Python, no kernel extensions, no daemon, no root. Only frameworks that ship with macOS: [Virtualization](https://developer.apple.com/documentation/virtualization), [vmnet](https://developer.apple.com/documentation/vmnet) and [DiskImageKit](https://developer.apple.com/documentation/DiskImageKit). |
-| **Fast**            | A three-node lab is up in about 0.3 seconds.                                                                                                                                                                                                                                                                                                                                                           |
+| **Fast**            | Three VMs start in about 0.6 seconds on an M3 Pro (until `vz up` returns; the guests then boot).                                                                                                                                                                                                                                                                                                        |
 | **Whole labs**      | Not one VM at a time: nodes, NAT and host-only switches, and VM-to-VM cables you can unplug while everything runs. All from one file you can commit, share and review.                                                                                                                                                                                                                                 |
 | **Light**           | Each lab is one small background process. Disks are copy-on-write overlays, so a node costs only the blocks it writes.                                                                                                                                                                                                                                                                                 |
 
@@ -193,6 +193,8 @@ Any other arm64 UEFI disk or
 | [License](LICENSE)                                                              |      Apache 2.0      |         Apache 2.0         |               BUSL 1.1               |                                     Proprietary                                     |              Proprietary               |                 GPL 3.0                  |          Apache 2.0           |           GPL 2.0            |       Fair Source        |                   GPL 3.0                    |               BSD 3-Clause               |
 | Free                                                                            |          ✅          |             ✅             |                  ✅                  |                                         ✅                                          |                   ❌                   |                    ✅                    |              ✅               |              ✅              |            ➖            |                      ✅                      |                    ✅                    |
 
+When to pick another tool, and what vz does not do: [How vz compares](docs/getting-started/comparison.md).
+
 ## Requirements
 
 | Requirement | Details                                                                                     |
@@ -206,8 +208,9 @@ Any other arm64 UEFI disk or
 <details open>
 <summary><b>Release tarball</b></summary>
 
-The [latest release](https://github.com/rayanparsa/vz/releases/latest) has a signed arm64
-build. These links always point at the newest release:
+The [latest release](https://github.com/rayanparsa/vz/releases/latest) has an arm64 build,
+ad-hoc signed with the virtualization entitlement, and a `checksums.txt` with its SHA-256. These
+links always point at the newest release:
 
 ```bash
 curl -fsSL https://github.com/rayanparsa/vz/releases/latest/download/vz-darwin-arm64.tar.gz | sudo tar -xz -C /usr/local

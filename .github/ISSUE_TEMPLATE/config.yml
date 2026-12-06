@@ -6,3 +6,6 @@ contact_links:
   - name: Troubleshooting and FAQ
     url: https://github.com/rayanparsa/vz/blob/main/docs/troubleshooting.md
     about: Fixes for the most common errors.
+  - name: Questions and ideas
+    url: https://github.com/rayanparsa/vz/discussions
+    about: Ask in Q&A, suggest in Ideas, or share your lab in Show and tell.
