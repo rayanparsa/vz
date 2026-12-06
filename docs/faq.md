@@ -6,10 +6,17 @@ Short answers to common questions. Each one links to the page with the details.
 
 ### What is vz for?
 
-Building throwaway or long-lived labs of Linux VMs and networks on a Mac: learning networking
-(routing, VLANs, BGP, firewalls), trying distributions, testing Ansible or Terraform code against
-real machines, running a small Kubernetes cluster, or reproducing a production topology on your
-desk. The [examples](../examples/README.md) show the range.
+Running real networks of VMs on a Mac: several machines, the switches between them and the
+cables you can pull, from one file you can commit. It is built for:
+
+- **Network engineers and students:** routing, VLANs, BGP, firewalls and VPNs on real Linux
+  stacks (FRR, nftables, WireGuard), and what happens when a link fails.
+- **Infrastructure and DevOps engineers:** testing Ansible, Terraform or Kubernetes against real
+  machines with real NICs, before it touches production.
+- **Homelabbers:** rehearsing a network design before buying or rewiring hardware.
+
+Labs can be throwaway or long-lived. The [examples](../examples/README.md) show the range, and
+[How vz compares](getting-started/comparison.md) shows where other tools fit better.
 
 ### How is it different from a desktop VM app, Vagrant or Docker?
 
@@ -21,7 +28,8 @@ desk. The [examples](../examples/README.md) show the range.
 - **Real VMs, not containers.** Each node has its own kernel, so you can load modules, run
   routing daemons, change sysctls or run Kubernetes.
 
-vz is not a general desktop virtualization app, and it does not run Windows guests.
+vz is not a general desktop virtualization app, and it does not run Windows guests. See
+[How vz compares](getting-started/comparison.md) for a table with Lima, Tart, UTM, containerlab and others.
 For a macOS guest, set `platform: apple` on the node. See [Images](guides/images.md#macos-guests).
 
 ### Does it need root or `sudo`?
