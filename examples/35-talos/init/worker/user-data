@@ -1,0 +1,115 @@
+# 35 Talos cluster: node worker.
+# Machine config for the NoCloud seed. The certificates were generated for this lab only.
+version: v1alpha1
+debug: false
+persist: true
+machine:
+    type: worker
+    token: yciotk.s9f5ekpismx99spa
+    ca:
+        crt: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCk1JSUJQakNCOGFBREFnRUNBaEJnSXdZenRCOWFRNUZhMWtJVEpXbU9NQVVHQXl0bGNEQVFNUTR3REFZRFZRUUsKRXdWMFlXeHZjekFlRncweU5qRXlNRGN5TXpFM01UUmFGdzB6TmpFeU1EUXlNekUzTVRSYU1CQXhEakFNQmdOVgpCQW9UQlhSaGJHOXpNQ293QlFZREsyVndBeUVBbW1yR3M3R2dUeENnTElrWjlWK0tBbFozd2hhNndtbHhRM2pPCjkyV0NiU1NqWVRCZk1BNEdBMVVkRHdFQi93UUVBd0lDaERBZEJnTlZIU1VFRmpBVUJnZ3JCZ0VGQlFjREFRWUkKS3dZQkJRVUhBd0l3RHdZRFZSMFRBUUgvQkFVd0F3RUIvekFkQmdOVkhRNEVGZ1FVZ0FOdzBFSlZPRWp3a3VscQpyZFMyd200cWoyOHdCUVlESzJWd0EwRUF0RHNMeTdhVU9oQk5EbmJ1bnZLVjkweEoxaHl4MCttWHJlTWsrSXV1CmxQY2h5M0J1MzBLcldBWkFBTzZ2dVY5V3hQUXM5bFB2cTRKZUpiRXlpQlJVQ1E9PQotLS0tLUVORCBDRVJUSUZJQ0FURS0tLS0tCg==
+        key: ""
+    certSANs: []
+    network:
+        interfaces:
+            - interface: eth0
+              addresses:
+                - 10.135.0.12/24
+              routes:
+                - network: 0.0.0.0/0
+                  gateway: 10.135.0.1
+    features:
+        diskQuotaSupport: true
+cluster:
+    token: a49yiu.sllzc64yi0cy66jv
+---
+apiVersion: v1alpha1
+kind: DiscoveryServiceConfig
+name: default
+endpoint: https://discovery.talos.dev/
+---
+apiVersion: v1alpha1
+kind: DiscoveryIdentityConfig
+clusterID: WdmssWXQhSVuI4Zk1aVIAhD1oyLCPVjb8nLXYZJwIJ4=
+clusterSecret: AD7IbKWfgULgSXh8Q5T9VHoyOpiZF97FzWrvq0c1uIg=
+---
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+    image: factory.talos.dev/nocloud-installer/447afdd974e25b7b18dcf4d83093c5dc3ce4791b0a86a1baf5e79f9b1ceab723:v1.14.7
+provisioning:
+    diskSelector:
+        match: disk.dev_path == "/dev/vda"
+    wipe: false
+---
+apiVersion: v1alpha1
+kind: ResolverConfig
+nameservers:
+    - address: 10.135.0.1
+hostDNS:
+    enabled: true
+    forwardKubeDNSToHost: true
+---
+apiVersion: v1alpha1
+kind: VolumeConfig
+name: EPHEMERAL
+mount:
+    secure: true
+---
+apiVersion: v1alpha1
+kind: FilesystemTrimConfig
+interval: 168h0m0s
+---
+apiVersion: v1alpha1
+kind: SecurityProfileConfig
+workloadIsolation: true
+---
+apiVersion: v1alpha1
+kind: HostnameConfig
+auto: 'off'
+hostname: worker
+---
+apiVersion: v1alpha1
+kind: KubeClusterConfig
+clusterName: talos
+endpoint: https://10.135.0.11:6443
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+    validSubnets:
+        - 10.135.0.0/24
+---
+apiVersion: v1alpha1
+kind: KubeletConfig
+image: ghcr.io/siderolabs/kubelet:v1.37.1
+config: {}
+defaultRuntimeSeccompProfileEnabled: true
+---
+apiVersion: v1alpha1
+kind: KubeNetworkConfig
+dnsDomain: cluster.local
+podSubnets:
+    - 10.244.0.0/16
+serviceSubnets:
+    - 10.96.0.0/12
+---
+apiVersion: v1alpha1
+kind: KubeAPIServerCAConfig
+acceptedCAs:
+    - |
+      -----BEGIN CERTIFICATE-----
+      MIIBiTCCAS+gAwIBAgIQRBszdB6sNrExUi/MrPO+nDAKBggqhkjOPQQDAjAVMRMw
+      EQYDVQQKEwprdWJlcm5ldGVzMB4XDTI2MTIwNzIzMTcxNFoXDTM2MTIwNDIzMTcx
+      NFowFTETMBEGA1UEChMKa3ViZXJuZXRlczBZMBMGByqGSM49AgEGCCqGSM49AwEH
+      A0IABF+Xer+C3PVrrBA/bLPNhJH0d7HV17vQY8PBlrtI7bIyelZLDQdKdAcmwgMQ
+      m1swUzb3E6fsiowJdWB1XNPiXzqjYTBfMA4GA1UdDwEB/wQEAwIChDAdBgNVHSUE
+      FjAUBggrBgEFBQcDAQYIKwYBBQUHAwIwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4E
+      FgQURaoHKPerQk3ZXjMNcmOdFE3kmEwwCgYIKoZIzj0EAwIDSAAwRQIgb+qnEBpJ
+      tFi8PadnffibQybl1q1SA1QbRw0pq5aJs6ACIQDwQo0vqkOGyVDf1L9hXhbJ07qU
+      gITiDB8xn8jlmX4oSQ==
+      -----END CERTIFICATE-----
+---
+apiVersion: v1alpha1
+kind: KubePrismConfig
+port: 7445

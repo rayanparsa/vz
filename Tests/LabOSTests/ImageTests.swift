@@ -17,6 +17,7 @@ import Testing
         #expect(catalog.image(ImageReference(.disk, "debian"))?.reference.name == "debian-13")
         #expect(catalog.image(ImageReference(.disk, "ubuntu"))?.reference.name == "ubuntu-26.04")
         #expect(catalog.image(ImageReference(.disk, "fedora"))?.reference.name == "fedora-44")
+        #expect(catalog.image(ImageReference(.disk, "talos"))?.reference.name == "talos-1.14.7")
         #expect(catalog.image(ImageReference(.iso, "debian"))?.reference == ImageReference(.iso, "debian-13"))
         #expect(catalog.image(ImageReference(.iso, "fedora"))?.reference.name == "fedora-44")
         #expect(catalog.image(ImageReference(.iso, "ubuntu"))?.reference.name == "ubuntu-26.04-server")
@@ -102,6 +103,14 @@ import Testing
                 == "kali-linux-2026.3-installer-netinst-arm64.iso"
         )
 
+        let talos = try #require(catalog.image(ImageReference(.disk, "talos")) as? any DownloadImageMaker)
+        #expect(talos.artifact.fileName == "talos-1.14.7-nocloud-arm64.raw")
+        #expect(try talos.artifact.source.resolve(checksumList: "").name == "nocloud-arm64.raw.xz")
+        #expect(talos.artifact.unpacker is XZToRaw)
+        #expect(talos.artifact.digest == .sha256)
+        #expect(talos.artifact.pinnedChecksums?.contains(TalosDisk.sha256) == true)
+        #expect(talos.support == .tested)
+
         // macOS fetches through Virtualization, not a checksum list.
         let macos = try #require(catalog.image(ImageReference(.ipsw, "macos")))
         #expect(!(macos is any DownloadImageMaker))
@@ -125,5 +134,11 @@ import Testing
         #expect(pasted.contains("size: 80GiB"))
         #expect(!pasted.contains("macos:"))
         #expect(!pasted.contains("image:"))
+
+        let talos = try #require(catalog.image(ImageReference(.disk, "talos")))
+        let talosLines = talos.labFileLines(path: "~/.lab-data/images/talos-1.14.7-nocloud-arm64.raw")
+        #expect(talosLines[0] == "disks: [{ path: ~/.lab-data/images/talos-1.14.7-nocloud-arm64.raw, overlay: true }]")
+        #expect(talosLines.joined(separator: "\n").contains("version: v1alpha1"))
+        #expect(!talosLines.joined(separator: "\n").contains("image:"))
     }
 }

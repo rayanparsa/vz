@@ -13,7 +13,7 @@ Native on Apple silicon: `vz up` starts the whole lab in under a second.
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 ![Platform: macOS 27, Apple silicon](https://img.shields.io/badge/platform-macOS%2027%20%7C%20Apple%20silicon-lightgrey.svg)
 
-[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [34 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
+[Website](https://rayanparsa.github.io/vz/) · [Install](#install) · [Quick start](#quick-start-guide) · [Documentation](docs/README.md) · [35 example labs](examples/README.md) · [Contributing](docs/CONTRIBUTING.md)
 
 <sub>Built on Apple's <a href="https://developer.apple.com/documentation/virtualization">
 Virtualization</a> · <a href="https://developer.apple.com/documentation/vmnet">
@@ -157,7 +157,7 @@ vz down                  # shut everything down
 ## Images
 
 <div align="center">
-<img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine and OpenWrt, a Fedora Workstation disk, installer ISOs for nine systems and the macOS restore image, each with the site it is downloaded from" width="866">
+<img src="docs/assets/vz-image-ls.svg" alt="vz image ls lists cloud disks for Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine, OpenWrt and Talos, a Fedora Workstation disk, installer ISOs for nine systems and the macOS restore image, each with the site it is downloaded from" width="866">
 </div>
 
 `vz image pull` downloads from each distribution's own servers, not from a vz mirror:
@@ -274,7 +274,7 @@ All documentation lives in [`docs/`](docs/README.md). Pick a starting point:
 
 ## Examples
 
-[`examples/`](examples/README.md) holds 34 ready-to-run labs.
+[`examples/`](examples/README.md) holds 35 ready-to-run labs.
 
 ```bash
 vz init --example ospf-triangle  # copy any example into an empty folder, by number or name

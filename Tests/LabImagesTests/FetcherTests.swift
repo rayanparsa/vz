@@ -175,4 +175,29 @@ final class FakeNetwork: Downloading {
         }
         #expect(!FileManager.default.fileExists(atPath: root.appendingPathComponent("images/os.iso").path))
     }
+
+    @Test func usesAPinnedChecksumList() async throws {
+        let root = try Self.temporary()
+        defer { try? FileManager.default.removeItem(at: root) }
+        let digest = try Self.digest(Self.payload)
+        // The checksum URL is absent from the fake network: a fetch of it would fail.
+        let artifact = Artifact(
+            source: FixedFile(Self.folder.appendingPathComponent("os-1.0.iso")),
+            checksums: Self.folder.appendingPathComponent("SHA256SUMS"),
+            digest: .sha256,
+            unpacker: KeepAsIs(),
+            fileName: "os.iso",
+            pinnedChecksums: "\(digest)  os-1.0.iso\n"
+        )
+        let network = FakeNetwork([
+            Self.folder.appendingPathComponent("os-1.0.iso"): Self.payload
+        ])
+        let fetcher = ImageFetcher(
+            imagesDirectory: root.appendingPathComponent("images"),
+            cacheDirectory: root.appendingPathComponent("cache"),
+            network: network
+        )
+        let path = try await fetcher.fetch(artifact)
+        #expect(try Data(contentsOf: path) == Self.payload)
+    }
 }

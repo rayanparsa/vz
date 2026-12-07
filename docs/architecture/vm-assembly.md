@@ -165,7 +165,7 @@ Each layer only stores its own blocks, so the stack is always rebuilt from the b
 
 | Piece | What it is |
 |---|---|
-| `Artifact` | `source` (a `FileSource`), `checksums` (URL of the published list), `digest` (`sha256` or `sha512`), `unpacker`, `fileName` in the images directory |
+| `Artifact` | `source` (a `FileSource`), `checksums` (URL of the published list), optional `pinnedChecksums` when the publisher serves no list, `digest` (`sha256` or `sha512`), `unpacker`, `fileName` in the images directory |
 | `FixedFile` | A `FileSource` with a fixed URL |
 | `NewestListedFile` | A `FileSource` for names that change with each point release: the newest name in the checksum list with a given prefix and suffix (Debian netinst) |
 | `ChecksumList` | Reads GNU (`<hex>  <name>`, `<hex> *<name>`), BSD (`SHA256 (<name>) = <hex>`, possibly PGP signed) and one-digest files |

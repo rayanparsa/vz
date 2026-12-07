@@ -24,7 +24,7 @@ Create `Sources/LabOS/Images/<Family>.swift`. Model it on an existing maker of t
 |---|---|---|
 | qcow2 | [`Rocky.swift`](../../Sources/LabOS/Images/Rocky.swift), [`Ubuntu.swift`](../../Sources/LabOS/Images/Ubuntu.swift) | `QCOW2ToRaw()` |
 | raw inside `tar.xz` | [`Debian.swift`](../../Sources/LabOS/Images/Debian.swift) | `TarXZMember(member: "disk.raw")` |
-| raw compressed with xz | no shipped maker uses it yet | `XZToRaw()` |
+| raw compressed with xz | [`Fedora.swift`](../../Sources/LabOS/Images/Fedora.swift) (Workstation), [`Talos.swift`](../../Sources/LabOS/Images/Talos.swift) | `XZToRaw()` |
 | ISO | `DebianNetinst` in [`Debian.swift`](../../Sources/LabOS/Images/Debian.swift) | `KeepAsIs()` |
 
 A skeleton for a qcow2 cloud disk, based on `RockyCloudDisk`:

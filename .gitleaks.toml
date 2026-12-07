@@ -1,6 +1,7 @@
 # gitleaks: the default rules, except for the keys the example labs ship on purpose.
 # Each was generated for its lab only, and the lab's README says it is public:
-# SSH key pairs (26, 28, 30), WireGuard keys (27) and a TSIG secret (25).
+# SSH key pairs (26, 28, 30), WireGuard keys (27), a TSIG secret (25)
+# and Talos certificates (35).
 # A real secret anywhere else is still reported.
 [extend]
 useDefault = true
@@ -13,4 +14,5 @@ paths = [
   '''^examples/27-wireguard-site-to-site/init/gw[ab]/user-data$''',
   '''^examples/28-ansible-control/init/ctl/user-data$''',
   '''^examples/30-leaf-spine-bgp/ansible/lab_key(\.pub)?$''',
+  '''^examples/35-talos/(talosconfig|init/.*/user-data)$''',
 ]

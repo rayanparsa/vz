@@ -26,7 +26,7 @@ except through the first-boot data (`init`) the user provides.
 | `Sources/LabRuntime/`    | The engine: builds VMs from parts, switches, links, consoles, displays, control server. Knows no OS  |
 | `Sources/LabOS/`         | `Platforms/`: one adapter per machine type. `Images/`: one image maker per catalog image (pull only) |
 | `schema/27.json` | JSON Schema of the lab file (also bundled, printed by `vz schema`)                               |
-| `examples/`                 | 34 example labs; each is a folder with `lab.yaml`, `README.md` and `init/`                           |
+| `examples/`                 | 35 example labs; each is a folder with `lab.yaml`, `README.md` and `init/`                           |
 | `Tests/`                    | swift-testing suites per target; YAML fixtures in `Tests/LabCoreTests/Fixtures/`                  |
 | `scripts/`                  | `sign.sh` (ad-hoc sign with the entitlement), `check-examples.sh` (schema check), `schema-doc.py` (writes docs/reference/schema.md) |
 | `site/`                     | The website: VitePress, built from `docs/` and `examples/`. `npm run dev` in `site/` serves it locally |

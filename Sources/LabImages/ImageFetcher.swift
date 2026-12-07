@@ -65,16 +65,26 @@ public struct NewestListedFile: FileSource {
 /// Everything the fetcher needs to know about one image.
 public struct Artifact: Sendable {
     public let source: any FileSource
-    /// The checksum list published next to the file.
+    /// The checksum list published next to the file. Not fetched when `pinnedChecksums` is set.
     public let checksums: URL
+    /// Checksum list text, when the publisher does not serve one. The download is still verified against it.
+    public let pinnedChecksums: String?
     public let digest: Digest
     public let unpacker: any Unpacker
     /// Name of the result in the images directory.
     public let fileName: String
 
-    public init(source: any FileSource, checksums: URL, digest: Digest, unpacker: any Unpacker, fileName: String) {
+    public init(
+        source: any FileSource,
+        checksums: URL,
+        digest: Digest,
+        unpacker: any Unpacker,
+        fileName: String,
+        pinnedChecksums: String? = nil
+    ) {
         self.source = source
         self.checksums = checksums
+        self.pinnedChecksums = pinnedChecksums
         self.digest = digest
         self.unpacker = unpacker
         self.fileName = fileName
@@ -151,8 +161,14 @@ public struct ImageFetcher: Sendable {
         try fm.createDirectory(at: imagesDirectory, withIntermediateDirectories: true)
         try fm.createDirectory(at: cacheDirectory, withIntermediateDirectories: true)
 
-        events(.fetchingChecksums(artifact.checksums.lastPathComponent))
-        let list = try await network.text(artifact.checksums)
+        let list: String
+        if let pinned = artifact.pinnedChecksums {
+            events(.fetchingChecksums("pinned \(artifact.digest.rawValue)"))
+            list = pinned
+        } else {
+            events(.fetchingChecksums(artifact.checksums.lastPathComponent))
+            list = try await network.text(artifact.checksums)
+        }
         let (file, url) = try artifact.source.resolve(checksumList: list)
         events(.source(url))
         guard let expected = ChecksumList.digest(for: file, in: list) else {
