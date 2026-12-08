@@ -50,7 +50,7 @@ Lab files usually point at images with `~/.vz/images/...`. That path does not fo
 | `disk/fedora-44` | `fedora-44-cloud-arm64.raw` |
 | `disk/almalinux-10` | `almalinux-10-cloud-arm64.raw` |
 | `disk/rocky-10` | `rocky-10-cloud-arm64.raw` |
-| `disk/talos-1.14.7` | `talos-1.14.7-nocloud-arm64.raw` |
+| `disk/talos-1.14.7` | `talos-1.14.7-metal-arm64.raw` |
 | `iso/debian-13` | `debian-13-netinst-arm64.iso` |
 | `ipsw/macos` | `macos-arm64.ipsw` |
 

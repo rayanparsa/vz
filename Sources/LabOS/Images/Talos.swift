@@ -1,10 +1,10 @@
 // Talos.swift
 //
-// Talos Linux nocloud disk, arm64. The image factory builds it from one
-// schematic (console on tty1 and hvc0, so the screen and the virtio serial
-// port both get the console) and does not publish a checksum list, so the
-// sha256 of that exact file is pinned here. The nocloud image reads the
-// cidata seed: user-data is a Talos machine config.
+// Talos Linux metal disk, arm64, from the image factory. The schematic sets
+// console=tty0 and console=hvc0, so the display and `vz node console` both show
+// the console (with hvc0 alone the guest resets before it prints anything). A node
+// boots it without init into maintenance mode and is configured with talosctl.
+// The factory publishes no checksum list, so the sha256 of this file is pinned.
 
 import Foundation
 import LabCore
@@ -13,10 +13,10 @@ import LabImages
 public struct TalosDisk: DownloadImageMaker {
     /// Talos release. The schematic and digest below belong to this version.
     public static let version = "1.14.7"
-    /// Image factory schematic: extra kernel args `console=tty1` and `console=hvc0`.
-    public static let schematic = "447afdd974e25b7b18dcf4d83093c5dc3ce4791b0a86a1baf5e79f9b1ceab723"
-    /// sha256 of nocloud-arm64.raw.xz for `schematic` at `version`.
-    public static let sha256 = "6efd2d427bab7959e7997450843d0a63768d24737f77336fe807e51cae474fe1"
+    /// Image factory schematic: `customization: { extraKernelArgs: [console=tty0, console=hvc0] }`.
+    public static let schematic = "8806b1b2e9324cd325c5372e3e9c57dc1a9bc2cc44f4950fa013ce4b0db29182"
+    /// sha256 of metal-arm64.raw.xz for `schematic` at `version`.
+    public static let sha256 = "2ce9460d242e6259cdcc0003029a9500a04faeb19a666f4e0238217244e63f0b"
 
     public let aliases: [String]
     public let reference = ImageReference(.disk, "talos-\(TalosDisk.version)")
@@ -26,26 +26,24 @@ public struct TalosDisk: DownloadImageMaker {
     }
 
     public var title: String { "Talos Linux \(Self.version)" }
-    public var notes: String { "nocloud; init is a machine config" }
+    public var notes: String { "no init; set up with talosctl" }
 
     public var artifact: Artifact {
         let base = "https://factory.talos.dev/image/\(Self.schematic)/v\(Self.version)/"
-        let file = "nocloud-arm64.raw.xz"
+        let file = "metal-arm64.raw.xz"
         return Artifact(
             source: FixedFile(URL(string: base + file)!),
             checksums: URL(string: base + file)!,
             digest: .sha256,
             unpacker: XZToRaw(),
-            fileName: "talos-\(Self.version)-nocloud-arm64.raw",
+            fileName: "talos-\(Self.version)-metal-arm64.raw",
             pinnedChecksums: "\(Self.sha256)  \(file)\n"
         )
     }
 
     public func labFileLines(path: String) -> [String] {
-        [
-            "disks: [{ path: \(path), overlay: true }]",
-            "init: a folder whose user-data is a Talos machine config (version: v1alpha1)",
-            "A #cloud-config seed leaves the node in maintenance mode. Reach the node with talosctl",
+        LabFileLines.cloudDisk(path: path) + [
+            "No init: the node boots into maintenance mode. Configure it with talosctl apply-config --insecure"
         ]
     }
 }

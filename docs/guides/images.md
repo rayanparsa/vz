@@ -119,7 +119,7 @@ compression. Snapshots are ignored: the active image is converted.
 | `alpine-3.25` | disk | `alpine` | Alpine Linux 3.25 cloud | tiny; log in over SSH, no console prompt | tested | `alpine-3.25-cloud-arm64.raw` |
 | `openwrt-25.12` | disk | `openwrt` | OpenWrt 25.12 armsr | router OS; no cloud-init, uci on the console | tested | `openwrt-25.12-armsr-arm64.raw` |
 | `fedora-44-workstation` | disk |  | Fedora 44 Workstation | GNOME preinstalled; set up on the display | tested | `fedora-44-workstation-arm64.raw` |
-| `talos-1.14.7` | disk | `talos` | Talos Linux 1.14.7 | nocloud; init is a machine config | tested | `talos-1.14.7-nocloud-arm64.raw` |
+| `talos-1.14.7` | disk | `talos` | Talos Linux 1.14.7 | no init; set up with talosctl | tested | `talos-1.14.7-metal-arm64.raw` |
 | `debian-13` | iso | `debian` | Debian 13 trixie netinst | installer; use node display | tested | `debian-13-netinst-arm64.iso` |
 | `ubuntu-26.04-desktop` | iso | `ubuntu-desktop` | Ubuntu 26.04 LTS Desktop | GNOME installer; use node display | tested | `ubuntu-26.04-desktop-arm64.iso` |
 | `ubuntu-26.04-server` | iso | `ubuntu` | Ubuntu 26.04 LTS Server | installer; use node display | tested | `ubuntu-26.04-server-arm64.iso` |
@@ -136,15 +136,15 @@ compression. Snapshots are ignored: the active image is converted.
 
 ### Talos
 
-`talos-1.14.7` (alias `talos`) is a Talos Linux nocloud disk from the [image factory](https://factory.talos.dev/).
-The factory does not publish a checksum list for this file, so vz checks the download against the
-sha256 pinned in the image maker. The image is built with `console=tty1` and `console=hvc0`, so the
-screen and `vz node console` both show the console.
+`talos-1.14.7` (alias `talos`) is the Talos Linux metal disk from the [image factory](https://factory.talos.dev/),
+built with `console=tty0` and `console=hvc0` so the screen and `vz node console` both show the
+console. The factory does not publish a checksum list for this file, so vz checks the download
+against the sha256 pinned in the image maker.
 
-It reads the same `cidata` seed as cloud-init, and `user-data` must be a Talos machine config
-(`version: v1alpha1`). A `#cloud-config` seed leaves the node in maintenance mode. There is no SSH
-login: use `talosctl`. The first control plane node needs `talosctl bootstrap` once before etcd
-starts. See [example 35](../../examples/35-talos/).
+Give a Talos node no `init`. It boots into maintenance mode and gets its address from the switch's
+DHCP. Configure it from the Mac as you would bare metal: `talosctl gen config`, then
+`talosctl apply-config --insecure` to each node, then `talosctl bootstrap` once. There is no SSH
+login. See [example 35](../../examples/35-talos/).
 
 > [!TIP]
 > Pick `debian-13-generic` when you need a display, a desktop or VirtioFS shares. The

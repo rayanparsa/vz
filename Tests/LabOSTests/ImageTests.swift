@@ -104,8 +104,8 @@ import Testing
         )
 
         let talos = try #require(catalog.image(ImageReference(.disk, "talos")) as? any DownloadImageMaker)
-        #expect(talos.artifact.fileName == "talos-1.14.7-nocloud-arm64.raw")
-        #expect(try talos.artifact.source.resolve(checksumList: "").name == "nocloud-arm64.raw.xz")
+        #expect(talos.artifact.fileName == "talos-1.14.7-metal-arm64.raw")
+        #expect(try talos.artifact.source.resolve(checksumList: "").name == "metal-arm64.raw.xz")
         #expect(talos.artifact.unpacker is XZToRaw)
         #expect(talos.artifact.digest == .sha256)
         #expect(talos.artifact.pinnedChecksums?.contains(TalosDisk.sha256) == true)
@@ -136,9 +136,9 @@ import Testing
         #expect(!pasted.contains("image:"))
 
         let talos = try #require(catalog.image(ImageReference(.disk, "talos")))
-        let talosLines = talos.labFileLines(path: "~/.lab-data/images/talos-1.14.7-nocloud-arm64.raw")
-        #expect(talosLines[0] == "disks: [{ path: ~/.lab-data/images/talos-1.14.7-nocloud-arm64.raw, overlay: true }]")
-        #expect(talosLines.joined(separator: "\n").contains("version: v1alpha1"))
+        let talosLines = talos.labFileLines(path: "~/.lab-data/images/talos-1.14.7-metal-arm64.raw")
+        #expect(talosLines[0] == "disks: [{ path: ~/.lab-data/images/talos-1.14.7-metal-arm64.raw, overlay: true }]")
+        #expect(talosLines.joined(separator: "\n").contains("talosctl apply-config --insecure"))
         #expect(!talosLines.joined(separator: "\n").contains("image:"))
     }
 }

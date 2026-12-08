@@ -44,7 +44,7 @@ No. It needs Apple silicon and macOS 27, because it uses APIs that are new in ma
 
 arm64 systems that boot with UEFI. Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream,
 openSUSE, Alpine, OpenWrt and Talos Linux disks are tested and can be pulled with `vz image pull`.
-Talos's first-boot file is a machine config, not cloud-config. Any other arm64 UEFI disk or installer ISO can be listed under `disks`.
+Talos takes no `init`: set it up with `talosctl`. Any other arm64 UEFI disk or installer ISO can be listed under `disks`.
 
 macOS 27 guests work too. Set `platform: apple` on the node and list the IPSW from
 `vz image pull ipsw macos` under `disks`, next to an empty disk; the first start installs

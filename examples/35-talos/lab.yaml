@@ -1,30 +1,65 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/rayanparsa/vz/refs/heads/main/schema/27.json
-# 35 Talos cluster: A two-node Talos Linux cluster: one control plane and one worker, reached with talosctl from the Mac.
+# 35 Talos cluster: Six machines and one network for a Talos Linux Kubernetes cluster you set up with talosctl, like real hardware.
 # See README.md in this folder.
 schemaVersion: 27
 name: talos
 
 nodes:
-  - name: cp
+  - name: cp1
     cpus: 2
     memory: 3GiB
     consoleLog: true
     disks:
-      - { path: ~/.vz/images/talos-1.14.7-nocloud-arm64.raw, overlay: true, size: 20GiB }
-    init: ./init/cp
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
     interfaces:
       - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:01:00" }
 
-  - name: worker
+  - name: cp2
+    cpus: 2
+    memory: 3GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:02:00" }
+
+  - name: cp3
+    cpus: 2
+    memory: 3GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:03:00" }
+
+  - name: worker1
     cpus: 2
     memory: 2GiB
     consoleLog: true
     disks:
-      - { path: ~/.vz/images/talos-1.14.7-nocloud-arm64.raw, overlay: true, size: 20GiB }
-    init: ./init/worker
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
     interfaces:
-      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:02:00" }
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:04:00" }
 
+  - name: worker2
+    cpus: 2
+    memory: 2GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:05:00" }
+
+  - name: worker3
+    cpus: 2
+    memory: 2GiB
+    consoleLog: true
+    disks:
+      - { path: ~/.vz/images/talos-1.14.7-metal-arm64.raw, overlay: true, size: 20GiB }
+    interfaces:
+      - { name: mgmt, attach: switch/mgmt, mac: "52:54:00:35:06:00" }
+
+# 10.135.0.10 is the Kubernetes API VIP, held by one control plane at a time.
 switches:
   mgmt:
     nat4: true
@@ -32,3 +67,7 @@ switches:
     dhcpReservations:
       - { mac: "52:54:00:35:01:00", ipv4: 10.135.0.11 }
       - { mac: "52:54:00:35:02:00", ipv4: 10.135.0.12 }
+      - { mac: "52:54:00:35:03:00", ipv4: 10.135.0.13 }
+      - { mac: "52:54:00:35:04:00", ipv4: 10.135.0.21 }
+      - { mac: "52:54:00:35:05:00", ipv4: 10.135.0.22 }
+      - { mac: "52:54:00:35:06:00", ipv4: 10.135.0.23 }
