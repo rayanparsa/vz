@@ -71,6 +71,7 @@ public enum StandardImages {
         AlpineCloudDisk(release: "3.25.0", aliases: ["alpine"]),
         OpenWrtDisk(release: "25.12.6", aliases: ["openwrt"]),
         FedoraWorkstationDisk(version: 44, compose: "1.7"),
+        TalosDisk(aliases: ["talos"]),
         // Installer ISOs
         DebianNetinst(version: 13, codename: "trixie", aliases: ["debian"]),
         UbuntuInstaller(version: "26.04", edition: .desktop, aliases: ["ubuntu-desktop"]),

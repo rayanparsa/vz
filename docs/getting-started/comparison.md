@@ -9,7 +9,7 @@ Pick vz when you want a **topology**: several Linux (or macOS) VMs, the networks
 ## What vz does that most tools don't
 
 - **Labs, not single VMs.** One file describes many VMs, the switches between them (NAT or host-only, with DHCP reservations, port forwarding and MTU) and point-to-point cables. `vz up` starts all of it; `vz down` stops all of it.
-- **Pure upstream images.** `vz image pull` downloads Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine and OpenWrt from the projects' own servers and checks them against their published checksums. macOS comes from Apple's own restore image. Nothing is repackaged or hosted by a third party.
+- **Pure upstream images.** `vz image pull` downloads Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine and OpenWrt from the projects' own servers and checks them against their published checksums. Talos Linux comes from the Talos image factory and is checked against a digest pinned in vz, because that factory does not publish a checksum list. macOS comes from Apple's own restore image. Nothing is repackaged or hosted by a third party.
 - **Live wiring.** Unplug and replug a cable or a NIC while the VMs run, the way you would pull a cable from a real switch.
 - **Instant reset.** Every node boots from a copy-on-write overlay of a shared, read-only image. `vz node reset` gives back a clean disk.
 - **First boot from a folder.** A cloud-init seed per node configures the guest. On macOS guests the same file creates the user account and turns on SSH.
@@ -62,7 +62,7 @@ Pick vz when you want a **topology**: several Linux (or macOS) VMs, the networks
 [Tart](https://tart.run) runs macOS and Linux VMs on Apple's Virtualization framework, built for CI. VMs are pushed to and pulled from OCI registries, mostly as prebuilt images published by its authors.
 
 - **Both:** Apple Virtualization, no root, macOS guests, serial and graphical consoles, JSON output.
-- **vz:** official images straight from Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS, openSUSE, Alpine, OpenWrt and Apple, verified against their published checksums, instead of prebuilt third-party images. Cloud-init for first boot. Several VMs, their switches and cables in one file. Apache 2.0.
+- **vz:** official images straight from Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS, openSUSE, Alpine, OpenWrt, Talos and Apple, verified on download, instead of prebuilt third-party images. Cloud-init for first boot. Several VMs, their switches and cables in one file. Apache 2.0.
 - **Tart:** a registry workflow (pull, push, share VM images), CI integrations and a fleet orchestrator. One VM per command, with no topology. Fair Source license: free below a usage limit.
 - **Pick Tart when** you run macOS or Linux CI jobs in VMs and want to share images through a registry.
 
@@ -98,7 +98,7 @@ Pick vz when you want a **topology**: several Linux (or macOS) VMs, the networks
 [Multipass](https://canonical.com/multipass) from Canonical starts Ubuntu VMs with one command, configured by cloud-init.
 
 - **Both:** cloud-init, official upstream images, JSON output.
-- **vz:** Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine, OpenWrt and macOS, not only Ubuntu. Labs of several VMs with their switches and cables, serial and graphical consoles, and no root service.
+- **vz:** Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream, openSUSE, Alpine, OpenWrt, Talos and macOS, not only Ubuntu. Labs of several VMs with their switches and cables, serial and graphical consoles, and no root service.
 - **Multipass:** the quickest way to an Ubuntu VM, on macOS, Windows and Linux. It runs a background service with root privileges.
 - **Pick Multipass when** you want a throwaway Ubuntu VM and nothing else.
 

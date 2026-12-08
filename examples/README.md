@@ -1,6 +1,6 @@
 # Example labs
 
-Thirty-four ready-to-run labs, from a single VM to a BGP data center fabric. Each folder has a
+Thirty-five ready-to-run labs, from a single VM to a BGP data center fabric. Each folder has a
 `lab.yaml`, a `README.md` with a topology diagram and exercises, and the cloud-init files for
 its nodes.
 
@@ -104,6 +104,7 @@ Every lab README says which images to pull first (`vz image pull disk debian-13`
 |---|---|---|---|
 | [29 Kubernetes with k3s](29-k3s-cluster/) | A three-node k3s cluster: one server and two agents, with kubectl working from the Mac. | 3 | kubectl, Terraform |
 | [30 Leaf-spine fabric with BGP](30-leaf-spine-bgp/) | A data center fabric: two spines, two leaves and two servers, with BGP unnumbered and equal-cost paths. | 6 | Ansible |
+| [35 Talos cluster](35-talos/) | Six machines and one network for a Talos Linux Kubernetes cluster you set up with talosctl, like real hardware. | 6 | talosctl, kubectl |
 
 ## Finding a feature
 

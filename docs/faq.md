@@ -42,8 +42,9 @@ No. It needs Apple silicon and macOS 27, because it uses APIs that are new in ma
 
 ### Which guest operating systems work?
 
-arm64 systems that boot with UEFI. Debian, Ubuntu, Fedora, AlmaLinux and Rocky Linux disks are
-tested and can be pulled with `vz image pull`. Any other arm64 UEFI disk or installer ISO can be listed under `disks`.
+arm64 systems that boot with UEFI. Debian, Ubuntu, Fedora, AlmaLinux, Rocky Linux, CentOS Stream,
+openSUSE, Alpine, OpenWrt and Talos Linux disks are tested and can be pulled with `vz image pull`.
+Talos takes no `init`: set it up with `talosctl`. Any other arm64 UEFI disk or installer ISO can be listed under `disks`.
 
 macOS 27 guests work too. Set `platform: apple` on the node and list the IPSW from
 `vz image pull ipsw macos` under `disks`, next to an empty disk; the first start installs
@@ -89,7 +90,7 @@ instead: see [Managing labs](guides/managing-labs.md).
 ### Can I run several labs at the same time?
 
 Yes, as long as they have different names and their switch subnets do not overlap. Memory is
-usually the real limit. All 34 examples use distinct subnets and MACs, so any of them can run
+usually the real limit. All 35 examples use distinct subnets and MACs, so any of them can run
 together. `vz ls` lists what is running.
 
 ### Can I start only some nodes?

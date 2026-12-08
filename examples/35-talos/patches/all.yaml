@@ -1,0 +1,15 @@
+# Every node: upgrades use the same image factory schematic as the disk, the
+# system disk is the virtio disk, and the kubelet uses the lab subnet.
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+installer:
+    image: factory.talos.dev/metal-installer/8806b1b2e9324cd325c5372e3e9c57dc1a9bc2cc44f4950fa013ce4b0db29182:v1.14.7
+provisioning:
+    diskSelector:
+        match: disk.dev_path == "/dev/vda"
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+    validSubnets:
+        - 10.135.0.0/24

@@ -152,12 +152,13 @@ switches:
   <div>
     <p class="vz-label">Tools and clusters</p>
     <a href="/vz/examples/29-k3s-cluster/">Kubernetes with k3s</a>
+    <a href="/vz/examples/35-talos/">Talos cluster</a>
     <a href="/vz/examples/28-ansible-control/">Ansible control node</a>
     <a href="/vz/examples/11-multi-distro/">Five distributions</a>
     <a href="/vz/examples/21-nat-gateway/">NAT gateway</a>
   </div>
 </div>
-<p class="vz-more"><a href="/vz/examples/">All 34 examples →</a></p>
+<p class="vz-more"><a href="/vz/examples/">All 35 examples →</a></p>
 </div>
 
 <div class="vz-section">
