@@ -1,4 +1,4 @@
-controlplane.yaml
-worker.yaml
-talosconfig
-kubeconfig
+/controlplane.yaml
+/worker.yaml
+/talosconfig
+/kubeconfig

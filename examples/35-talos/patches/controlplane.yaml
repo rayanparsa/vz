@@ -1,0 +1,5 @@
+# Control planes share 10.135.0.10, the Kubernetes API endpoint.
+apiVersion: v1alpha1
+kind: Layer2VIPConfig
+name: 10.135.0.10
+link: enp0s1
